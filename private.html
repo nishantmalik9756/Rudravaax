@@ -1063,7 +1063,7 @@ body.unlocked .lock-screen {
 
   showSlide(0);
 
-const SITE_PASSWORD = "8859";
+const SITE_PASSWORD = "885914";
 
 document.getElementById("passwordForm").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -1076,7 +1076,7 @@ document.getElementById("passwordForm").addEventListener("submit", (event) => {
     errorMessage.textContent = "";
     document.getElementById("nextButton").focus();
   } else {
-    errorMessage.textContent = "Incorrect password. Please try again.";
+    errorMessage.textContent = "This content is locked. It will be available tomorrow at 7:00 AM. Please try again later.";
     document.getElementById("sitePassword").value = "";
     document.getElementById("sitePassword").focus();
   }
