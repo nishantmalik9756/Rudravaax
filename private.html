@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Science and Artificial Intelligence</title>
+
+<!-- Used only when creating the PowerPoint download -->
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+<style>
+  :root {
+    --blue: #155eef;
+    --deep-blue: #123b87;
+    --pale-blue: #edf4ff;
+    --red: #d94b4b;
+    --green: #25866b;
+    --silver: #8995a7;
+    --silver-light: #eef1f5;
+    --ink: #17243a;
+    --muted: #53637a;
+    --line: #e1e7ef;
+    --white: #fff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    overflow: hidden;
+    color: var(--ink);
+    background: var(--white);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .app {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(ellipse at 100% 0%, rgba(21,94,239,.045), transparent 35%),
+      var(--white);
+  }
+
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px clamp(22px, 5vw, 76px) 15px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--deep-blue);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .14em;
+  }
+
+  .brand-mark {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    color: white;
+    background: var(--blue);
+    border-radius: 12px;
+    font-size: 18px;
+    letter-spacing: 0;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .counter {
+    color: var(--silver);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    white-space: nowrap;
+  }
+
+  .tool-button {
+    padding: 10px 14px;
+    color: var(--deep-blue);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .tool-button:hover { background: var(--pale-blue); }
+
+  .progress-track {
+    flex: 0 0 auto;
+    height: 5px;
+    background: #edf0f4;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0;
+    background: var(--blue);
+    transition: width .25s ease;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: clamp(24px, 5vh, 58px) clamp(24px, 8vw, 120px) 100px;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+  }
+
+  .slide {
+    display: none;
+    width: min(100%, 1360px);
+    margin: 0 auto;
+    animation: appear .25s ease both;
+  }
+
+  .slide.active { display: block; }
+
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    margin: 0 0 18px;
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  h1, h2, h3, p { margin-top: 0; }
+
+  h1 {
+    max-width: 1100px;
+    margin-bottom: 22px;
+    color: var(--deep-blue);
+    font-size: clamp(44px, 6.5vw, 82px);
+    line-height: 1.03;
+    letter-spacing: -.045em;
+  }
+
+  h2 {
+    max-width: 1150px;
+    margin-bottom: 18px;
+    color: var(--deep-blue);
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.06;
+    letter-spacing: -.035em;
+  }
+
+  .silver {
+    color: var(--silver);
+    font-weight: 500;
+  }
+
+  .subtitle {
+    max-width: 950px;
+    margin-bottom: 28px;
+    color: var(--muted);
+    font-size: clamp(20px, 2.2vw, 28px);
+    line-height: 1.55;
+  }
+
+  .accent {
+    width: 74px;
+    height: 6px;
+    margin: 24px 0 30px;
+    background: var(--red);
+    border-radius: 10px;
+  }
+
+  .section-label {
+    margin: 30px 0 16px;
+    color: var(--silver);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .team {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+  }
+
+  .member {
+    min-height: 110px;
+    padding: 20px;
+    background: white;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--blue);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(20,50,95,.045);
+  }
+
+  .member:nth-child(2) { border-top-color: var(--red); }
+  .member:nth-child(3) { border-top-color: var(--green); }
+  .member:nth-child(4) { border-top-color: var(--silver); }
+
+  .member-name {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .member-roll {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(250px, .8fr);
+    gap: clamp(18px, 3vw, 38px);
+    align-items: stretch;
+    max-width: 1200px;
+  }
+
+  .explanation, .example {
+    padding: clamp(24px, 3vw, 40px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+
+  .explanation {
+    background: linear-gradient(145deg, #fff 40%, #f8fbff);
+  }
+
+  .example {
+    background: var(--pale-blue);
+    border-color: #dbe7fb;
+  }
+
+  .explanation h3, .example h3 {
+    margin-bottom: 20px;
+    color: var(--deep-blue);
+    font-size: 20px;
+  }
+
+  .explanation p, .example p {
+    margin-bottom: 16px;
+    color: #43536a;
+    font-size: clamp(18px, 1.55vw, 22px);
+    line-height: 1.68;
+  }
+
+  .explanation p:last-child, .example p:last-child { margin-bottom: 0; }
+
+  .example-label {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    color: var(--deep-blue);
+    background: white;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .remember {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    max-width: 1200px;
+    margin-top: 20px;
+    padding: 17px 20px;
+    color: #285441;
+    background: #eff8f4;
+    border-left: 5px solid var(--green);
+    border-radius: 12px;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .remember strong {
+    flex: 0 0 auto;
+    color: var(--green);
+  }
+
+  .thanks {
+    text-align: center;
+  }
+
+  .thanks h1, .thanks .subtitle {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .thanks .accent { margin-right: auto; margin-left: auto; }
+
+  .controls {
+    position: absolute;
+    right: clamp(22px, 5vw, 76px);
+    bottom: 22px;
+    left: clamp(22px, 5vw, 76px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    background: rgba(255,255,255,.96);
+  }
+
+  .nav-button {
+    min-width: 136px;
+    padding: 13px 18px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .nav-button:disabled { opacity: .4; cursor: not-allowed; }
+  .nav-button:focus-visible, .tool-button:focus-visible {
+    outline: 3px solid rgba(21,94,239,.3);
+    outline-offset: 3px;
+  }
+
+  .previous { color: var(--deep-blue); background: white; }
+  .next { color: white; background: var(--blue); border-color: var(--blue); }
+
+  .key-hint {
+    color: var(--silver);
+    font-size: 13px;
+  }
+
+  @media (max-width: 760px) {
+    .topbar { padding: 13px 18px; }
+    .brand { font-size: 10px; gap: 8px; }
+    .brand-mark { width: 31px; height: 31px; border-radius: 9px; }
+    .top-actions { gap: 7px; }
+    .tool-button { padding: 9px; font-size: 11px; }
+    .stage { padding: 26px 20px 100px; align-items: flex-start; }
+    .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .topic-grid { grid-template-columns: 1fr; gap: 14px; }
+    .explanation, .example { padding: 20px; }
+    .controls { right: 18px; left: 18px; bottom: 12px; }
+    .nav-button { min-width: 0; padding: 11px 13px; }
+    .key-hint { display: none; }
+  }
+
+  @media (max-width: 420px) {
+    .counter { font-size: 11px; }
+    .team { gap: 9px; }
+    .member { min-height: 95px; padding: 13px; }
+    .member-name { font-size: 15px; }
+    .member-roll { font-size: 12px; }
+  }
+
+  /* Password screen */
+.app {
+  display: none;
+}
+
+body.unlocked .app {
+  display: flex;
+}
+
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(21, 94, 239, .08), transparent 40%),
+    #ffffff;
+}
+
+body.unlocked .lock-screen {
+  display: none;
+}
+
+.lock-card {
+  width: min(100%, 440px);
+  padding: 42px;
+  background: #ffffff;
+  border: 1px solid #e1e7ef;
+  border-radius: 22px;
+  box-shadow: 0 20px 60px rgba(26, 52, 94, .12);
+}
+
+.lock-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 24px;
+  place-items: center;
+  color: white;
+  background: #155eef;
+  border-radius: 13px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.lock-eyebrow {
+  margin: 0 0 10px;
+  color: #155eef;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.lock-card h1 {
+  margin: 0 0 10px;
+  color: #123b87;
+  font-size: 34px;
+}
+
+.lock-description {
+  margin: 0 0 26px;
+  color: #53637a;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.password-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #17243a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lock-card input {
+  width: 100%;
+  padding: 14px;
+  color: #17243a;
+  background: white;
+  border: 1px solid #cfd8e5;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.lock-card input:focus {
+  border-color: #155eef;
+  outline: 3px solid rgba(21, 94, 239, .15);
+}
+
+.unlock-button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  color: white;
+  background: #155eef;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.unlock-button:hover {
+  background: #104bc5;
+}
+
+.password-error {
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: #d94b4b;
+  font-size: 14px;
+}
+
+</style>
+</head>
+
+<body>
+
+    <div class="lock-screen" id="lockScreen">
+  <form class="lock-card" id="passwordForm">
+    <div class="lock-mark">D</div>
+    <p class="lock-eyebrow">DATA SCIENCE &amp; AI</p>
+    <h1>Enter Password</h1>
+    <p class="lock-description">Enter the presentation password to continue.</p>
+
+    <label class="password-label" for="sitePassword">Password</label>
+    <input
+      id="sitePassword"
+      type="password"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="Enter password"
+      required
+      autofocus
+    >
+
+    <button class="unlock-button" type="submit">Open Presentation</button>
+    <p class="password-error" id="passwordError" aria-live="polite"></p>
+  </form>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">D</span> DATA SCIENCE &amp; AI</div>
+    <div class="top-actions">
+      <button class="tool-button" id="downloadButton" type="button">Download PPTX</button>
+      <button class="tool-button" id="fullscreenButton" type="button">Full Screen</button>
+      <div class="counter" id="counter">01 / 17</div>
+    </div>
+  </header>
+
+  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+  <main class="stage" id="stage">
+
+    <!-- Page 1: Introduction -->
+    <section class="slide active" data-kind="intro">
+      <p class="eyebrow">Class Presentation</p>
+      <h1 class="slide-title">Data Science <span class="silver">and</span><br>Artificial Intelligence</h1>
+      <p class="subtitle">A beginner-friendly introduction to data, analytics, and how computers learn from examples.</p>
+      <div class="accent"></div>
+      <p class="section-label">Presented by our team</p>
+      <div class="team">
+        <div class="member"><span class="member-name">Sumit Thakur</span><span class="member-roll">Roll No. 2601301101</span></div>
+        <div class="member"><span class="member-name">Nishant Malik</span><span class="member-roll">Roll No. 2601301003</span></div>
+        <div class="member"><span class="member-name">Shubham Sharma</span><span class="member-roll">Roll No. __________</span></div>
+        <div class="member"><span class="member-name">Bhavishya Lakra</span><span class="member-roll">Roll No. __________</span></div>
+      </div>
+    </section>
+
+    <!-- Page 2: Data Science -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 01 · Data Science and AI</p>
+      <h2 class="slide-title">Data Science</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>Data Science is the study of information. It helps us collect, organize, and understand data so we can answer useful questions.</p>
+          <p>It uses computer tools, mathematics, and clear thinking. A data scientist looks for patterns and explains what those patterns may mean.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A school can study attendance and marks to learn whether students who attend regularly are also doing well in class.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Data Science helps turn information into useful answers and better decisions.</span></div>
+    </section>
+
+    <!-- Page 3: Big Data -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 02 · Data Science and AI</p>
+      <h2 class="slide-title">Big Data</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>Big Data means an extremely large amount of information. It may be created every second by phones, websites, apps, cameras, and sensors.</p>
+          <p>Because there is so much of it, simple tools may not be enough to store or study it. Special computer systems can help manage it.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A video-sharing app receives data about millions of views, searches, and likes every day. Together, this information is Big Data.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Big Data describes data that is very large, arrives quickly, or comes in many forms.</span></div>
+    </section>
+
+    <!-- Page 4: Facets of Data -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 03 · Data Science and AI</p>
+      <h2 class="slide-title">Facets of Data</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>A facet is one feature or part of something. We can understand data by looking at its size, type, source, and how quickly it is created.</p>
+          <p>These features matter because different kinds of data need different ways to store, organize, and study them.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A table of exam marks is small, organized data. A collection of classroom videos is larger and has a different data type.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Looking at the facets of data helps us choose the right way to work with it.</span></div>
+    </section>
+
+    <!-- Page 5: Structured Data -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 04 · Data Science and AI</p>
+      <h2 class="slide-title">Structured Data</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>Structured data is arranged in a clear, planned format. It is often kept in tables with rows and columns.</p>
+          <p>Each column has a meaning, such as student name, roll number, or score. This makes the information easier to search and compare.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A class list with one row per student and columns for name, roll number, and marks is structured data.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Structured data follows an organized format, so it is easy to find and sort.</span></div>
+    </section>
+
+    <!-- Page 6: Unstructured Data -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 05 · Data Science and AI</p>
+      <h2 class="slide-title">Unstructured Data</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>Unstructured data does not fit neatly into a table with fixed rows and columns. It can include writing, pictures, sound, and video.</p>
+          <p>This data can still contain useful information, but computers may need special tools to find and understand it.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A folder containing photos, voice recordings, and video clips is made up mainly of unstructured data.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Unstructured data has no single fixed table format, but it can still be valuable.</span></div>
+    </section>
+
+    <!-- Page 7: Natural Language and Machine-Generated Data -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 06 · Data Science and AI</p>
+      <h2 class="slide-title">Natural Language and <span class="silver">Machine-Generated Data</span></h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>Two common sources</h3>
+          <p>Natural language data is made of words people use to communicate. Messages, reviews, books, and notes are examples.</p>
+          <p>Machine-generated data is created automatically by a device or computer program. It often comes from sensors, apps, and digital services.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A written product review is natural language data. The number of steps recorded by a phone is machine-generated data.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Data can be written by people or created automatically by machines.</span></div>
+    </section>
+
+    <!-- Page 8: Distributed File System -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 07 · Data Science and AI</p>
+      <h2 class="slide-title">Distributed File System</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>A Distributed File System stores and manages files across several connected computers. Together, these computers work like one storage system.</p>
+          <p>This approach can help manage large collections of files and make them available to people on a network.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A cloud service can keep files on different computers in a data centre so users can access them online.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Distributed storage keeps files across more than one connected computer.</span></div>
+    </section>
+
+    <!-- Page 9: Machine Learning -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 08 · Data Science and AI</p>
+      <h2 class="slide-title">Machine Learning</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>Machine Learning is a way for computers to learn patterns from examples and data. People choose the information that the computer will learn from.</p>
+          <p>After learning, a computer can use those patterns to make a prediction, recommendation, or choice.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A music app can notice which songs someone plays often and suggest other songs they might enjoy.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Machine Learning helps computers use examples to make useful predictions or choices.</span></div>
+    </section>
+
+    <!-- Page 10: Descriptive and Predictive Analytics -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 09 · Data Science and AI</p>
+      <h2 class="slide-title">Descriptive and <span class="silver">Predictive Analytics</span></h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>Two ways to understand data</h3>
+          <p>Descriptive analytics summarizes information to explain what has already happened. It often uses totals, averages, or charts.</p>
+          <p>Predictive analytics uses patterns in past data to estimate what might happen in the future. Its result is an estimate, not a guarantee.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A report of last month's sales is descriptive. An estimate of next month's sales is predictive.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Descriptive analytics looks back; predictive analytics estimates what may come next.</span></div>
+    </section>
+
+    <!-- Page 11: Supervised Learning -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 10 · Data Science and AI</p>
+      <h2 class="slide-title">Supervised Learning</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>In supervised learning, a computer learns from examples that already include the correct answer. These examples are called labelled data.</p>
+          <p>The computer compares its guesses with the given answers. By learning from mistakes, it can improve on new examples.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>Give a computer many pictures labelled “cat” or “dog.” It can learn to identify these animals in new pictures.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Supervised learning starts with examples that have known answers.</span></div>
+    </section>
+
+    <!-- Page 12: Unsupervised Learning -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 11 · Data Science and AI</p>
+      <h2 class="slide-title">Unsupervised Learning</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>In unsupervised learning, a computer looks through data that does not come with answer labels.</p>
+          <p>It tries to find patterns by itself, such as items that are alike or groups that share similar features.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A shop could use buying patterns to group customers who often choose similar products.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Unsupervised learning searches for patterns without being given the answers.</span></div>
+    </section>
+
+    <!-- Page 13: Semi-Supervised Learning -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 12 · Data Science and AI</p>
+      <h2 class="slide-title">Semi-Supervised Learning</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>Semi-supervised learning uses a small set of labelled examples together with a larger set of examples without labels.</p>
+          <p>The labelled data gives the computer a starting point. The unlabelled data gives it more information to learn from.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>A computer may learn from a few pictures labelled “bird” and many other bird pictures that have no labels.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Semi-supervised learning combines labelled and unlabelled data.</span></div>
+    </section>
+
+    <!-- Page 14: Classification versus Regression -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 13 · Data Science and AI</p>
+      <h2 class="slide-title">Classification <span class="silver">versus</span> Regression</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What is the difference?</h3>
+          <p>Classification predicts a category or group. For example, it can choose whether an email is “spam” or “not spam.”</p>
+          <p>Regression predicts a number. It can estimate a price, a temperature, or the amount of rain.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>Deciding if an email is spam is classification. Estimating tomorrow's temperature is regression.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Classification predicts a category; regression predicts a numerical value.</span></div>
+    </section>
+
+    <!-- Page 15: AI Turing Test -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 14 · Data Science and AI</p>
+      <h2 class="slide-title">AI Turing Test</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What is the idea?</h3>
+          <p>The Turing Test is a way of thinking about whether a computer can communicate in a human-like way.</p>
+          <p>A person has a conversation with a human and a computer without seeing who is who. The person then tries to tell which one is the machine.</p>
+          <p>The test focuses on the machine's conversation. It does not prove that a machine thinks or feels like a person.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>In a text chat, someone reads replies from two hidden participants and tries to identify the computer.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>The Turing Test asks whether a machine's conversation can seem human-like.</span></div>
+    </section>
+
+    <!-- Page 16: Law of Thoughts -->
+    <section class="slide" data-kind="topic">
+      <p class="eyebrow">Topic 15 · Data Science and AI</p>
+      <h2 class="slide-title">Law of Thoughts</h2><div class="accent"></div>
+      <div class="topic-grid">
+        <div class="explanation">
+          <h3>What does it mean?</h3>
+          <p>The Laws of Thought are basic rules that describe logical reasoning. Logic helps us connect facts and reach a conclusion in a clear way.</p>
+          <p>Early ideas in Artificial Intelligence used facts and rules to represent knowledge and solve simple problems.</p>
+        </div>
+        <aside class="example"><span class="example-label">Simple Example</span><p>If all humans are mortal, and Ravi is human, then we can conclude that Ravi is mortal.</p></aside>
+      </div>
+      <div class="remember"><strong>Remember</strong><span>Logic uses facts and rules to reach a reasoned conclusion.</span></div>
+    </section>
+
+    <!-- Page 17: Thank You -->
+    <section class="slide thanks" data-kind="thanks">
+      <p class="eyebrow">End of Presentation</p>
+      <h1 class="slide-title">Thank You</h1>
+      <div class="accent"></div>
+      <p class="subtitle">Thank you for listening to our presentation.</p>
+      <p class="subtitle silver">We hope these simple examples made the basic ideas of Data Science and Artificial Intelligence easier to understand.</p>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <button class="nav-button previous" id="previousButton" type="button">← Previous</button>
+    <span class="key-hint">Use the ← and → arrow keys to navigate</span>
+    <button class="nav-button next" id="nextButton" type="button">Next →</button>
+  </footer>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const counter = document.getElementById("counter");
+  const progressBar = document.getElementById("progressBar");
+  const stage = document.getElementById("stage");
+  let current = 0;
+
+  function showSlide(index) {
+    current = Math.max(0, Math.min(index, slides.length - 1));
+
+    slides.forEach((slide, i) => {
+      slide.classList.toggle("active", i === current);
+    });
+
+    counter.textContent =
+      String(current + 1).padStart(2, "0") + " / " +
+      String(slides.length).padStart(2, "0");
+
+    progressBar.style.width = ((current + 1) / slides.length * 100) + "%";
+    document.getElementById("previousButton").disabled = current === 0;
+    document.getElementById("nextButton").disabled = current === slides.length - 1;
+    stage.scrollTop = 0;
+  }
+
+  document.getElementById("previousButton").addEventListener("click", () => showSlide(current - 1));
+  document.getElementById("nextButton").addEventListener("click", () => showSlide(current + 1));
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") showSlide(current + 1);
+    if (event.key === "ArrowLeft") showSlide(current - 1);
+  });
+
+  document.getElementById("fullscreenButton").addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (error) {
+      alert("Full screen mode is not available in this browser.");
+    }
+  });
+
+  document.getElementById("downloadButton").addEventListener("click", async () => {
+    const button = document.getElementById("downloadButton");
+    const originalText = button.textContent;
+
+    if (!window.PptxGenJS) {
+      alert("PowerPoint export needs an internet connection to load the presentation library. Please reconnect and try again.");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Preparing PPTX...";
+
+    try {
+      const pptx = new PptxGenJS();
+      pptx.layout = "LAYOUT_WIDE";
+      pptx.author = "Data Science and AI Presentation";
+      pptx.subject = "Beginner-friendly introduction to Data Science and Artificial Intelligence";
+      pptx.title = "Data Science and Artificial Intelligence";
+      pptx.company = "Class Presentation";
+      pptx.lang = "en-US";
+      pptx.theme = {
+        headFontFace: "Arial",
+        bodyFontFace: "Arial",
+        lang: "en-US"
+      };
+
+      const BLUE = "155EEF";
+      const DEEP = "123B87";
+      const INK = "17243A";
+      const MUTED = "53637A";
+      const SILVER = "8995A7";
+      const PALE = "EDF4FF";
+      const GREEN = "25866B";
+      const RED = "D94B4B";
+
+      const addBase = (pptSlide, pageNumber) => {
+        pptSlide.background = { color: "FFFFFF" };
+        pptSlide.addShape(pptx.ShapeType.rect, {
+          x: 0, y: 0, w: 13.333, h: 0.12,
+          line: { color: BLUE, transparency: 100 },
+          fill: { color: BLUE }
+        });
+        pptSlide.addText("DATA SCIENCE & AI", {
+          x: 0.65, y: 0.30, w: 4, h: 0.25,
+          fontFace: "Arial", fontSize: 10, bold: true,
+          charSpacing: 1.5, color: DEEP, margin: 0
+        });
+        pptSlide.addText(String(pageNumber).padStart(2, "0") + " / 17", {
+          x: 11.65, y: 0.30, w: 1, h: 0.25,
+          fontFace: "Arial", fontSize: 10, bold: true,
+          color: SILVER, align: "right", margin: 0
+        });
+      };
+
+      const addTitle = (pptSlide, title, eyebrow, page) => {
+        addBase(pptSlide, page);
+        pptSlide.addText(eyebrow.toUpperCase(), {
+          x: 0.75, y: 0.92, w: 10.8, h: 0.30,
+          fontFace: "Arial", fontSize: 10, bold: true,
+          charSpacing: 1.8, color: BLUE, margin: 0
+        });
+        pptSlide.addText(title, {
+          x: 0.75, y: 1.35, w: 11.8, h: 0.92,
+          fontFace: "Arial", fontSize: title.length > 38 ? 30 : 38,
+          bold: true, color: DEEP, margin: 0, breakLine: false,
+          fit: "shrink"
+        });
+        pptSlide.addShape(pptx.ShapeType.rect, {
+          x: 0.75, y: 2.42, w: 0.72, h: 0.07,
+          line: { color: RED, transparency: 100 },
+          fill: { color: RED }
+        });
+      };
+
+      slides.forEach((section, index) => {
+        const kind = section.dataset.kind;
+        const title = section.querySelector(".slide-title")?.innerText.replace(/\s+/g, " ").trim() || "";
+        const pptSlide = pptx.addSlide();
+
+        if (kind === "intro") {
+          addBase(pptSlide, index + 1);
+          pptSlide.addText("CLASS PRESENTATION", {
+            x: 0.8, y: 1.02, w: 5.5, h: 0.3,
+            fontSize: 11, bold: true, charSpacing: 2, color: BLUE, margin: 0
+          });
+          pptSlide.addText("Data Science and\nArtificial Intelligence", {
+            x: 0.8, y: 1.55, w: 11.5, h: 1.65,
+            fontSize: 42, bold: true, color: DEEP, breakLine: false,
+            margin: 0, fit: "shrink"
+          });
+          pptSlide.addText("A beginner-friendly introduction to data, analytics, and how computers learn from examples.", {
+            x: 0.83, y: 3.35, w: 10.5, h: 0.7,
+            fontSize: 18, color: MUTED, breakLine: false, margin: 0, fit: "shrink"
+          });
+          pptSlide.addShape(pptx.ShapeType.rect, {
+            x: 0.83, y: 4.25, w: 0.7, h: 0.07,
+            line: { color: RED, transparency: 100 }, fill: { color: RED }
+          });
+          pptSlide.addText("PRESENTED BY OUR TEAM", {
+            x: 0.83, y: 4.62, w: 4.5, h: 0.25,
+            fontSize: 10, bold: true, charSpacing: 1.5, color: SILVER, margin: 0
+          });
+          const members = Array.from(section.querySelectorAll(".member"));
+          members.forEach((member, i) => {
+            const x = 0.83 + i * 3.05;
+            const name = member.querySelector(".member-name").innerText;
+            const roll = member.querySelector(".member-roll").innerText;
+            pptSlide.addShape(pptx.ShapeType.roundRect, {
+              x, y: 5.05, w: 2.78, h: 1.18, rectRadius: 0.08,
+              line: { color: "E1E7EF", width: 1 },
+              fill: { color: "FFFFFF" }
+            });
+            pptSlide.addShape(pptx.ShapeType.rect, {
+              x, y: 5.05, w: 2.78, h: 0.06,
+              line: { color: i === 1 ? RED : (i === 2 ? GREEN : BLUE), transparency: 100 },
+              fill: { color: i === 1 ? RED : (i === 2 ? GREEN : BLUE) }
+            });
+            pptSlide.addText(name, {
+              x: x + 0.16, y: 5.38, w: 2.48, h: 0.3,
+              fontSize: 15, bold: true, color: INK, margin: 0
+            });
+            pptSlide.addText(roll, {
+              x: x + 0.16, y: 5.82, w: 2.48, h: 0.24,
+              fontSize: 10, color: MUTED, margin: 0
+            });
+          });
+          return;
+        }
+
+        if (kind === "thanks") {
+          addBase(pptSlide, index + 1);
+          pptSlide.addText("END OF PRESENTATION", {
+            x: 1, y: 2.05, w: 11.3, h: 0.3,
+            fontSize: 11, bold: true, charSpacing: 2, color: BLUE,
+            align: "center", margin: 0
+          });
+          pptSlide.addText("Thank You", {
+            x: 1, y: 2.6, w: 11.3, h: 1.0,
+            fontSize: 54, bold: true, color: DEEP, align: "center", margin: 0
+          });
+          pptSlide.addShape(pptx.ShapeType.rect, {
+            x: 6.25, y: 3.8, w: 0.75, h: 0.07,
+            line: { color: RED, transparency: 100 }, fill: { color: RED }
+          });
+          pptSlide.addText("Thank you for listening to our presentation.", {
+            x: 1.4, y: 4.25, w: 10.5, h: 0.5,
+            fontSize: 20, color: MUTED, align: "center", margin: 0
+          });
+          pptSlide.addText("We hope these examples made the basic ideas easier to understand.", {
+            x: 1.4, y: 4.95, w: 10.5, h: 0.5,
+            fontSize: 16, color: SILVER, align: "center", margin: 0
+          });
+          return;
+        }
+
+        addTitle(pptSlide, title, section.querySelector(".eyebrow").innerText, index + 1);
+
+        const explanation = section.querySelector(".explanation");
+        const explanationTitle = explanation.querySelector("h3").innerText;
+        const explanationParagraphs = Array.from(explanation.querySelectorAll("p"))
+          .map(p => p.innerText.trim()).filter(Boolean);
+        const exampleText = section.querySelector(".example p").innerText.trim();
+        const takeaway = section.querySelector(".remember span").innerText.trim();
+
+        pptSlide.addShape(pptx.ShapeType.roundRect, {
+          x: 0.78, y: 2.85, w: 7.55, h: 3.45, rectRadius: 0.08,
+          line: { color: "E1E7EF", width: 1 }, fill: { color: "FBFCFE" }
+        });
+        pptSlide.addText(explanationTitle, {
+          x: 1.10, y: 3.12, w: 6.9, h: 0.35,
+          fontSize: 17, bold: true, color: DEEP, margin: 0
+        });
+
+        const bodyRuns = [];
+        explanationParagraphs.forEach((text, i) => {
+          bodyRuns.push({ text, options: { breakLine: i !== 0, bullet: false } });
+        });
+        pptSlide.addText(bodyRuns, {
+          x: 1.10, y: 3.68, w: 6.85, h: 2.30,
+          fontSize: 16, color: "43536A", breakLine: false,
+          paraSpaceAfterPt: 14, valign: "top", margin: 0.02,
+          fit: "shrink"
+        });
+
+        pptSlide.addShape(pptx.ShapeType.roundRect, {
+          x: 8.65, y: 2.85, w: 3.88, h: 3.45, rectRadius: 0.08,
+          line: { color: "D9E7FF", width: 1 }, fill: { color: PALE }
+        });
+        pptSlide.addText("SIMPLE EXAMPLE", {
+          x: 8.98, y: 3.15, w: 3.15, h: 0.28,
+          fontSize: 10, bold: true, charSpacing: 1.1,
+          color: BLUE, margin: 0
+        });
+        pptSlide.addText(exampleText, {
+          x: 8.98, y: 3.65, w: 3.12, h: 2.2,
+          fontSize: 16, color: "43536A", valign: "mid",
+          margin: 0.02, fit: "shrink"
+        });
+
+        pptSlide.addShape(pptx.ShapeType.roundRect, {
+          x: 0.78, y: 6.55, w: 11.75, h: 0.52, rectRadius: 0.06,
+          line: { color: "E5F3ED", transparency: 100 }, fill: { color: "EFF8F4" }
+        });
+        pptSlide.addText([
+          { text: "REMEMBER   ", options: { bold: true, color: GREEN } },
+          { text: takeaway, options: { color: "285441" } }
+        ], {
+          x: 1.05, y: 6.67, w: 11.2, h: 0.25,
+          fontSize: 12, margin: 0, fit: "shrink"
+        });
+      });
+
+      await pptx.writeFile({ fileName: "Data_Science_and_AI_Presentation.pptx" });
+    } catch (error) {
+      console.error(error);
+      alert("The PPTX could not be created. Please check your internet connection and try again.");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  });
+
+  showSlide(0);
+
+const SITE_PASSWORD = "8859";
+
+document.getElementById("passwordForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const enteredPassword = document.getElementById("sitePassword").value;
+  const errorMessage = document.getElementById("passwordError");
+
+  if (enteredPassword === SITE_PASSWORD) {
+    document.body.classList.add("unlocked");
+    errorMessage.textContent = "";
+    document.getElementById("nextButton").focus();
+  } else {
+    errorMessage.textContent = "Incorrect password. Please try again.";
+    document.getElementById("sitePassword").value = "";
+    document.getElementById("sitePassword").focus();
+  }
+});
+
+</script>
+</body>
+</html>
