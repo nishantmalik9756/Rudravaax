@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Data Science and Artificial Intelligence</title>
-
-<!-- Used only when creating the PowerPoint download -->
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 
 <style>
@@ -16,11 +14,9 @@
     --red: #d94b4b;
     --green: #25866b;
     --silver: #8995a7;
-    --silver-light: #eef1f5;
     --ink: #17243a;
     --muted: #53637a;
     --line: #e1e7ef;
-    --white: #fff;
   }
 
   * { box-sizing: border-box; }
@@ -34,7 +30,7 @@
   body {
     overflow: hidden;
     color: var(--ink);
-    background: var(--white);
+    background: #fff;
     font-family: Arial, Helvetica, sans-serif;
   }
 
@@ -46,7 +42,7 @@
     flex-direction: column;
     background:
       radial-gradient(ellipse at 100% 0%, rgba(21,94,239,.045), transparent 35%),
-      var(--white);
+      #fff;
   }
 
   .topbar {
@@ -97,7 +93,7 @@
   .tool-button {
     padding: 10px 14px;
     color: var(--deep-blue);
-    background: white;
+    background: #fff;
     border: 1px solid var(--line);
     border-radius: 10px;
     cursor: pointer;
@@ -213,7 +209,7 @@
   .member {
     min-height: 110px;
     padding: 20px;
-    background: white;
+    background: #fff;
     border: 1px solid var(--line);
     border-top: 4px solid var(--blue);
     border-radius: 14px;
@@ -280,7 +276,7 @@
     margin-bottom: 20px;
     padding: 8px 12px;
     color: var(--deep-blue);
-    background: white;
+    background: #fff;
     border-radius: 50px;
     font-size: 12px;
     font-weight: 800;
@@ -308,15 +304,11 @@
     color: var(--green);
   }
 
-  .thanks {
-    text-align: center;
-  }
-
+  .thanks { text-align: center; }
   .thanks h1, .thanks .subtitle {
     margin-right: auto;
     margin-left: auto;
   }
-
   .thanks .accent { margin-right: auto; margin-left: auto; }
 
   .controls {
@@ -344,18 +336,73 @@
   }
 
   .nav-button:disabled { opacity: .4; cursor: not-allowed; }
+
   .nav-button:focus-visible, .tool-button:focus-visible {
     outline: 3px solid rgba(21,94,239,.3);
     outline-offset: 3px;
   }
 
-  .previous { color: var(--deep-blue); background: white; }
-  .next { color: white; background: var(--blue); border-color: var(--blue); }
+  .previous { color: var(--deep-blue); background: #fff; }
+  .next { color: #fff; background: var(--blue); border-color: var(--blue); }
 
   .key-hint {
     color: var(--silver);
     font-size: 13px;
   }
+
+  /* Delayed error screen */
+  .error-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: #fff;
+    background: #000;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+  }
+
+  .error-screen.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .error-content {
+    max-width: 520px;
+  }
+
+  .error-content h2 {
+    margin-bottom: 14px;
+    color: #fff;
+    font-size: clamp(28px, 5vw, 42px);
+    letter-spacing: 0;
+  }
+
+  .error-content p {
+    color: #c7c7c7;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .okay-button {
+    display: none;
+    margin: 26px auto 0;
+    padding: 11px 28px;
+    color: #111;
+    background: #fff;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .okay-button.visible { display: inline-block; }
 
   @media (max-width: 760px) {
     .topbar { padding: 13px 18px; }
@@ -379,150 +426,10 @@
     .member-name { font-size: 15px; }
     .member-roll { font-size: 12px; }
   }
-
-  /* Password screen */
-.app {
-  display: none;
-}
-
-body.unlocked .app {
-  display: flex;
-}
-
-.lock-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: grid;
-  place-items: center;
-  padding: 22px;
-  background:
-    radial-gradient(ellipse at 100% 0%, rgba(21, 94, 239, .08), transparent 40%),
-    #ffffff;
-}
-
-body.unlocked .lock-screen {
-  display: none;
-}
-
-.lock-card {
-  width: min(100%, 440px);
-  padding: 42px;
-  background: #ffffff;
-  border: 1px solid #e1e7ef;
-  border-radius: 22px;
-  box-shadow: 0 20px 60px rgba(26, 52, 94, .12);
-}
-
-.lock-mark {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 24px;
-  place-items: center;
-  color: white;
-  background: #155eef;
-  border-radius: 13px;
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.lock-eyebrow {
-  margin: 0 0 10px;
-  color: #155eef;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .14em;
-}
-
-.lock-card h1 {
-  margin: 0 0 10px;
-  color: #123b87;
-  font-size: 34px;
-}
-
-.lock-description {
-  margin: 0 0 26px;
-  color: #53637a;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-.password-label {
-  display: block;
-  margin-bottom: 8px;
-  color: #17243a;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.lock-card input {
-  width: 100%;
-  padding: 14px;
-  color: #17243a;
-  background: white;
-  border: 1px solid #cfd8e5;
-  border-radius: 10px;
-  font-size: 17px;
-}
-
-.lock-card input:focus {
-  border-color: #155eef;
-  outline: 3px solid rgba(21, 94, 239, .15);
-}
-
-.unlock-button {
-  width: 100%;
-  margin-top: 16px;
-  padding: 14px;
-  color: white;
-  background: #155eef;
-  border: 0;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.unlock-button:hover {
-  background: #104bc5;
-}
-
-.password-error {
-  min-height: 20px;
-  margin: 12px 0 0;
-  color: #d94b4b;
-  font-size: 14px;
-}
-
 </style>
 </head>
 
 <body>
-
-    <div class="lock-screen" id="lockScreen">
-  <form class="lock-card" id="passwordForm">
-    <div class="lock-mark">D</div>
-    <p class="lock-eyebrow">DATA SCIENCE &amp; AI</p>
-    <h1>Enter Password</h1>
-    <p class="lock-description">Enter the presentation password to continue.</p>
-
-    <label class="password-label" for="sitePassword">Password</label>
-    <input
-      id="sitePassword"
-      type="password"
-      inputmode="numeric"
-      autocomplete="off"
-      placeholder="Enter password"
-      required
-      autofocus
-    >
-
-    <button class="unlock-button" type="submit">Open Presentation</button>
-    <p class="password-error" id="passwordError" aria-live="polite"></p>
-  </form>
-</div>
-
 <div class="app">
   <header class="topbar">
     <div class="brand"><span class="brand-mark">D</span> DATA SCIENCE &amp; AI</div>
@@ -533,11 +440,11 @@ body.unlocked .lock-screen {
     </div>
   </header>
 
-  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
 
   <main class="stage" id="stage">
-
-    <!-- Page 1: Introduction -->
     <section class="slide active" data-kind="intro">
       <p class="eyebrow">Class Presentation</p>
       <h1 class="slide-title">Data Science <span class="silver">and</span><br>Artificial Intelligence</h1>
@@ -552,7 +459,6 @@ body.unlocked .lock-screen {
       </div>
     </section>
 
-    <!-- Page 2: Data Science -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 01 · Data Science and AI</p>
       <h2 class="slide-title">Data Science</h2><div class="accent"></div>
@@ -567,7 +473,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Data Science helps turn information into useful answers and better decisions.</span></div>
     </section>
 
-    <!-- Page 3: Big Data -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 02 · Data Science and AI</p>
       <h2 class="slide-title">Big Data</h2><div class="accent"></div>
@@ -582,7 +487,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Big Data describes data that is very large, arrives quickly, or comes in many forms.</span></div>
     </section>
 
-    <!-- Page 4: Facets of Data -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 03 · Data Science and AI</p>
       <h2 class="slide-title">Facets of Data</h2><div class="accent"></div>
@@ -597,7 +501,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Looking at the facets of data helps us choose the right way to work with it.</span></div>
     </section>
 
-    <!-- Page 5: Structured Data -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 04 · Data Science and AI</p>
       <h2 class="slide-title">Structured Data</h2><div class="accent"></div>
@@ -612,7 +515,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Structured data follows an organized format, so it is easy to find and sort.</span></div>
     </section>
 
-    <!-- Page 6: Unstructured Data -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 05 · Data Science and AI</p>
       <h2 class="slide-title">Unstructured Data</h2><div class="accent"></div>
@@ -627,7 +529,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Unstructured data has no single fixed table format, but it can still be valuable.</span></div>
     </section>
 
-    <!-- Page 7: Natural Language and Machine-Generated Data -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 06 · Data Science and AI</p>
       <h2 class="slide-title">Natural Language and <span class="silver">Machine-Generated Data</span></h2><div class="accent"></div>
@@ -642,7 +543,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Data can be written by people or created automatically by machines.</span></div>
     </section>
 
-    <!-- Page 8: Distributed File System -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 07 · Data Science and AI</p>
       <h2 class="slide-title">Distributed File System</h2><div class="accent"></div>
@@ -657,7 +557,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Distributed storage keeps files across more than one connected computer.</span></div>
     </section>
 
-    <!-- Page 9: Machine Learning -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 08 · Data Science and AI</p>
       <h2 class="slide-title">Machine Learning</h2><div class="accent"></div>
@@ -672,7 +571,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Machine Learning helps computers use examples to make useful predictions or choices.</span></div>
     </section>
 
-    <!-- Page 10: Descriptive and Predictive Analytics -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 09 · Data Science and AI</p>
       <h2 class="slide-title">Descriptive and <span class="silver">Predictive Analytics</span></h2><div class="accent"></div>
@@ -687,7 +585,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Descriptive analytics looks back; predictive analytics estimates what may come next.</span></div>
     </section>
 
-    <!-- Page 11: Supervised Learning -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 10 · Data Science and AI</p>
       <h2 class="slide-title">Supervised Learning</h2><div class="accent"></div>
@@ -702,7 +599,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Supervised learning starts with examples that have known answers.</span></div>
     </section>
 
-    <!-- Page 12: Unsupervised Learning -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 11 · Data Science and AI</p>
       <h2 class="slide-title">Unsupervised Learning</h2><div class="accent"></div>
@@ -717,7 +613,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Unsupervised learning searches for patterns without being given the answers.</span></div>
     </section>
 
-    <!-- Page 13: Semi-Supervised Learning -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 12 · Data Science and AI</p>
       <h2 class="slide-title">Semi-Supervised Learning</h2><div class="accent"></div>
@@ -732,7 +627,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Semi-supervised learning combines labelled and unlabelled data.</span></div>
     </section>
 
-    <!-- Page 14: Classification versus Regression -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 13 · Data Science and AI</p>
       <h2 class="slide-title">Classification <span class="silver">versus</span> Regression</h2><div class="accent"></div>
@@ -747,7 +641,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Classification predicts a category; regression predicts a numerical value.</span></div>
     </section>
 
-    <!-- Page 15: AI Turing Test -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 14 · Data Science and AI</p>
       <h2 class="slide-title">AI Turing Test</h2><div class="accent"></div>
@@ -763,7 +656,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>The Turing Test asks whether a machine's conversation can seem human-like.</span></div>
     </section>
 
-    <!-- Page 16: Law of Thoughts -->
     <section class="slide" data-kind="topic">
       <p class="eyebrow">Topic 15 · Data Science and AI</p>
       <h2 class="slide-title">Law of Thoughts</h2><div class="accent"></div>
@@ -778,7 +670,6 @@ body.unlocked .lock-screen {
       <div class="remember"><strong>Remember</strong><span>Logic uses facts and rules to reach a reasoned conclusion.</span></div>
     </section>
 
-    <!-- Page 17: Thank You -->
     <section class="slide thanks" data-kind="thanks">
       <p class="eyebrow">End of Presentation</p>
       <h1 class="slide-title">Thank You</h1>
@@ -795,11 +686,22 @@ body.unlocked .lock-screen {
   </footer>
 </div>
 
+<!-- Black screen appears 4 seconds after the page opens -->
+<div class="error-screen" id="errorScreen" role="dialog" aria-modal="true" aria-labelledby="errorTitle">
+  <div class="error-content">
+    <h2 id="errorTitle">It is not available</h2>
+    <p>We are working hard to make it available. Please try again later.</p>
+    <button class="okay-button" id="okayButton" type="button">Okay</button>
+  </div>
+</div>
+
 <script>
   const slides = Array.from(document.querySelectorAll(".slide"));
   const counter = document.getElementById("counter");
   const progressBar = document.getElementById("progressBar");
   const stage = document.getElementById("stage");
+  const errorScreen = document.getElementById("errorScreen");
+  const okayButton = document.getElementById("okayButton");
   let current = 0;
 
   function showSlide(index) {
@@ -823,6 +725,7 @@ body.unlocked .lock-screen {
   document.getElementById("nextButton").addEventListener("click", () => showSlide(current + 1));
 
   document.addEventListener("keydown", (event) => {
+    if (errorScreen.classList.contains("visible")) return;
     if (event.key === "ArrowRight") showSlide(current + 1);
     if (event.key === "ArrowLeft") showSlide(current - 1);
   });
@@ -874,7 +777,15 @@ body.unlocked .lock-screen {
       const GREEN = "25866B";
       const RED = "D94B4B";
 
-      const addBase = (pptSlide, pageNumber) => {
+      slides.forEach((section, index) => {
+        const pptSlide = pptx.addSlide();
+        const title = section.querySelector(".slide-title")?.innerText.replace(/\s+/g, " ").trim() || "";
+        const eyebrow = section.querySelector(".eyebrow")?.innerText.trim() || "";
+        const body = Array.from(section.querySelectorAll(".explanation p, .example p, .remember span, .subtitle"))
+          .map(element => element.innerText.trim())
+          .filter(Boolean)
+          .join("\n\n");
+
         pptSlide.background = { color: "FFFFFF" };
         pptSlide.addShape(pptx.ShapeType.rect, {
           x: 0, y: 0, w: 13.333, h: 0.12,
@@ -886,169 +797,64 @@ body.unlocked .lock-screen {
           fontFace: "Arial", fontSize: 10, bold: true,
           charSpacing: 1.5, color: DEEP, margin: 0
         });
-        pptSlide.addText(String(pageNumber).padStart(2, "0") + " / 17", {
+        pptSlide.addText(String(index + 1).padStart(2, "0") + " / " + slides.length, {
           x: 11.65, y: 0.30, w: 1, h: 0.25,
           fontFace: "Arial", fontSize: 10, bold: true,
           color: SILVER, align: "right", margin: 0
         });
-      };
 
-      const addTitle = (pptSlide, title, eyebrow, page) => {
-        addBase(pptSlide, page);
-        pptSlide.addText(eyebrow.toUpperCase(), {
-          x: 0.75, y: 0.92, w: 10.8, h: 0.30,
-          fontFace: "Arial", fontSize: 10, bold: true,
-          charSpacing: 1.8, color: BLUE, margin: 0
-        });
-        pptSlide.addText(title, {
-          x: 0.75, y: 1.35, w: 11.8, h: 0.92,
-          fontFace: "Arial", fontSize: title.length > 38 ? 30 : 38,
-          bold: true, color: DEEP, margin: 0, breakLine: false,
-          fit: "shrink"
-        });
-        pptSlide.addShape(pptx.ShapeType.rect, {
-          x: 0.75, y: 2.42, w: 0.72, h: 0.07,
-          line: { color: RED, transparency: 100 },
-          fill: { color: RED }
-        });
-      };
-
-      slides.forEach((section, index) => {
-        const kind = section.dataset.kind;
-        const title = section.querySelector(".slide-title")?.innerText.replace(/\s+/g, " ").trim() || "";
-        const pptSlide = pptx.addSlide();
-
-        if (kind === "intro") {
-          addBase(pptSlide, index + 1);
-          pptSlide.addText("CLASS PRESENTATION", {
+        if (section.dataset.kind === "intro") {
+          pptSlide.addText(eyebrow.toUpperCase(), {
             x: 0.8, y: 1.02, w: 5.5, h: 0.3,
             fontSize: 11, bold: true, charSpacing: 2, color: BLUE, margin: 0
           });
           pptSlide.addText("Data Science and\nArtificial Intelligence", {
             x: 0.8, y: 1.55, w: 11.5, h: 1.65,
-            fontSize: 42, bold: true, color: DEEP, breakLine: false,
-            margin: 0, fit: "shrink"
+            fontSize: 42, bold: true, color: DEEP, margin: 0, fit: "shrink"
           });
           pptSlide.addText("A beginner-friendly introduction to data, analytics, and how computers learn from examples.", {
             x: 0.83, y: 3.35, w: 10.5, h: 0.7,
-            fontSize: 18, color: MUTED, breakLine: false, margin: 0, fit: "shrink"
+            fontSize: 18, color: MUTED, margin: 0, fit: "shrink"
           });
-          pptSlide.addShape(pptx.ShapeType.rect, {
-            x: 0.83, y: 4.25, w: 0.7, h: 0.07,
-            line: { color: RED, transparency: 100 }, fill: { color: RED }
-          });
-          pptSlide.addText("PRESENTED BY OUR TEAM", {
-            x: 0.83, y: 4.62, w: 4.5, h: 0.25,
-            fontSize: 10, bold: true, charSpacing: 1.5, color: SILVER, margin: 0
-          });
+
           const members = Array.from(section.querySelectorAll(".member"));
           members.forEach((member, i) => {
             const x = 0.83 + i * 3.05;
-            const name = member.querySelector(".member-name").innerText;
-            const roll = member.querySelector(".member-roll").innerText;
             pptSlide.addShape(pptx.ShapeType.roundRect, {
-              x, y: 5.05, w: 2.78, h: 1.18, rectRadius: 0.08,
+              x, y: 5.05, w: 2.78, h: 1.18,
               line: { color: "E1E7EF", width: 1 },
               fill: { color: "FFFFFF" }
             });
-            pptSlide.addShape(pptx.ShapeType.rect, {
-              x, y: 5.05, w: 2.78, h: 0.06,
-              line: { color: i === 1 ? RED : (i === 2 ? GREEN : BLUE), transparency: 100 },
-              fill: { color: i === 1 ? RED : (i === 2 ? GREEN : BLUE) }
-            });
-            pptSlide.addText(name, {
+            pptSlide.addText(member.querySelector(".member-name").innerText, {
               x: x + 0.16, y: 5.38, w: 2.48, h: 0.3,
               fontSize: 15, bold: true, color: INK, margin: 0
             });
-            pptSlide.addText(roll, {
+            pptSlide.addText(member.querySelector(".member-roll").innerText, {
               x: x + 0.16, y: 5.82, w: 2.48, h: 0.24,
               fontSize: 10, color: MUTED, margin: 0
             });
           });
-          return;
+        } else {
+          pptSlide.addText(eyebrow.toUpperCase(), {
+            x: 0.75, y: 0.92, w: 10.8, h: 0.3,
+            fontSize: 10, bold: true, charSpacing: 1.8, color: BLUE, margin: 0
+          });
+          pptSlide.addText(title, {
+            x: 0.75, y: 1.35, w: 11.8, h: 0.92,
+            fontSize: title.length > 38 ? 30 : 38,
+            bold: true, color: DEEP, margin: 0, fit: "shrink"
+          });
+          pptSlide.addShape(pptx.ShapeType.roundRect, {
+            x: 0.78, y: 2.75, w: 11.75, h: 3.9,
+            line: { color: "E1E7EF", width: 1 },
+            fill: { color: PALE }
+          });
+          pptSlide.addText(body || "Thank you for listening to our presentation.", {
+            x: 1.1, y: 3.05, w: 11.1, h: 3.3,
+            fontSize: 17, color: "43536A",
+            valign: "mid", margin: 0.08, fit: "shrink"
+          });
         }
-
-        if (kind === "thanks") {
-          addBase(pptSlide, index + 1);
-          pptSlide.addText("END OF PRESENTATION", {
-            x: 1, y: 2.05, w: 11.3, h: 0.3,
-            fontSize: 11, bold: true, charSpacing: 2, color: BLUE,
-            align: "center", margin: 0
-          });
-          pptSlide.addText("Thank You", {
-            x: 1, y: 2.6, w: 11.3, h: 1.0,
-            fontSize: 54, bold: true, color: DEEP, align: "center", margin: 0
-          });
-          pptSlide.addShape(pptx.ShapeType.rect, {
-            x: 6.25, y: 3.8, w: 0.75, h: 0.07,
-            line: { color: RED, transparency: 100 }, fill: { color: RED }
-          });
-          pptSlide.addText("Thank you for listening to our presentation.", {
-            x: 1.4, y: 4.25, w: 10.5, h: 0.5,
-            fontSize: 20, color: MUTED, align: "center", margin: 0
-          });
-          pptSlide.addText("We hope these examples made the basic ideas easier to understand.", {
-            x: 1.4, y: 4.95, w: 10.5, h: 0.5,
-            fontSize: 16, color: SILVER, align: "center", margin: 0
-          });
-          return;
-        }
-
-        addTitle(pptSlide, title, section.querySelector(".eyebrow").innerText, index + 1);
-
-        const explanation = section.querySelector(".explanation");
-        const explanationTitle = explanation.querySelector("h3").innerText;
-        const explanationParagraphs = Array.from(explanation.querySelectorAll("p"))
-          .map(p => p.innerText.trim()).filter(Boolean);
-        const exampleText = section.querySelector(".example p").innerText.trim();
-        const takeaway = section.querySelector(".remember span").innerText.trim();
-
-        pptSlide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.78, y: 2.85, w: 7.55, h: 3.45, rectRadius: 0.08,
-          line: { color: "E1E7EF", width: 1 }, fill: { color: "FBFCFE" }
-        });
-        pptSlide.addText(explanationTitle, {
-          x: 1.10, y: 3.12, w: 6.9, h: 0.35,
-          fontSize: 17, bold: true, color: DEEP, margin: 0
-        });
-
-        const bodyRuns = [];
-        explanationParagraphs.forEach((text, i) => {
-          bodyRuns.push({ text, options: { breakLine: i !== 0, bullet: false } });
-        });
-        pptSlide.addText(bodyRuns, {
-          x: 1.10, y: 3.68, w: 6.85, h: 2.30,
-          fontSize: 16, color: "43536A", breakLine: false,
-          paraSpaceAfterPt: 14, valign: "top", margin: 0.02,
-          fit: "shrink"
-        });
-
-        pptSlide.addShape(pptx.ShapeType.roundRect, {
-          x: 8.65, y: 2.85, w: 3.88, h: 3.45, rectRadius: 0.08,
-          line: { color: "D9E7FF", width: 1 }, fill: { color: PALE }
-        });
-        pptSlide.addText("SIMPLE EXAMPLE", {
-          x: 8.98, y: 3.15, w: 3.15, h: 0.28,
-          fontSize: 10, bold: true, charSpacing: 1.1,
-          color: BLUE, margin: 0
-        });
-        pptSlide.addText(exampleText, {
-          x: 8.98, y: 3.65, w: 3.12, h: 2.2,
-          fontSize: 16, color: "43536A", valign: "mid",
-          margin: 0.02, fit: "shrink"
-        });
-
-        pptSlide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.78, y: 6.55, w: 11.75, h: 0.52, rectRadius: 0.06,
-          line: { color: "E5F3ED", transparency: 100 }, fill: { color: "EFF8F4" }
-        });
-        pptSlide.addText([
-          { text: "REMEMBER   ", options: { bold: true, color: GREEN } },
-          { text: takeaway, options: { color: "285441" } }
-        ], {
-          x: 1.05, y: 6.67, w: 11.2, h: 0.25,
-          fontSize: 12, margin: 0, fit: "shrink"
-        });
       });
 
       await pptx.writeFile({ fileName: "Data_Science_and_AI_Presentation.pptx" });
@@ -1063,25 +869,22 @@ body.unlocked .lock-screen {
 
   showSlide(0);
 
-const SITE_PASSWORD = "885914";
+  // Show the black screen after 4 seconds.
+  window.setTimeout(() => {
+    errorScreen.classList.add("visible");
+    document.body.style.overflow = "hidden";
 
-document.getElementById("passwordForm").addEventListener("submit", (event) => {
-  event.preventDefault();
+    // Show the only button 5 seconds after the black screen appears.
+    window.setTimeout(() => {
+      okayButton.classList.add("visible");
+      okayButton.focus();
+    }, 5000);
+  }, 4000);
 
-  const enteredPassword = document.getElementById("sitePassword").value;
-  const errorMessage = document.getElementById("passwordError");
-
-  if (enteredPassword === SITE_PASSWORD) {
-    document.body.classList.add("unlocked");
-    errorMessage.textContent = "";
-    document.getElementById("nextButton").focus();
-  } else {
-    errorMessage.textContent = "This content is locked. It will be available tomorrow at 7:00 AM. Please try again later.";
-    document.getElementById("sitePassword").value = "";
-    document.getElementById("sitePassword").focus();
-  }
-});
-
+  // Go to the site's index.html when Okay is clicked.
+  okayButton.addEventListener("click", () => {
+    window.location.href = "index.html";
+  });
 </script>
 </body>
 </html>
