@@ -1279,7 +1279,7 @@ function checkLandscapePlayback() {
   loadEntry(currentEntryIndex, true);
 }
 
-function openPlayer(show) {
+async function openPlayer(show) {
   currentShow = show;
 
   const saved = stateFor(show);
@@ -1291,15 +1291,31 @@ function openPlayer(show) {
   player.hidden = false;
   document.body.style.overflow = "hidden";
 
-  if (isPhonePortrait()) {
-    waitingForLandscape = true;
-    landscapeGuide.hidden = false;
-    video.pause();
-    return;
+  const isMobile = window.matchMedia("(max-width: 760px)").matches;
+
+  if (isMobile) {
+    try {
+      // Orientation locking generally needs fullscreen and mobile browser support.
+      if (!document.fullscreenElement) {
+        if (player.requestFullscreen) {
+          await player.requestFullscreen();
+        } else if (player.webkitRequestFullscreen) {
+          player.webkitRequestFullscreen();
+        }
+      }
+
+      if (screen.orientation?.lock) {
+        await screen.orientation.lock("landscape");
+      } else {
+        toast("This browser cannot auto-rotate. Please rotate your phone.");
+      }
+    } catch {
+      toast("Auto-rotate is unavailable. Please rotate your phone.");
+    }
   }
 
+  if (landscapeGuide) landscapeGuide.hidden = true;
   waitingForLandscape = false;
-  landscapeGuide.hidden = true;
   loadEntry(currentEntryIndex, true);
 }
 
