@@ -7,6 +7,8 @@
 <title>VPlay</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#000000">
 <style>
 :root {
   color-scheme: light;
@@ -21,6 +23,15 @@ html, body { min-height: 100%; margin: 0; }
 body { background: #f7f8fc; color: #18172a; user-select: none;}
 button, input, select { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
+
+.topline {
+  display: flex;
+  align-items: center;
+}
+
+#installVPlay {
+  flex: 0 0 auto;
+}
 
 /* Intro */
 .intro {
@@ -623,7 +634,38 @@ body.is-ready .site { opacity: 1; visibility: visible; }
 
   .vp-video { max-height: calc(100dvh - 78px); }
 }
+.video-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 12px 0;
+    padding: 11px 18px;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    background: linear-gradient(135deg, #ff416c, #7c3aed);
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.28);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
 </style>
+
+<link rel="stylesheet" href="style5.css">
+<meta name="theme-color" content="#10141c">
+
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <link rel="icon" href="./images/logo0.jpeg">
+
+    <link rel="apple-touch-icon "href="./icons/icon-192.png">
+    <link rel="stylesheet" href= "main2.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style5.css">
 </head>
 
 <body>
@@ -634,12 +676,26 @@ body.is-ready .site { opacity: 1; visibility: visible; }
     <i class="cloud cloud--green"></i>
     <i class="cloud cloud--blue"></i>
   </div>
-  <img class="intro-logo" src="images/logo5.png" alt="VPlay logo">
+  <img class="intro-logo" src="images/logo5.png" alt="RudraVX Play logo">
 </div>
+ <!-- Header -->
+    <header class="player-header">
+        <a href="main.html" class="logo">
+            <img src="images/logo0.jpeg" alt="RudraVX">
+        </a>
+        
+        
+
+
+<button id="videoModeBtn" class="video-mode-btn"
+        type="button" aria-expanded="false"> <a href="index.html">
+    <span aria-hidden="true">▶ </span>RudraVX Play</a>
+
+    </header>
 
 <main class="site">
   <div class="page">
-    <div class="topline"><span class="brand-mark">V</span> VPLAY</div>
+    <div class="topline"><span class="brand-mark"></span> VPLAY</div>
     <header class="page-heading">
       <h1>What’s your <span>next watch?</span></h1>
       <p>Pick a category and find something worth pressing play for.</p>
@@ -1539,6 +1595,70 @@ setTimeout(() => {
 renderCategories();
 renderCards();
 renderRecentlyWatched();
+
+
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("./sw.js")
+    .catch(() => console.log("VPlay service worker could not be registered."));
+}
+</script>
+
+<script>
+(() => {
+  let installPrompt = null;
+
+  const installButton = document.createElement("button");
+  installButton.id = "installVPlay";
+  installButton.type = "button";
+  installButton.textContent = "Install VPlay";
+  installButton.setAttribute("aria-label", "Install VPlay app");
+
+  Object.assign(installButton.style, {
+    marginLeft: "auto",
+    padding: "10px 16px",
+    border: "0",
+    borderRadius: "999px",
+    background: "linear-gradient(100deg, #7657e8, #a04ce2)",
+    color: "#fff",
+    fontWeight: "700",
+    cursor: "pointer"
+  });
+
+  const brandRow = document.querySelector(".topline");
+  if (brandRow) brandRow.appendChild(installButton);
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+  });
+
+  installButton.addEventListener("click", async () => {
+    if (window.matchMedia("(display-mode: standalone)").matches) {
+      alert("VPlay is already installed.");
+      return;
+    }
+
+    if (!installPrompt) {
+      alert(
+        "To install VPlay, open Chrome's three-dot menu and choose " +
+        "'Cast, save and share' > 'Install page as app'."
+      );
+      return;
+    }
+
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+  });
+
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(() => console.log("VPlay service worker registration failed."));
+  }
+})();
 </script>
 </body>
 </html>
