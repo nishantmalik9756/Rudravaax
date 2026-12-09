@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>VPlay Mobile</title>
+  <script>
+  const isMobileDevice =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    window.matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
+
+  if (!isMobileDevice) {
+    window.location.replace("vplay.html");
+  }
+</script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      --pink: #f14e9b;
+      --violet: #7657e8;
+      --cyan: #31b9d6;
+      --muted: #78778b;
+      color: #18172a;
+      background: #f7f8fc;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 88% 0%, #f14e9b1c, transparent 25rem),
+        radial-gradient(ellipse at 8% 20%, #31b9d61a, transparent 24rem),
+        #f7f8fc;
+    }
+
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+
+    .page {
+      width: min(calc(100% - 28px), 520px);
+      margin: 0 auto;
+      padding: 20px 0 46px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 19px;
+      color: #55536b;
+      font-size: .8rem;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--pink), var(--violet), var(--cyan));
+      color: #fff;
+      box-shadow: 0 5px 14px #7657e83b;
+    }
+
+    .page-heading {
+      margin-bottom: 18px;
+      padding: 22px 19px;
+      border: 1px solid #ffffffd9;
+      border-radius: 19px;
+      background:
+        radial-gradient(circle at 90% 0%, #f14e9b38, transparent 15rem),
+        radial-gradient(circle at 60% 110%, #31b9d638, transparent 17rem),
+        linear-gradient(115deg, #fff, #f1edff 65%, #effcff);
+      box-shadow: 0 14px 38px #39326b14;
+    }
+
+    .page-heading h1 {
+      margin: 0 0 8px;
+      color: #17152b;
+      font-size: clamp(1.9rem, 9vw, 2.7rem);
+      letter-spacing: -1.7px;
+      line-height: 1.04;
+    }
+
+    .page-heading h1 span { color: var(--violet); }
+
+    .page-heading p {
+      margin: 0;
+      color: #69677e;
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin: 0 0 23px;
+    }
+
+    .search-icon {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      color: #77758a;
+      font-size: 1rem;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 47px;
+      padding: 0 43px 0 40px;
+      border: 1px solid #e4e2ed;
+      border-radius: 14px;
+      outline: none;
+      background: #fff;
+      color: #211f37;
+      font-size: .9rem;
+      box-shadow: 0 5px 16px #231e4e0a;
+    }
+
+    .search-input::placeholder { color: #9290a0; }
+
+    .search-input:focus {
+      border-color: #a99bf0;
+      box-shadow: 0 0 0 3px #7657e81a;
+    }
+
+    .search-clear {
+      position: absolute;
+      top: 50%;
+      right: 9px;
+      display: none;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #77758a;
+      font-size: 1.2rem;
+      transform: translateY(-50%);
+      cursor: pointer;
+    }
+
+    .search-clear.is-visible { display: grid; }
+
+    .section { margin-top: 23px; }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 11px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      color: #211f37;
+      font-size: 1.2rem;
+      letter-spacing: -.4px;
+    }
+
+    .section-title span {
+      color: var(--muted);
+      font-size: .72rem;
+      text-align: right;
+    }
+
+    .category-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 1px 7px;
+      scrollbar-width: none;
+    }
+
+    .category-list::-webkit-scrollbar { display: none; }
+
+    .category-button {
+      flex: 0 0 auto;
+      min-height: 37px;
+      padding: 0 13px;
+      border: 1px solid #e3e1ee;
+      border-radius: 999px;
+      background: #fff;
+      color: #55536b;
+      font-size: .79rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .category-button.is-active {
+      border-color: transparent;
+      background: linear-gradient(100deg, var(--violet), #a04ce2);
+      color: #fff;
+      box-shadow: 0 5px 13px #7657e83b;
+    }
+
+    .recommendations {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .vplay-card-wrap {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid #ebeaf2;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 5px 15px #231e4e0e;
+    }
+
+    .vplay-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      background: linear-gradient(135deg, #f7b0d2, #9477eb 54%, #59c9d4);
+      cursor: pointer;
+    }
+
+    .vplay-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .2s ease;
+    }
+
+    .vplay-card:active img { transform: scale(1.04); }
+
+    .vplay-card::after {
+      position: absolute;
+      inset: 35% 0 0;
+      content: "";
+      background: linear-gradient(transparent, #0c0a1b55);
+      pointer-events: none;
+    }
+
+    .vplay-play-icon {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      padding-left: 2px;
+      border: 1px solid #ffffffc2;
+      border-radius: 50%;
+      background: #161230a8;
+      color: #fff;
+      font-size: .86rem;
+      transform: translate(-50%, -50%);
+      backdrop-filter: blur(7px);
+    }
+
+    .vplay-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 9px 9px;
+      color: #25223d;
+      font-size: .76rem;
+    }
+
+    .vplay-card-info strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .vplay-card-info span {
+      color: var(--violet);
+      font-size: .68rem;
+      font-weight: 700;
+    }
+
+    .recent-list { display: grid; gap: 9px; }
+
+    .vplay-recent {
+      display: grid;
+      gap: 8px;
+      padding: 11px;
+      border: 1px solid #ebeaf2;
+      border-radius: 11px;
+      background: #fffffff0;
+      box-shadow: 0 4px 12px #231e4e09;
+    }
+
+    .vplay-recent-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 9px;
+      color: #292640;
+      font-size: .77rem;
+    }
+
+    .vplay-recent-info strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .vplay-recent-info span {
+      flex: 0 0 auto;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .vplay-progress-track {
+      height: 4px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #eeedf5;
+    }
+
+    .vplay-progress-track span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan));
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 19px 12px;
+      border: 1px dashed #d8d4e9;
+      border-radius: 12px;
+      background: #ffffffbf;
+      color: var(--muted);
+      font-size: .83rem;
+      text-align: center;
+    }
+
+    @media (min-width: 480px) {
+      .recommendations { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 1ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <div class="topline">
+      <span class="brand-mark">V</span>
+      <span>VPLAY</span>
+    </div>
+
+    <header class="page-heading">
+      <h1>What’s your <span>next watch?</span></h1>
+      <p>Choose a category or search for a title.</p>
+    </header>
+
+    <label class="search-wrap">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        class="search-input"
+        id="searchInput"
+        type="search"
+        placeholder="Search titles..."
+        autocomplete="off"
+        aria-label="Search titles"
+      >
+      <button
+        class="search-clear"
+        id="searchClear"
+        type="button"
+        aria-label="Clear search"
+      >×</button>
+    </label>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>Choose a category</h2>
+        <span id="category-count"></span>
+      </div>
+      <div class="category-list" id="categoryList"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>Top picks</h2>
+        <span id="selectedCategory"></span>
+      </div>
+      <div class="recommendations" id="recommendations"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>Recently watched</h2>
+        <span>Watch progress</span>
+      </div>
+      <div class="recent-list" id="recentList"></div>
+    </section>
+  </main>
+
+  <script>
+    const shows = [
+      {
+         id: "visionquest",
+    name: "VISION-QUEST",
+    category: "Marvel Universe",
+    image: "images/vq1.jpg",
+    episodes: [
+      { name: "Episode 1", src: "https://share.deepstorage.dev/b4e34f78c2ff2ddc2d6e30ff8b907c88/VisionQuest%20S01%20Episode%20-01%20%282026%29%20%28Hindi%20DD5.1-224Kbps%20%2B%20English%20DD5.1-192Kbps%29%20Dual%20Audio%20MCU%20Completed%20Web%20Series%20HEVC%201080p%20ESub.mkv" },
+      { name: "Episode 2 - AVAILABLE TOMORROW", src: "videos/crash-landing/episode-02.mp4" },
+      { name: "Episode 3 - AVAILABLE TOMORROW", src: "videos/crash-landing/episode-03.mp4" }
+    ]
+  },
+      {
+        id: "crash-landing",
+        name: "Crash Landing on You",
+        category: "K-Dramas",
+        image: "images/coming.jpg",
+        episodes: [
+          { name: "Episode 1", src: "videos/crash-landing/episode-01.mp4" },
+          { name: "Episode 2", src: "videos/crash-landing/episode-02.mp4" },
+          { name: "Episode 3", src: "videos/crash-landing/episode-03.mp4" }
+        ]
+      },
+      {
+        id: "attorney-woo",
+        name: "Extraordinary Attorney Woo",
+        category: "K-Dramas",
+        image: "images/coming.jpg",
+        episodes: [
+          { name: "Episode 1", src: "videos/attorney-woo/episode-01.mp4" },
+          { name: "Episode 2", src: "videos/attorney-woo/episode-02.mp4" }
+        ]
+      },
+      {
+        id: "moving",
+        name: "Moving",
+        category: "K-WebSeries",
+        image: "images/coming.jpg",
+        episodes: [
+          { name: "Episode 1", src: "videos/moving/episode-01.mp4" },
+          { name: "Episode 2", src: "videos/moving/episode-02.mp4" }
+        ]
+      },
+      {
+        id: "music-video-01",
+        name: "Wajah Tum Ho",
+        category: "Music Videos",
+        image: "images/wth.jpg",
+        video: "videos/wajah_tum_ho.mp4"
+      }
+    ];
+
+    const categories = ["Marvel Universe"];
+    const progressKey = "vplay-watch-progress-v4";
+    const selectionKey = "vplay-selected";
+
+    const $ = id => document.getElementById(id);
+    let activeCategory = categories[0];
+
+    function readWatchData() {
+      try {
+        return JSON.parse(localStorage.getItem(progressKey) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function stateFor(show) {
+      const data = readWatchData();
+      return data[show.id] || {
+        entryIndex: 0,
+        entries: {},
+        updatedAt: 0
+      };
+    }
+
+    function entriesFor(show) {
+      return show.episodes?.length
+        ? show.episodes
+        : [{ name: "Music Video", src: show.video }];
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function renderCategories() {
+      $("category-count").textContent = `${categories.length} categories`;
+
+      $("categoryList").innerHTML = categories.map(category => `
+        <button
+          class="category-button ${category === activeCategory ? "is-active" : ""}"
+          type="button"
+          data-category="${escapeHTML(category)}"
+          aria-pressed="${category === activeCategory}"
+        >${escapeHTML(category)}</button>
+      `).join("");
+    }
+
+    function renderCards() {
+      const query = $("searchInput").value.trim().toLowerCase();
+
+      const matchingShows = shows.filter(show => {
+        const categoryMatches = show.category === activeCategory;
+        const textMatches = !query ||
+          show.name.toLowerCase().includes(query) ||
+          show.category.toLowerCase().includes(query);
+
+        return categoryMatches && textMatches;
+      });
+
+      $("selectedCategory").textContent =
+        query ? `${activeCategory} · Search: ${query}` : `Selected: ${activeCategory}`;
+
+      if (!matchingShows.length) {
+        $("recommendations").innerHTML =
+          `<div class="empty-state">No matching titles found.</div>`;
+        return;
+      }
+
+      $("recommendations").innerHTML = matchingShows.map(show => `
+        <article class="vplay-card-wrap">
+          <button
+            class="vplay-card"
+            type="button"
+            data-play-show="${escapeHTML(show.id)}"
+            aria-label="Play ${escapeHTML(show.name)}"
+          >
+            <img
+              src="${escapeHTML(show.image)}"
+              alt=""
+              loading="lazy"
+              onerror="this.style.display='none'"
+            >
+            <span class="vplay-play-icon" aria-hidden="true">▶</span>
+          </button>
+          <div class="vplay-card-info">
+            <strong>${escapeHTML(show.name)}</strong>
+            <span>${escapeHTML(show.category)}</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderRecentlyWatched() {
+      const recentShows = shows
+        .filter(show => stateFor(show).updatedAt > 0)
+        .sort((a, b) => stateFor(b).updatedAt - stateFor(a).updatedAt);
+
+      if (!recentShows.length) {
+        $("recentList").innerHTML =
+          `<div class="empty-state">Nothing watched yet.</div>`;
+        return;
+      }
+
+      $("recentList").innerHTML = recentShows.map(show => {
+        const entries = entriesFor(show);
+        const saved = stateFor(show);
+        const index = Math.min(saved.entryIndex || 0, entries.length - 1);
+        const entry = entries[index];
+        const percent = Math.min(
+          100,
+          Math.max(0, Number(saved.entries[index]?.percent || 0))
+        );
+
+        return `
+          <article class="vplay-recent">
+            <div class="vplay-recent-info">
+              <strong>${escapeHTML(show.name)}</strong>
+              <span>${escapeHTML(entry.name)} · ${percent}%</span>
+            </div>
+            <div class="vplay-progress-track">
+              <span style="width:${percent}%"></span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    $("categoryList").addEventListener("click", event => {
+      const button = event.target.closest("[data-category]");
+      if (!button) return;
+
+      activeCategory = button.dataset.category;
+      renderCategories();
+      renderCards();
+    });
+
+    $("searchInput").addEventListener("input", () => {
+      $("searchClear").classList.toggle(
+        "is-visible",
+        $("searchInput").value.length > 0
+      );
+      renderCards();
+    });
+
+    $("searchClear").addEventListener("click", () => {
+      $("searchInput").value = "";
+      $("searchClear").classList.remove("is-visible");
+      renderCards();
+      $("searchInput").focus();
+    });
+
+    $("recommendations").addEventListener("click", event => {
+      const card = event.target.closest("[data-play-show]");
+      if (!card) return;
+
+      const show = shows.find(item => item.id === card.dataset.playShow);
+      if (!show) return;
+
+      const saved = stateFor(show);
+      const entryIndex = Math.min(
+        saved.entryIndex || 0,
+        entriesFor(show).length - 1
+      );
+
+      sessionStorage.setItem(selectionKey, JSON.stringify({
+        show,
+        entryIndex
+      }));
+
+      window.location.href = "vplayer.html";
+    });
+
+    renderCategories();
+    renderCards();
+    renderRecentlyWatched();
+  </script>
+</body>
+</html>

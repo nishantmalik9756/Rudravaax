@@ -6,7 +6,15 @@
 <meta name="theme-color" content="#000000">
 <title>VPlay</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script>
+  const isMobileDevice =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    window.matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
 
+  if (isMobileDevice) {
+    window.location.replace("vmplay.html");
+  }
+</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <style>
@@ -651,167 +659,22 @@ body.is-ready .site { opacity: 1; visibility: visible; }
     cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-
-  /* Mobile player: keep only Close and watch progress visible while idle */
-.vp-mobile-progress {
-  display: none;
-}
-
-@media (max-width: 760px) {
-  .vp-overlay {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    background: #000;
-  }
-
-  .vp-overlay .vp-header {
-    position: absolute;
-    z-index: 30;
-    inset: 0 0 auto;
-    min-height: 0;
-    height: 54px;
-    padding: 0;
-    background: linear-gradient(#000a, transparent);
-    pointer-events: none;
-    opacity: 1;
-  }
-
-  .vp-overlay .vp-heading {
-    display: none;
-  }
-
-  /* Close button stays visible, including when other controls are hidden. */
-  .vp-overlay .vp-close {
-    position: absolute;
-    top: max(10px, env(safe-area-inset-top));
-    left: max(12px, env(safe-area-inset-left));
-    z-index: 35;
-    display: grid;
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    min-height: 42px;
-    border: 1px solid #ffffff30;
-    background: #0008;
-    color: #fff;
-    font-size: 28px;
-    pointer-events: auto;
-    backdrop-filter: blur(8px);
-  }
-
-  .vp-overlay .vp-stage {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    background: #000;
-    touch-action: manipulation;
-  }
-
-  .vp-overlay .vp-video {
-    width: 100%;
-    height: 100%;
-    max-height: none;
-  }
-
+  
+  @media (min-width: 761px) {
+  .vp-overlay .vp-header,
   .vp-overlay .vp-controls {
-    position: absolute;
-    z-index: 25;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-areas:
-      "current current seek seek duration duration"
-      "episodes previous play next fullscreen fullscreen"
-      "speed speed quality quality fit fit";
-    gap: 5px;
-    padding: 10px 12px calc(18px + env(safe-area-inset-bottom));
-    background: linear-gradient(transparent, #000e 20%, #000);
     transition: opacity .2s ease, visibility .2s ease;
   }
 
-  .vp-overlay .vp-controls [data-speed],
-  .vp-overlay .vp-controls [data-fit-select] {
-    width: 100%;
-    max-width: none;
-  }
-
-  .vp-overlay .vp-controls [data-play] {
-    min-width: 42px;
-    min-height: 42px;
-  }
-
-  .vp-overlay .vp-quality-lock {
-    width: 100%;
-  }
-
-  /* Hidden state leaves only the close button and progress line. */
-  .vp-overlay.vp-controls-hidden .vp-controls {
+  .vp-overlay.vp-idle-hidden .vp-header,
+  .vp-overlay.vp-idle-hidden .vp-controls {
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
   }
 
-  .vp-overlay.vp-controls-hidden .vp-header {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: none;
-  }
-
-  .vp-overlay.vp-controls-hidden .vp-close {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .vp-mobile-progress {
-    position: absolute;
-    z-index: 28;
-    right: 14px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    left: 14px;
-    display: block;
-    height: 3px;
-    overflow: hidden;
-    border-radius: 99px;
-    background: #ffffff70;
-    pointer-events: none;
-  }
-
-  .vp-mobile-progress-fill {
-    display: block;
-    width: 0;
-    height: 100%;
-    border-radius: inherit;
-    background: #55b8ff;
-    transition: width .15s linear;
-  }
-
-  .vp-overlay:not(.vp-controls-hidden) .vp-mobile-progress {
-    bottom: calc(142px + env(safe-area-inset-bottom));
-  }
-
-  /* Fallback visual layout if the browser cannot lock orientation. */
-  .vp-overlay.force-landscape {
-    position: fixed;
-    top: 0;
-    left: 100vw;
-    width: 100dvh;
-    height: 100vw;
-    inset: auto;
-    transform: rotate(90deg);
-    transform-origin: top left;
-  }
-}
-
-@media (orientation: landscape) and (max-height: 520px) {
-  .vp-overlay:not(.force-landscape) .vp-mobile-progress {
-    bottom: calc(90px + env(safe-area-inset-bottom));
+  .vp-overlay.vp-idle-hidden {
+    cursor: none;
   }
 }
 </style>
@@ -1442,64 +1305,6 @@ function checkLandscapePlayback() {
   loadEntry(currentEntryIndex, true);
 }
 
-/* Add the always-visible mobile playback progress line. */
-let mobileProgress = document.querySelector(".vp-mobile-progress");
-
-if (!mobileProgress && playerStage) {
-  mobileProgress = document.createElement("div");
-  mobileProgress.className = "vp-mobile-progress";
-  mobileProgress.setAttribute("aria-hidden", "true");
-  mobileProgress.innerHTML = '<span class="vp-mobile-progress-fill"></span>';
-  playerStage.appendChild(mobileProgress);
-}
-
-let mobileHideTimer = null;
-let singleTapTimer = null;
-
-function isMobilePlayer() {
-  return window.matchMedia("(max-width: 900px)").matches ||
-    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-}
-
-function isPhysicalPortrait() {
-  if (screen.orientation?.type) {
-    return screen.orientation.type.startsWith("portrait");
-  }
-  return window.matchMedia("(orientation: portrait)").matches;
-}
-
-function updateMobileProgress() {
-  if (!mobileProgress || !Number.isFinite(video.duration) || video.duration <= 0) {
-    return;
-  }
-
-  const percent = Math.max(
-    0,
-    Math.min(100, (video.currentTime / video.duration) * 100)
-  );
-
-  const fill = mobileProgress.querySelector(".vp-mobile-progress-fill");
-  if (fill) fill.style.width = `${percent}%`;
-}
-
-function hideMobileControlsLater() {
-  clearTimeout(mobileHideTimer);
-
-  if (!isMobilePlayer() || player.hidden) return;
-
-  mobileHideTimer = setTimeout(() => {
-    player.classList.add("vp-controls-hidden");
-  }, 3000);
-}
-
-function revealMobileControls() {
-  if (!isMobilePlayer()) return;
-
-  player.classList.remove("vp-controls-hidden");
-  hideMobileControlsLater();
-}
-
-/* Replace the existing openPlayer() with this function. */
 async function openPlayer(show) {
   currentShow = show;
 
@@ -1512,111 +1317,40 @@ async function openPlayer(show) {
   player.hidden = false;
   document.body.style.overflow = "hidden";
 
-  if (isMobilePlayer()) {
-    player.classList.add("vp-controls-hidden");
+  const isMobile = window.matchMedia("(max-width: 760px)").matches;
 
+  if (isMobile) {
     try {
-      /* Fullscreen is requested from the card tap. */
-      if (!document.fullscreenElement && player.requestFullscreen) {
-        await player.requestFullscreen();
+      // Orientation locking generally needs fullscreen and mobile browser support.
+      if (!document.fullscreenElement) {
+        if (player.requestFullscreen) {
+          await player.requestFullscreen();
+        } else if (player.webkitRequestFullscreen) {
+          player.webkitRequestFullscreen();
+        }
       }
 
-      /* Ask supported mobile browsers to rotate into landscape. */
       if (screen.orientation?.lock) {
         await screen.orientation.lock("landscape");
+      } else {
+        toast("This browser cannot auto-rotate. Please rotate your phone.");
       }
     } catch {
-      /* Use the CSS rotation fallback when browser locking is unavailable. */
+      toast("Auto-rotate is unavailable. Please rotate your phone.");
     }
-
-    player.classList.toggle("force-landscape", isPhysicalPortrait());
-    hideMobileControlsLater();
-  } else {
-    player.classList.remove("vp-controls-hidden", "force-landscape");
   }
 
+  if (landscapeGuide) landscapeGuide.hidden = true;
+  waitingForLandscape = false;
   loadEntry(currentEntryIndex, true);
 }
 
-/* Track physical orientation; remove fallback rotation once landscape is reached. */
-function syncPlayerOrientation() {
-  if (player.hidden || !isMobilePlayer()) return;
+/* Wait for a physical landscape rotation. The page does not rotate the device. */
+window.addEventListener("orientationchange", checkLandscapePlayback);
+window.addEventListener("resize", checkLandscapePlayback);
 
-  const portrait = isPhysicalPortrait();
-  player.classList.toggle("force-landscape", portrait);
-}
-
-screen.orientation?.addEventListener?.("change", syncPlayerOrientation);
-window.addEventListener("orientationchange", syncPlayerOrientation);
-window.addEventListener("resize", syncPlayerOrientation);
-
-/*
-  Replace the old playerStage pointerup handler with this one.
-  Single tap reveals controls. Double tap acts on its left, center, or right zone.
-*/
-playerStage.addEventListener("pointerup", event => {
-  if (!isMobilePlayer()) return;
-  if (event.target.closest("button, input, select")) return;
-
-  const zone = event.target.closest("[data-zone]")?.dataset.zone;
-  if (!zone) {
-    revealMobileControls();
-    return;
-  }
-
-  const now = Date.now();
-  const isDoubleTap =
-    now - tapState.time < 320 &&
-    tapState.zone === zone;
-
-  if (isDoubleTap) {
-    clearTimeout(singleTapTimer);
-    tapState = { time: 0, zone: "" };
-
-    if (zone === "left") {
-      video.currentTime = Math.max(0, video.currentTime - 10);
-      toast("Rewound 10 seconds");
-    } else if (zone === "right") {
-      video.currentTime = Math.min(
-        video.duration || Infinity,
-        video.currentTime + 10
-      );
-      toast("Skipped forward 10 seconds");
-    } else {
-      togglePlay();
-    }
-
-    revealMobileControls();
-    return;
-  }
-
-  tapState = { time: now, zone };
-
-  /* Wait briefly to distinguish a single tap from a double tap. */
-  clearTimeout(singleTapTimer);
-  singleTapTimer = setTimeout(() => {
-    revealMobileControls();
-    tapState = { time: 0, zone: "" };
-  }, 325);
-});
-
-/* Any player button interaction restarts the three-second hide timer. */
-player.addEventListener("click", event => {
-  if (!isMobilePlayer()) return;
-  if (event.target.closest(".vp-close")) return;
-  if (event.target.closest("button, input, select")) {
-    revealMobileControls();
-  }
-});
-
-/* Keep the progress line moving even while the controls are hidden. */
-video.addEventListener("timeupdate", updateMobileProgress);
-
-/* Keep the close button and progress line available when reopening. */
 function closePlayer() {
-  clearTimeout(mobileHideTimer);
-  clearTimeout(singleTapTimer);
-
+  waitingForLandscape = false;
   saveProgress();
   video.pause();
   resetHls();
@@ -1624,9 +1358,7 @@ function closePlayer() {
   video.load();
 
   player.hidden = true;
-  player.classList.remove("vp-controls-hidden", "force-landscape");
   document.body.style.overflow = "";
-
   $("episodeDrawer")?.classList.remove("is-open");
 
   if (document.fullscreenElement) {
@@ -1636,8 +1368,6 @@ function closePlayer() {
   screen.orientation?.unlock?.();
   currentShow = null;
 }
-
-
 
 function togglePlay() {
   if (video.paused) {
@@ -1971,6 +1701,39 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       .catch(() => console.log("VPlay service worker registration failed."));
   }
 })();
+
+let desktopIdleTimer;
+
+function resetDesktopIdleTimer() {
+  clearTimeout(desktopIdleTimer);
+
+  if (player.hidden || window.matchMedia("(max-width: 760px)").matches) {
+    return;
+  }
+
+  player.classList.remove("vp-idle-hidden");
+
+  desktopIdleTimer = setTimeout(() => {
+    if (!player.hidden) {
+      player.classList.add("vp-idle-hidden");
+    }
+  }, 3000);
+}
+
+player.addEventListener("mousemove", resetDesktopIdleTimer);
+player.addEventListener("click", resetDesktopIdleTimer);
+
+new MutationObserver(() => {
+  if (player.hidden) {
+    clearTimeout(desktopIdleTimer);
+    player.classList.remove("vp-idle-hidden");
+  } else {
+    resetDesktopIdleTimer();
+  }
+}).observe(player, {
+  attributes: true,
+  attributeFilter: ["hidden"]
+});
 </script>
 </body>
 </html>
