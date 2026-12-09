@@ -41,7 +41,7 @@
       isolation: isolate;
     }
 
-    .player[hidden] { display: none; }
+    .player[hidden] { display: none !important; }
 
     .video-stage {
       position: absolute;
@@ -55,19 +55,17 @@
     }
 
     .video {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       background: #000;
       object-fit: contain;
       object-position: center;
       transform: scale(var(--zoom-scale, 1));
-      transition: object-fit .18s ease;
     }
 
-    /* Pinch zoom changes the video to fill the player area. */
-    .video.is-zoomed {
-      object-fit: cover;
-    }
+    .video.is-zoomed { object-fit: cover; }
 
     .header {
       position: absolute;
@@ -76,10 +74,10 @@
       right: 0;
       left: 0;
       display: flex;
-      min-height: 76px;
+      min-height: 72px;
       align-items: center;
-      gap: 16px;
-      padding: max(10px, env(safe-area-inset-top)) clamp(14px, 4vw, 42px) 12px;
+      gap: 14px;
+      padding: max(10px, env(safe-area-inset-top)) clamp(12px, 4vw, 42px) 12px;
       background: linear-gradient(#000e, #0008 70%, transparent);
       transition: opacity .2s ease, visibility .2s ease;
     }
@@ -97,7 +95,7 @@
       border-radius: 50%;
       background: transparent;
       color: #fff;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       cursor: pointer;
     }
 
@@ -121,10 +119,7 @@
       white-space: nowrap;
     }
 
-    .category {
-      color: #ccc;
-      font-size: .76rem;
-    }
+    .category { color: #ccc; font-size: .76rem; }
 
     .header-actions {
       display: flex;
@@ -137,7 +132,7 @@
       border: 1px solid #ffffff55;
       border-radius: 5px;
       color: #fff;
-      font-size: .74rem;
+      font-size: .72rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -145,22 +140,22 @@
     .toolbar {
       position: absolute;
       z-index: 5;
-      top: 88px;
-      left: clamp(16px, 5vw, 64px);
+      top: 82px;
+      left: clamp(14px, 5vw, 64px);
       display: flex;
       align-items: center;
-      gap: clamp(9px, 2vw, 24px);
+      gap: clamp(8px, 2vw, 22px);
       transition: opacity .2s ease, visibility .2s ease;
     }
 
-    .toolbar .control-button { font-size: 1.45rem; }
+    .toolbar .control-button { font-size: 1.4rem; }
 
     .speed-button {
       min-width: 44px;
       border: 0;
       background: transparent;
       color: #fff;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -170,7 +165,7 @@
       z-index: 2;
       inset: 0;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .tap-zones > div { min-width: 0; }
@@ -178,18 +173,18 @@
     .seek-row {
       position: absolute;
       z-index: 6;
-      right: clamp(12px, 3vw, 44px);
-      bottom: calc(76px + env(safe-area-inset-bottom));
-      left: clamp(12px, 3vw, 44px);
+      right: clamp(12px, 3vw, 42px);
+      bottom: calc(72px + env(safe-area-inset-bottom));
+      left: clamp(12px, 3vw, 42px);
       display: grid;
       grid-template-columns: auto minmax(40px, 1fr) auto;
       align-items: center;
-      gap: clamp(8px, 2vw, 22px);
+      gap: clamp(8px, 2vw, 20px);
       transition: opacity .2s ease, visibility .2s ease;
     }
 
     .time {
-      min-width: 58px;
+      min-width: 56px;
       color: #f5f5f5;
       font-size: clamp(.7rem, 1.5vw, .9rem);
       font-variant-numeric: tabular-nums;
@@ -215,8 +210,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       align-items: center;
-      min-height: calc(72px + env(safe-area-inset-bottom));
-      padding: 2px clamp(14px, 5vw, 64px) env(safe-area-inset-bottom);
+      min-height: calc(70px + env(safe-area-inset-bottom));
+      padding: 2px clamp(12px, 5vw, 60px) env(safe-area-inset-bottom);
       background: linear-gradient(transparent, #000d 35%, #000);
       transition: opacity .2s ease, visibility .2s ease;
     }
@@ -224,7 +219,7 @@
     .bottom-left, .bottom-center, .bottom-right {
       display: flex;
       align-items: center;
-      gap: clamp(8px, 2vw, 24px);
+      gap: clamp(6px, 2vw, 22px);
     }
 
     .bottom-left { justify-content: flex-start; }
@@ -232,26 +227,26 @@
     .bottom-right { justify-content: flex-end; }
 
     .play-button {
-      width: 56px;
-      height: 56px;
-      font-size: 2rem;
+      width: 54px;
+      height: 54px;
+      font-size: 1.9rem;
     }
 
     .menu {
       position: absolute;
       z-index: 12;
-      top: 64px;
-      right: 14px;
+      top: 62px;
+      right: 12px;
       display: none;
-      width: min(250px, calc(100vw - 28px));
-      padding: 14px;
+      width: min(245px, calc(100vw - 24px));
+      padding: 13px;
       border: 1px solid #ffffff2a;
       border-radius: 12px;
       background: #151515f5;
       box-shadow: 0 14px 40px #000b;
     }
 
-    .menu.is-open { display: grid; gap: 12px; }
+    .menu.is-open { display: grid; gap: 11px; }
 
     .menu label {
       display: grid;
@@ -279,7 +274,7 @@
       position: absolute;
       z-index: 11;
       right: 12px;
-      bottom: calc(78px + env(safe-area-inset-bottom));
+      bottom: calc(76px + env(safe-area-inset-bottom));
       left: 12px;
       display: none;
       max-height: min(48vh, 360px);
@@ -293,11 +288,7 @@
     }
 
     .episode-drawer.is-open { display: block; }
-
-    .episode-drawer h2 {
-      margin: 2px 4px 10px;
-      font-size: .95rem;
-    }
+    .episode-drawer h2 { margin: 2px 4px 10px; font-size: .95rem; }
 
     .episode-item {
       display: flex;
@@ -355,7 +346,7 @@
       transform: translate(-50%, -50%);
     }
 
-    .loading[hidden], .error[hidden] { display: none; }
+    .loading[hidden], .error[hidden] { display: none !important; }
 
     @keyframes spin {
       to { transform: translate(-50%, -50%) rotate(360deg); }
@@ -366,7 +357,7 @@
       z-index: 16;
       bottom: 100px;
       left: 50%;
-      max-width: calc(100% - 30px);
+      max-width: calc(100% - 28px);
       padding: 9px 13px;
       border-radius: 8px;
       background: #481a26;
@@ -387,64 +378,64 @@
 
     .player.controls-hidden { cursor: none; }
 
-    /* Landscape fallback for browsers that reject orientation locking. */
+    /* Portrait fallback rotates the complete player canvas into landscape. */
     @media (max-width: 900px) and (orientation: portrait) {
-     .player.force-landscape {
-  position: fixed;
-  inset: auto;
-  top: 0;
-  left: 100vw;
-  width: 100dvh;
-  height: 100vw;
-  transform: rotate(90deg);
-  transform-origin: top left;
-}
+      .player.force-landscape {
+        position: fixed;
+        inset: auto;
+        top: 0;
+        left: 100vw;
+        width: 100dvh;
+        height: 100vw;
+        transform: rotate(90deg);
+        transform-origin: top left;
+      }
     }
 
     @media (max-width: 760px) {
       .header {
-        min-height: 58px;
-        padding: max(7px, env(safe-area-inset-top)) 10px 8px;
-        gap: 8px;
-      }
-
-      .back-button, .icon-button, .control-button {
-        width: 38px;
-        height: 38px;
-      }
-
-      .title { font-size: .9rem; }
-      .category { font-size: .68rem; }
-      .header-actions { gap: 2px; }
-      .quality-label { padding: 4px 6px; font-size: .65rem; }
-
-      .toolbar {
-        top: 65px;
-        left: 12px;
-        gap: 9px;
-      }
-
-      .toolbar .control-button { width: 34px; height: 34px; font-size: 1.15rem; }
-      .speed-button { min-width: 38px; font-size: .94rem; }
-
-      .seek-row {
-        right: 11px;
-        bottom: calc(66px + env(safe-area-inset-bottom));
-        left: 11px;
+        min-height: 54px;
+        padding: max(6px, env(safe-area-inset-top)) 9px 7px;
         gap: 7px;
       }
 
-      .time { min-width: 43px; font-size: .68rem; }
-
-      .bottom-controls {
-        min-height: calc(60px + env(safe-area-inset-bottom));
-        padding-right: 10px;
-        padding-left: 10px;
+      .back-button, .icon-button, .control-button {
+        width: 36px;
+        height: 36px;
       }
 
-      .bottom-center { gap: 4px; }
-      .bottom-left, .bottom-right { gap: 2px; }
-      .play-button { width: 48px; height: 48px; font-size: 1.8rem; }
+      .back-button { font-size: 1.8rem; }
+      .title { font-size: .88rem; }
+      .category { font-size: .66rem; }
+      .header-actions { gap: 1px; }
+      .quality-label { padding: 4px 5px; font-size: .62rem; }
+
+      .toolbar {
+        top: 59px;
+        left: 10px;
+        gap: 7px;
+      }
+
+      .toolbar .control-button { width: 32px; height: 32px; font-size: 1.1rem; }
+      .speed-button { min-width: 36px; font-size: .9rem; }
+
+      .seek-row {
+        right: 10px;
+        bottom: calc(62px + env(safe-area-inset-bottom));
+        left: 10px;
+        gap: 6px;
+      }
+
+      .time { min-width: 42px; font-size: .67rem; }
+
+      .bottom-controls {
+        min-height: calc(56px + env(safe-area-inset-bottom));
+        padding-right: 8px;
+        padding-left: 8px;
+      }
+
+      .bottom-center { gap: 2px; }
+      .play-button { width: 46px; height: 46px; font-size: 1.75rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -453,6 +444,70 @@
         transition-duration: 1ms !important;
       }
     }
+
+    .rotate-button { display: none; }
+
+@media (max-width: 900px) {
+  .player.is-fullscreen .rotate-button {
+    display: inline-grid;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .player.force-portrait {
+    position: fixed;
+    inset: auto;
+    top: 0;
+    left: 100vw;
+    width: 100dvh;
+    height: 100vw;
+    transform: rotate(-90deg);
+    transform-origin: top left;
+  }
+}
+
+.rotate-prompt[hidden] { display: none; }
+
+.rotate-prompt {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #000b;
+}
+
+.rotate-prompt-card {
+  width: min(100%, 340px);
+  padding: 22px;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+  background: #171717;
+  color: #fff;
+  text-align: center;
+}
+
+.rotate-prompt-card p {
+  color: #bbb;
+  font-size: .9rem;
+}
+
+.rotate-prompt-card button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 9px;
+  border: 1px solid #ffffff30;
+  border-radius: 9px;
+  background: #222;
+  color: #fff;
+}
+
+#confirmLandscape {
+  border: 0;
+  background: #1689ff;
+}
+
   </style>
 </head>
 
@@ -482,7 +537,14 @@
 
       <div class="header-actions">
         <button class="icon-button" id="subtitleButton" type="button" aria-label="Subtitles"></button>
-        <span class="quality-label" id="qualityLabel">BEST QUALITY</span>
+        <button
+  class="icon-button rotate-button"
+  id="rotateButton"
+  type="button"
+  aria-label="Switch player orientation"
+  title="Switch orientation"
+>↻</button>
+        <span class="quality-label" id="qualityLabel">BEST</span>
         <button class="icon-button" id="moreButton" type="button" aria-label="More options">⋮</button>
       </div>
     </header>
@@ -503,15 +565,13 @@
 
     <footer class="bottom-controls">
       <div class="bottom-left"></div>
-
       <div class="bottom-center">
         <button class="control-button" id="previousButton" type="button" aria-label="Previous episode">|◀</button>
         <button class="control-button play-button" id="playButton" type="button" aria-label="Play">▶</button>
         <button class="control-button" id="nextButton" type="button" aria-label="Next episode">▶|</button>
       </div>
-
       <div class="bottom-right">
-        <button class="control-button" id="fullscreenButton" type="button" aria-label="Fullscreen">⛶</button>
+        <button class="control-button" id="fullscreenButton" type="button" aria-label="Fullscreen"></button>
       </div>
     </footer>
 
@@ -528,7 +588,7 @@
         </select>
       </label>
       <div class="quality-note">
-        Quality is set to the highest resolution available in this video.
+        Quality uses the best compatible level available in the stream.
       </div>
     </section>
 
@@ -536,6 +596,15 @@
       <h2 id="episodeHeading">Episodes</h2>
       <div id="episodeList"></div>
     </section>
+
+    <div class="rotate-prompt" id="rotatePrompt" hidden>
+  <div class="rotate-prompt-card">
+    <h2>Rotate to landscape?</h2>
+    <p>Landscape gives you a wider video view.</p>
+    <button id="confirmLandscape" type="button">Rotate to landscape</button>
+    <button id="keepCurrentView" type="button">Keep current view</button>
+  </div>
+</div>
   </main>
 
   <script>
@@ -573,11 +642,7 @@
     }
 
     function savedState(show) {
-      return watchData[show.id] || {
-        entryIndex: 0,
-        entries: {},
-        updatedAt: 0
-      };
+      return watchData[show.id] || { entryIndex: 0, entries: {}, updatedAt: 0 };
     }
 
     function showToast(message) {
@@ -604,38 +669,80 @@
         /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     }
 
-    async function requestLandscape() {
+    function applyLandscapeFallback() {
+      if (!isMobile()) return;
+      player.classList.toggle(
+        "force-landscape",
+        window.innerHeight > window.innerWidth
+      );
+    }
+
+    async function lockLandscape() {
       if (!isMobile()) return;
 
       try {
-        if (!document.fullscreenElement && player.requestFullscreen) {
-          await player.requestFullscreen();
-        }
-
         if (screen.orientation?.lock) {
           await screen.orientation.lock("landscape");
+        } else {
+          throw new Error("Orientation lock unavailable");
         }
-
         player.classList.remove("force-landscape");
       } catch {
-        player.classList.toggle(
-          "force-landscape",
-          window.innerHeight > window.innerWidth
-        );
+        applyLandscapeFallback();
       }
     }
 
-    function updateOrientationFallback() {
-      if (isMobile()) {
-        player.classList.toggle(
-          "force-landscape",
-          window.innerHeight > window.innerWidth
-        );
+    function updateFullscreenState() {
+      const isPlayerFullscreen = document.fullscreenElement === player;
+      player.classList.toggle("is-fullscreen", isPlayerFullscreen);
+
+      if (isPlayerFullscreen) {
+        lockLandscape();
+      } else {
+        screen.orientation?.unlock?.();
+        applyLandscapeFallback();
       }
     }
+    async function switchPlayerOrientation() {
+  const currentlyPortrait =
+    player.classList.contains("force-portrait") ||
+    (!player.classList.contains("force-landscape") &&
+      screen.orientation?.type?.startsWith("portrait"));
 
-    window.addEventListener("orientationchange", updateOrientationFallback);
-    window.addEventListener("resize", updateOrientationFallback);
+  const target = currentlyPortrait ? "landscape" : "portrait";
+
+  try {
+    if (!document.fullscreenElement && player.requestFullscreen) {
+      await player.requestFullscreen();
+    }
+
+    if (!screen.orientation?.lock) {
+      throw new Error("Orientation lock unavailable");
+    }
+
+    await screen.orientation.lock(target);
+    player.classList.remove("force-landscape", "force-portrait");
+  } catch {
+    const physicalLandscape = window.innerWidth >= window.innerHeight;
+
+    player.classList.toggle(
+      "force-portrait",
+      target === "portrait" && physicalLandscape
+    );
+    player.classList.toggle(
+      "force-landscape",
+      target === "landscape" && !physicalLandscape
+    );
+  }
+
+  revealControls();
+}
+
+$("rotateButton").addEventListener("click", switchPlayerOrientation);
+
+    document.addEventListener("fullscreenchange", updateFullscreenState);
+    window.addEventListener("orientationchange", applyLandscapeFallback);
+    window.addEventListener("resize", applyLandscapeFallback);
 
     function saveProgress() {
       if (!currentShow || !Number.isFinite(video.duration) || video.duration <= 0) {
@@ -661,7 +768,7 @@
         hls.destroy();
         hls = null;
       }
-      $("qualityLabel").textContent = "BEST";
+      $("qualityLabel").textContent = "BEST · AUTO";
     }
 
     function setLoading(active) {
@@ -692,17 +799,15 @@
           hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(src));
 
           hls.on(Hls.Events.MANIFEST_PARSED, () => {
-  // Let HLS choose a compatible level automatically.
-  hls.autoLevelCapping = -1;
-  hls.currentLevel = -1;
-  hls.nextLevel = -1;
-
-  $("qualityLabel").textContent = "BEST · Auto";
-
-  video.play().catch(() => showToast("Press Play to start."));
-});
-
-
+            /*
+              Keep HLS in automatic mode. This avoids pinning mobile
+              playback to a variant the device may not decode.
+            */
+            hls.autoLevelCapping = -1;
+            hls.currentLevel = -1;
+            $("qualityLabel").textContent = "BEST · AUTO";
+            video.play().catch(() => showToast("Press Play to start."));
+          });
 
           hls.on(Hls.Events.ERROR, (_event, data) => {
             if (!data.fatal) return;
@@ -727,7 +832,7 @@
         return;
       }
 
-      $("qualityLabel").textContent = "BEST";
+      /* Direct MP4 playback */
       video.src = src;
       video.load();
       video.play().catch(() => showToast("Press Play to start."));
@@ -788,7 +893,6 @@
       if (Number.isFinite(video.duration) && video.duration > 0) {
         $("remainingTime").textContent =
           `-${formatTime(video.duration - video.currentTime)}`;
-
         $("seek").value = String(
           Math.round(video.currentTime / video.duration * 1000)
         );
@@ -805,6 +909,8 @@
     }
 
     function changeEpisode(step) {
+      if (!currentShow) return;
+
       const next = currentEntryIndex + step;
 
       if (next >= 0 && next < getEntries(currentShow).length) {
@@ -823,7 +929,6 @@
 
     function resetControlsTimer() {
       clearTimeout(controlsTimer);
-
       if (player.hidden) return;
 
       controlsTimer = setTimeout(() => {
@@ -835,15 +940,22 @@
 
     async function toggleFullscreen() {
       try {
-        if (document.fullscreenElement) {
+        if (document.fullscreenElement === player) {
           await document.exitFullscreen();
-        } else if (player.requestFullscreen) {
+          return;
+        }
+
+        if (player.requestFullscreen) {
           await player.requestFullscreen();
+          await lockLandscape();
         } else {
           showToast("Fullscreen is unavailable in this browser.");
+          applyLandscapeFallback();
         }
       } catch {
-        showToast("Could not change fullscreen mode.");
+        /* Keep the player in landscape layout if fullscreen or lock is blocked. */
+        applyLandscapeFallback();
+        showToast("Landscape layout enabled.");
       }
     }
 
@@ -874,12 +986,13 @@
     $("previousButton").addEventListener("click", () => changeEpisode(-1));
     $("nextButton").addEventListener("click", () => changeEpisode(1));
     $("nextToolbarButton").addEventListener("click", () => changeEpisode(1));
+    $("fullscreenButton").addEventListener("click", toggleFullscreen);
+
     $("episodesButton").addEventListener("click", () => {
       $("episodeDrawer").classList.toggle("is-open");
       revealControls();
     });
 
-    $("fullscreenButton").addEventListener("click", toggleFullscreen);
     $("subtitleButton").addEventListener("click", toggleSubtitles);
     $("subtitleToolbarButton").addEventListener("click", toggleSubtitles);
 
@@ -934,7 +1047,7 @@
           link.download = "vplay-frame.png";
           link.click();
           URL.revokeObjectURL(link.href);
-          showToast("Frame saved");
+          showToast("Frame saved.");
         });
       } catch {
         showToast("Frame capture is unavailable for this video.");
@@ -995,10 +1108,7 @@
       }
     });
 
-    /*
-      Mobile: one tap shows controls.
-      Double tap left/right seeks 10 seconds; center toggles playback.
-    */
+    /* Double tap left/right to seek; center to play or pause. */
     $("videoStage").addEventListener("pointerup", event => {
       if (event.target.closest("button, input, select, .menu, .episode-drawer")) return;
 
@@ -1021,10 +1131,10 @@
 
       if (zone === "left") {
         video.currentTime = Math.max(0, video.currentTime - 10);
-        showToast("Rewound 10 seconds");
+        showToast("Rewound 10 seconds.");
       } else if (zone === "right") {
         video.currentTime = Math.min(video.duration || Infinity, video.currentTime + 10);
-        showToast("Skipped forward 10 seconds");
+        showToast("Skipped forward 10 seconds.");
       } else {
         togglePlay();
       }
@@ -1032,7 +1142,7 @@
       revealControls();
     });
 
-    /* Pinch in/out: zooming switches the video to fill. */
+    /* Pinch zoom: video changes from original fit to fill. */
     function distanceBetween(points) {
       const [a, b] = points;
       return Math.hypot(a.x - b.x, a.y - b.y);
@@ -1054,7 +1164,10 @@
 
       if (pointerPositions.size === 2 && pinchStartDistance > 0) {
         const currentDistance = distanceBetween([...pointerPositions.values()]);
-        zoomScale = Math.max(1, Math.min(2.5, pinchStartScale * currentDistance / pinchStartDistance));
+        zoomScale = Math.max(
+          1,
+          Math.min(2.5, pinchStartScale * currentDistance / pinchStartDistance)
+        );
 
         video.style.setProperty("--zoom-scale", zoomScale.toFixed(2));
         video.classList.toggle("is-zoomed", zoomScale > 1.04);
@@ -1064,16 +1177,12 @@
 
     function endPointer(event) {
       pointerPositions.delete(event.pointerId);
-
-      if (pointerPositions.size < 2) {
-        pinchStartDistance = 0;
-      }
+      if (pointerPositions.size < 2) pinchStartDistance = 0;
     }
 
     $("videoStage").addEventListener("pointerup", endPointer);
     $("videoStage").addEventListener("pointercancel", endPointer);
 
-    /* Desktop controls reappear whenever the mouse moves. */
     player.addEventListener("pointermove", event => {
       if (event.pointerType === "mouse") revealControls();
     });
@@ -1083,7 +1192,12 @@
     });
 
     document.addEventListener("keydown", event => {
-      if (event.code === "Space" && !["INPUT", "SELECT", "BUTTON"].includes(event.target.tagName)) {
+      if (player.hidden) return;
+
+      if (
+        event.code === "Space" &&
+        !["INPUT", "SELECT", "BUTTON"].includes(event.target.tagName)
+      ) {
         event.preventDefault();
         togglePlay();
         revealControls();
@@ -1104,7 +1218,7 @@
       }
     });
 
-    /* Load the selection sent by vmplay.html. */
+    /* Load the show passed from vmplay.html. */
     const selection = readStorage(sessionStorage, "vplay-selected", null);
 
     if (!selection?.show) {
@@ -1117,6 +1231,7 @@
 
       const saved = savedState(currentShow);
       const requestedIndex = Number(selection.entryIndex);
+
       currentEntryIndex = Number.isInteger(requestedIndex)
         ? requestedIndex
         : (saved.entryIndex || 0);
@@ -1126,12 +1241,12 @@
         getEntries(currentShow).length - 1
       );
 
-      video.dataset.fit = "fit";
-      requestLandscape().finally(() => {
-        loadEpisode(currentEntryIndex, true);
-        resetControlsTimer();
-      });
+      video.dataset.fit = "contain";
+      applyLandscapeFallback();
+      loadEpisode(currentEntryIndex, true);
+      resetControlsTimer();
     }
+    
   </script>
 </body>
 </html>
