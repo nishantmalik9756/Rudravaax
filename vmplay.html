@@ -359,6 +359,101 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 1ms !important; }
     }
+
+    :root {
+  --pink: #d62572;
+  --blue: #1976d2;
+  --green: #16845b;
+  --red: #d83b45;
+  --violet: #7657e8;
+  --muted: #737585;
+  color: #191a25;
+  background: #fff;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 95% 0%, #d6257212, transparent 24rem),
+    radial-gradient(ellipse at 5% 20%, #1976d210, transparent 23rem),
+    #fff;
+}
+
+.brand-mark {
+  background: linear-gradient(135deg, var(--pink), var(--blue), var(--green));
+}
+
+.page-heading {
+  background:
+    radial-gradient(circle at 90% 0%, #d6257220, transparent 15rem),
+    radial-gradient(circle at 10% 100%, #16845b18, transparent 15rem),
+    linear-gradient(120deg, #fff, #fff5f8 55%, #f4f9ff);
+}
+
+.page-heading h1 span { color: var(--pink); }
+
+.search-input:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px #1976d21c;
+}
+
+.category-button.is-active {
+  background: linear-gradient(100deg, var(--pink), var(--violet), var(--blue));
+}
+
+.recommendations {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vplay-card-wrap {
+  border-color: #e8e8ed;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px #1717290d;
+}
+
+.vplay-card { aspect-ratio: 16 / 10; }
+
+.vplay-play-icon {
+  width: 32px;
+  height: 32px;
+  background: #1976d2c9;
+}
+
+.vplay-card-info {
+  gap: 2px;
+  padding: 7px;
+  font-size: .69rem;
+}
+
+.vplay-card-info span { color: var(--green); }
+
+.recent-list {
+  justify-items: center;
+}
+
+.vplay-recent {
+  width: min(100%, 350px);
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.vplay-recent:hover,
+.vplay-recent:focus-visible {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #1976d21a;
+  outline: none;
+}
+
+.vplay-progress-track span {
+  background: linear-gradient(90deg, var(--pink), var(--red), var(--violet), var(--blue), var(--green));
+}
+
+@media (max-width: 350px) {
+  .recommendations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
   </style>
 </head>
 
@@ -567,40 +662,59 @@
       `).join("");
     }
 
-    function renderRecentlyWatched() {
-      const recentShows = shows
-        .filter(show => stateFor(show).updatedAt > 0)
-        .sort((a, b) => stateFor(b).updatedAt - stateFor(a).updatedAt);
+   function renderRecentlyWatched() {
+  const recentShows = shows
+    .filter(show => stateFor(show).updatedAt > 0)
+    .sort((a, b) => stateFor(b).updatedAt - stateFor(a).updatedAt);
 
-      if (!recentShows.length) {
-        $("recentList").innerHTML =
-          `<div class="empty-state">Nothing watched yet.</div>`;
-        return;
-      }
+  if (!recentShows.length) {
+    $("recentList").innerHTML =
+      `<div class="empty-state">Nothing watched yet.</div>`;
+    return;
+  }
 
-      $("recentList").innerHTML = recentShows.map(show => {
-        const entries = entriesFor(show);
-        const saved = stateFor(show);
-        const index = Math.min(saved.entryIndex || 0, entries.length - 1);
-        const entry = entries[index];
-        const percent = Math.min(
-          100,
-          Math.max(0, Number(saved.entries[index]?.percent || 0))
-        );
+  $("recentList").innerHTML = recentShows.map(show => {
+    const entries = entriesFor(show);
+    const saved = stateFor(show);
+    const index = Math.min(saved.entryIndex || 0, entries.length - 1);
+    const entry = entries[index];
+    const percent = Math.min(
+      100,
+      Math.max(0, Number(saved.entries[index]?.percent || 0))
+    );
 
-        return `
-          <article class="vplay-recent">
-            <div class="vplay-recent-info">
-              <strong>${escapeHTML(show.name)}</strong>
-              <span>${escapeHTML(entry.name)} · ${percent}%</span>
-            </div>
-            <div class="vplay-progress-track">
-              <span style="width:${percent}%"></span>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
+    return `
+      <button
+        class="vplay-recent"
+        type="button"
+        data-resume-show="${escapeHTML(show.id)}"
+        data-resume-entry="${index}"
+      >
+        <span class="vplay-recent-info">
+          <strong>${escapeHTML(show.name)}</strong>
+          <span>${escapeHTML(entry.name)} · ${percent}%</span>
+        </span>
+        <span class="vplay-progress-track">
+          <span style="width:${percent}%"></span>
+        </span>
+      </button>
+    `;
+  }).join("");
+}
+$("recentList").addEventListener("click", event => {
+  const recent = event.target.closest("[data-resume-show]");
+  if (!recent) return;
+
+  const show = shows.find(item => item.id === recent.dataset.resumeShow);
+  if (!show) return;
+
+  sessionStorage.setItem("vplay-selected", JSON.stringify({
+    show,
+    entryIndex: Number(recent.dataset.resumeEntry)
+  }));
+
+  window.location.href = "vplayer.html";
+});
 
     $("categoryList").addEventListener("click", event => {
       const button = event.target.closest("[data-category]");
