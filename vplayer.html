@@ -607,646 +607,674 @@
 </div>
   </main>
 
-  <script>
-    const $ = id => document.getElementById(id);
-    const player = $("player");
-    const video = $("video");
-    const progressKey = "vplay-watch-progress-v4";
-    const selectionKey = "vplay-selected";
+ <script>
+  const $ = id => document.getElementById(id);
+  const player = $("player");
+  const video = $("video");
+  const progressKey = "vplay-watch-progress-v4";
+  const selectionKey = "vplay-selected";
 
-    let hls = null;
-    let currentShow = null;
-    let currentEntryIndex = 0;
-    let watchData = readStorage(localStorage, progressKey, {});
-    let controlsTimer = null;
-    let toastTimer = null;
-    let lastTap = { time: 0, zone: "" };
-    let pinchStartDistance = 0;
-    let pinchStartScale = 1;
-    let zoomScale = 1;
-    let pointerPositions = new Map();
+  let hls = null;
+  let currentShow = null;
+  let currentEntryIndex = 0;
+  let watchData = readStorage(localStorage, progressKey, {});
+  let controlsTimer = null;
+  let toastTimer = null;
+  let lastTap = { time: 0, zone: "" };
+  let pinchStartDistance = 0;
+  let pinchStartScale = 1;
+  let zoomScale = 1;
+  let pointerPositions = new Map();
 
-    function readStorage(storage, key, fallback) {
-      try {
-        return JSON.parse(storage.getItem(key) || JSON.stringify(fallback));
-      } catch {
-        return fallback;
-      }
+  function readStorage(storage, key, fallback) {
+    try {
+      return JSON.parse(storage.getItem(key) || JSON.stringify(fallback));
+    } catch {
+      return fallback;
     }
-
-    function getEntries(show) {
-      if (Array.isArray(show?.episodes) && show.episodes.length) {
-        return show.episodes;
-      }
-      return show?.video ? [{ name: "Music Video", src: show.video }] : [];
-    }
-
-    function savedState(show) {
-      return watchData[show.id] || { entryIndex: 0, entries: {}, updatedAt: 0 };
-    }
-
-    function showToast(message) {
-      $("toast").textContent = message;
-      $("toast").classList.add("is-visible");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => $("toast").classList.remove("is-visible"), 1400);
-    }
-
-    function formatTime(value) {
-      if (!Number.isFinite(value) || value < 0) return "00:00";
-
-      const hours = Math.floor(value / 3600);
-      const minutes = Math.floor((value % 3600) / 60);
-      const seconds = Math.floor(value % 60).toString().padStart(2, "0");
-
-      return hours
-        ? `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${seconds}`
-        : `${String(minutes).padStart(2, "0")}:${seconds}`;
-    }
-
-    function isMobile() {
-      return window.matchMedia("(max-width: 900px)").matches ||
-        /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-    }
-
-    function applyLandscapeFallback() {
-      if (!isMobile()) return;
-      player.classList.toggle(
-        "force-landscape",
-        window.innerHeight > window.innerWidth
-      );
-    }
-
-    async function lockLandscape() {
-      if (!isMobile()) return;
-
-      try {
-        if (screen.orientation?.lock) {
-          await screen.orientation.lock("landscape");
-        } else {
-          throw new Error("Orientation lock unavailable");
-        }
-        player.classList.remove("force-landscape");
-      } catch {
-        applyLandscapeFallback();
-      }
-    }
-
-    function updateFullscreenState() {
-      const isPlayerFullscreen = document.fullscreenElement === player;
-      player.classList.toggle("is-fullscreen", isPlayerFullscreen);
-
-      if (isPlayerFullscreen) {
-        lockLandscape();
-      } else {
-        screen.orientation?.unlock?.();
-        applyLandscapeFallback();
-      }
-    }
-    async function switchPlayerOrientation() {
-  const currentlyPortrait =
-    player.classList.contains("force-portrait") ||
-    (!player.classList.contains("force-landscape") &&
-      screen.orientation?.type?.startsWith("portrait"));
-
-  const target = currentlyPortrait ? "landscape" : "portrait";
-
-  try {
-    if (!document.fullscreenElement && player.requestFullscreen) {
-      await player.requestFullscreen();
-    }
-
-    if (!screen.orientation?.lock) {
-      throw new Error("Orientation lock unavailable");
-    }
-
-    await screen.orientation.lock(target);
-    player.classList.remove("force-landscape", "force-portrait");
-  } catch {
-    const physicalLandscape = window.innerWidth >= window.innerHeight;
-
-    player.classList.toggle(
-      "force-portrait",
-      target === "portrait" && physicalLandscape
-    );
-    player.classList.toggle(
-      "force-landscape",
-      target === "landscape" && !physicalLandscape
-    );
   }
 
-  revealControls();
-}
-
-$("rotateButton").addEventListener("click", switchPlayerOrientation);
-
-    document.addEventListener("fullscreenchange", updateFullscreenState);
-    window.addEventListener("orientationchange", applyLandscapeFallback);
-    window.addEventListener("resize", applyLandscapeFallback);
-
-    function saveProgress() {
-      if (!currentShow || !Number.isFinite(video.duration) || video.duration <= 0) {
-        return;
-      }
-
-      const saved = savedState(currentShow);
-      saved.entryIndex = currentEntryIndex;
-      saved.entries[currentEntryIndex] = {
-        currentTime: video.currentTime,
-        percent: Math.floor(video.currentTime / video.duration * 100)
-      };
-      saved.updatedAt = Date.now();
-      watchData[currentShow.id] = saved;
-
-      try {
-        localStorage.setItem(progressKey, JSON.stringify(watchData));
-      } catch {}
+  function getEntries(show) {
+    if (Array.isArray(show?.episodes) && show.episodes.length) {
+      return show.episodes;
     }
+    return show?.video
+      ? [{ name: "Music Video", src: show.video }]
+      : [];
+  }
 
-    function clearHls() {
-      if (hls) {
-        hls.destroy();
-        hls = null;
+  function savedState(show) {
+    return watchData[show.id] || {
+      entryIndex: 0,
+      entries: {},
+      updatedAt: 0
+    };
+  }
+
+  function showToast(message) {
+    $("toast").textContent = message;
+    $("toast").classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      $("toast").classList.remove("is-visible");
+    }, 1400);
+  }
+
+  function formatTime(value) {
+    if (!Number.isFinite(value) || value < 0) return "00:00";
+
+    const hours = Math.floor(value / 3600);
+    const minutes = Math.floor((value % 3600) / 60);
+    const seconds = Math.floor(value % 60).toString().padStart(2, "0");
+
+    return hours
+      ? `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${seconds}`
+      : `${String(minutes).padStart(2, "0")}:${seconds}`;
+  }
+
+  function isMobile() {
+    return window.matchMedia("(max-width: 900px)").matches ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  }
+
+  /*
+    Landscape fallback is used only while the player is fullscreen.
+    Normal playback does not force an orientation.
+  */
+  function applyLandscapeFallback() {
+    if (!isMobile() || document.fullscreenElement !== player) return;
+
+    const portraitViewport = window.innerHeight > window.innerWidth;
+    player.classList.toggle("force-landscape", portraitViewport);
+  }
+
+  async function lockLandscape() {
+    if (!isMobile()) return;
+
+    try {
+      if (!screen.orientation?.lock) {
+        throw new Error("Orientation lock unavailable");
       }
-      $("qualityLabel").textContent = "BEST · AUTO";
+
+      await screen.orientation.lock("landscape");
+      player.classList.remove("force-landscape");
+    } catch {
+      applyLandscapeFallback();
     }
+  }
 
-    function setLoading(active) {
-      $("loading").hidden = !active;
-    }
+  function updateFullscreenState() {
+    const isPlayerFullscreen = document.fullscreenElement === player;
+    player.classList.toggle("is-fullscreen", isPlayerFullscreen);
 
-    function setError(message = "") {
-      $("error").textContent = message;
-      $("error").hidden = !message;
-    }
-
-    function loadSource(src) {
-      clearHls();
-      setError("");
-      setLoading(true);
-
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-
-      if (/\.m3u8(?:$|[?#])/i.test(src)) {
-        if (window.Hls && Hls.isSupported()) {
-          hls = new Hls({
-            startLevel: -1,
-            capLevelToPlayerSize: false
-          });
-
-          hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(src));
-
-          hls.on(Hls.Events.MANIFEST_PARSED, () => {
-            /*
-              Keep HLS in automatic mode. This avoids pinning mobile
-              playback to a variant the device may not decode.
-            */
-            hls.autoLevelCapping = -1;
-            hls.currentLevel = -1;
-            $("qualityLabel").textContent = "BEST · AUTO";
-            video.play().catch(() => showToast("Press Play to start."));
-          });
-
-          hls.on(Hls.Events.ERROR, (_event, data) => {
-            if (!data.fatal) return;
-            setLoading(false);
-            setError("This stream could not be played. Check its playlist URL.");
-            clearHls();
-          });
-
-          hls.attachMedia(video);
-          return;
-        }
-
-        if (video.canPlayType("application/vnd.apple.mpegurl")) {
-          video.src = src;
-          video.load();
-          video.play().catch(() => showToast("Press Play to start."));
-          return;
-        }
-
-        setLoading(false);
-        setError("This browser does not support HLS playback.");
-        return;
-      }
-
-      /* Direct MP4 playback */
-      video.src = src;
-      video.load();
-      video.play().catch(() => showToast("Press Play to start."));
-    }
-
-    function renderEpisodes() {
-      const entries = getEntries(currentShow);
-      $("episodeHeading").textContent = `${currentShow.name} · Episodes`;
-
-      $("episodeList").innerHTML = entries.map((entry, index) => `
-        <button
-          class="episode-item ${index === currentEntryIndex ? "is-current" : ""}"
-          type="button"
-          data-episode="${index}"
-        >
-          <span class="episode-number">${String(index + 1).padStart(2, "0")}</span>
-          <span>${entry.name}</span>
-        </button>
-      `).join("");
-    }
-
-    function loadEpisode(index, resume = true) {
-      if (!currentShow) return;
-
-      const entries = getEntries(currentShow);
-      if (index < 0 || index >= entries.length) return;
-
-      saveProgress();
-      currentEntryIndex = index;
-
-      const saved = savedState(currentShow);
-      const resumeAt = resume
-        ? Number(saved.entries[index]?.currentTime || 0)
-        : 0;
-      const entry = entries[index];
-
-      $("title").textContent = `${currentShow.name} · ${entry.name}`;
-      $("category").textContent = currentShow.category || "";
-      $("currentTime").textContent = "00:00";
-      $("remainingTime").textContent = "-00:00";
-      $("seek").value = "0";
-
-      renderEpisodes();
-
-      video.onloadedmetadata = () => {
-        if (resumeAt > 0 && resumeAt < video.duration) {
-          video.currentTime = resumeAt;
-        }
-        updateTimeline();
-      };
-
-      loadSource(entry.src);
-    }
-
-    function updateTimeline() {
-      $("currentTime").textContent = formatTime(video.currentTime);
-
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        $("remainingTime").textContent =
-          `-${formatTime(video.duration - video.currentTime)}`;
-        $("seek").value = String(
-          Math.round(video.currentTime / video.duration * 1000)
-        );
-      }
-    }
-
-    function togglePlay() {
-      if (video.paused) {
-        video.play().catch(() => showToast("Press Play to start."));
-      } else {
-        video.pause();
-        saveProgress();
-      }
-    }
-
-    function changeEpisode(step) {
-      if (!currentShow) return;
-
-      const next = currentEntryIndex + step;
-
-      if (next >= 0 && next < getEntries(currentShow).length) {
-        loadEpisode(next, step < 0);
-      } else if (step < 0) {
-        video.currentTime = 0;
-      } else {
-        showToast("You have reached the last episode.");
-      }
-    }
-
-    function revealControls() {
-      player.classList.remove("controls-hidden");
-      resetControlsTimer();
-    }
-
-    function resetControlsTimer() {
-      clearTimeout(controlsTimer);
-      if (player.hidden) return;
-
-      controlsTimer = setTimeout(() => {
-        player.classList.add("controls-hidden");
-        $("menu").classList.remove("is-open");
-        $("episodeDrawer").classList.remove("is-open");
-      }, 3000);
-    }
-
-    async function toggleFullscreen() {
-      try {
-        if (document.fullscreenElement === player) {
-          await document.exitFullscreen();
-          return;
-        }
-
-        if (player.requestFullscreen) {
-          await player.requestFullscreen();
-          await lockLandscape();
-        } else {
-          showToast("Fullscreen is unavailable in this browser.");
-          applyLandscapeFallback();
-        }
-      } catch {
-        /* Keep the player in landscape layout if fullscreen or lock is blocked. */
-        applyLandscapeFallback();
-        showToast("Landscape layout enabled.");
-      }
-    }
-
-    function toggleSubtitles() {
-      const tracks = Array.from(video.textTracks || []);
-
-      if (!tracks.length) {
-        showToast("No subtitles are available for this video.");
-        return;
-      }
-
-      const enabled = tracks.some(track => track.mode === "showing");
-      tracks.forEach(track => {
-        track.mode = enabled ? "disabled" : "showing";
-      });
-
-      showToast(enabled ? "Subtitles off" : "Subtitles on");
-      revealControls();
-    }
-
-    $("backButton").addEventListener("click", () => {
-      saveProgress();
-      screen.orientation?.unlock?.();
-      window.location.href = "vmplay.html";
-    });
-
-    $("playButton").addEventListener("click", togglePlay);
-    $("previousButton").addEventListener("click", () => changeEpisode(-1));
-    $("nextButton").addEventListener("click", () => changeEpisode(1));
-    $("nextToolbarButton").addEventListener("click", () => changeEpisode(1));
-    $("fullscreenButton").addEventListener("click", toggleFullscreen);
-
-    $("episodesButton").addEventListener("click", () => {
-      $("episodeDrawer").classList.toggle("is-open");
-      revealControls();
-    });
-
-    $("subtitleButton").addEventListener("click", toggleSubtitles);
-    $("subtitleToolbarButton").addEventListener("click", toggleSubtitles);
-
-    $("moreButton").addEventListener("click", () => {
-      $("menu").classList.toggle("is-open");
-      revealControls();
-    });
-
-    $("speedButton").addEventListener("click", () => {
-      $("menu").classList.toggle("is-open");
-      revealControls();
-    });
-
-    $("speedSelect").addEventListener("change", event => {
-      video.playbackRate = Number(event.target.value);
-      $("speedButton").textContent = `${event.target.value}×`;
-      $("menu").classList.remove("is-open");
-      revealControls();
-    });
-
-    $("episodeList").addEventListener("click", event => {
-      const button = event.target.closest("[data-episode]");
-      if (!button) return;
-
-      loadEpisode(Number(button.dataset.episode), true);
-      $("episodeDrawer").classList.remove("is-open");
-      revealControls();
-    });
-
-    $("seek").addEventListener("input", event => {
-      if (!Number.isFinite(video.duration)) return;
-      video.currentTime = Number(event.target.value) / 1000 * video.duration;
-      updateTimeline();
-      revealControls();
-    });
-
-    $("screenshotButton").addEventListener("click", () => {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        canvas.getContext("2d").drawImage(video, 0, 0);
-
-        canvas.toBlob(blob => {
-          if (!blob) {
-            showToast("Could not save this video frame.");
-            return;
-          }
-
-          const link = document.createElement("a");
-          link.href = URL.createObjectURL(blob);
-          link.download = "vplay-frame.png";
-          link.click();
-          URL.revokeObjectURL(link.href);
-          showToast("Frame saved.");
-        });
-      } catch {
-        showToast("Frame capture is unavailable for this video.");
-      }
-    });
-
-    video.addEventListener("playing", () => {
-      setLoading(false);
-      setError("");
-      $("playButton").textContent = "𝗜𝗜";
-      $("playButton").setAttribute("aria-label", "Pause");
-    });
-
-    video.addEventListener("pause", () => {
-      $("playButton").textContent = "▶";
-      $("playButton").setAttribute("aria-label", "Play");
-    });
-
-    video.addEventListener("waiting", () => setLoading(true));
-    video.addEventListener("canplay", () => setLoading(false));
-
-    video.addEventListener("timeupdate", () => {
-      updateTimeline();
-
-      if (Date.now() - (window.lastProgressSave || 0) > 5000) {
-        window.lastProgressSave = Date.now();
-        saveProgress();
-      }
-    });
-
-    video.addEventListener("ended", () => {
-      if (!currentShow) return;
-
-      const saved = savedState(currentShow);
-      saved.entryIndex = currentEntryIndex;
-      saved.entries[currentEntryIndex] = {
-        currentTime: video.duration || 0,
-        percent: 100
-      };
-      saved.updatedAt = Date.now();
-      watchData[currentShow.id] = saved;
-
-      try {
-        localStorage.setItem(progressKey, JSON.stringify(watchData));
-      } catch {}
-
-      if (currentEntryIndex < getEntries(currentShow).length - 1) {
-        changeEpisode(1);
-      } else {
-        showToast("You have reached the last episode.");
-      }
-    });
-
-    video.addEventListener("error", () => {
-      if (!hls && currentShow) {
-        setLoading(false);
-        setError("This video could not be played. Check its file path or URL.");
-      }
-    });
-
-    /* Double tap left/right to seek; center to play or pause. */
-    $("videoStage").addEventListener("pointerup", event => {
-      if (event.target.closest("button, input, select, .menu, .episode-drawer")) return;
-
-      const zone = event.target.closest("[data-zone]")?.dataset.zone;
-      if (!zone) {
-        revealControls();
-        return;
-      }
-
-      const now = Date.now();
-      const doubleTap = now - lastTap.time < 320 && lastTap.zone === zone;
-
-      if (!doubleTap) {
-        lastTap = { time: now, zone };
-        revealControls();
-        return;
-      }
-
-      lastTap = { time: 0, zone: "" };
-
-      if (zone === "left") {
-        video.currentTime = Math.max(0, video.currentTime - 10);
-        showToast("Rewound 10 seconds.");
-      } else if (zone === "right") {
-        video.currentTime = Math.min(video.duration || Infinity, video.currentTime + 10);
-        showToast("Skipped forward 10 seconds.");
-      } else {
-        togglePlay();
-      }
-
-      revealControls();
-    });
-
-    /* Pinch zoom: video changes from original fit to fill. */
-    function distanceBetween(points) {
-      const [a, b] = points;
-      return Math.hypot(a.x - b.x, a.y - b.y);
-    }
-
-    $("videoStage").addEventListener("pointerdown", event => {
-      pointerPositions.set(event.pointerId, { x: event.clientX, y: event.clientY });
-
-      if (pointerPositions.size === 2) {
-        pinchStartDistance = distanceBetween([...pointerPositions.values()]);
-        pinchStartScale = zoomScale;
-      }
-    });
-
-    $("videoStage").addEventListener("pointermove", event => {
-      if (!pointerPositions.has(event.pointerId)) return;
-
-      pointerPositions.set(event.pointerId, { x: event.clientX, y: event.clientY });
-
-      if (pointerPositions.size === 2 && pinchStartDistance > 0) {
-        const currentDistance = distanceBetween([...pointerPositions.values()]);
-        zoomScale = Math.max(
-          1,
-          Math.min(2.5, pinchStartScale * currentDistance / pinchStartDistance)
-        );
-
-        video.style.setProperty("--zoom-scale", zoomScale.toFixed(2));
-        video.classList.toggle("is-zoomed", zoomScale > 1.04);
-        revealControls();
-      }
-    });
-
-    function endPointer(event) {
-      pointerPositions.delete(event.pointerId);
-      if (pointerPositions.size < 2) pinchStartDistance = 0;
-    }
-
-    $("videoStage").addEventListener("pointerup", endPointer);
-    $("videoStage").addEventListener("pointercancel", endPointer);
-
-    player.addEventListener("pointermove", event => {
-      if (event.pointerType === "mouse") revealControls();
-    });
-
-    player.addEventListener("click", event => {
-      if (event.target.closest("button, input, select")) revealControls();
-    });
-
-    document.addEventListener("keydown", event => {
-      if (player.hidden) return;
-
-      if (
-        event.code === "Space" &&
-        !["INPUT", "SELECT", "BUTTON"].includes(event.target.tagName)
-      ) {
-        event.preventDefault();
-        togglePlay();
-        revealControls();
-      }
-
-      if (event.key === "ArrowLeft") {
-        video.currentTime = Math.max(0, video.currentTime - 10);
-        revealControls();
-      }
-
-      if (event.key === "ArrowRight") {
-        video.currentTime = Math.min(video.duration || Infinity, video.currentTime + 10);
-        revealControls();
-      }
-
-      if (event.key === "Escape" && !document.fullscreenElement) {
-        $("backButton").click();
-      }
-    });
-
-    /* Load the show passed from vmplay.html. */
-    const selection = readStorage(sessionStorage, "vplay-selected", null);
-
-    if (!selection?.show) {
-      $("title").textContent = "No video selected";
-      setError("Select a video from VPlay to start watching.");
-      setTimeout(() => window.location.replace("vmplay.html"), 1400);
+    if (isPlayerFullscreen) {
+      lockLandscape();
     } else {
-      sessionStorage.removeItem("vplay-selected");
-      currentShow = selection.show;
+      screen.orientation?.unlock?.();
+      player.classList.remove("force-landscape", "force-portrait");
+    }
+  }
 
-      const saved = savedState(currentShow);
-      const requestedIndex = Number(selection.entryIndex);
+  document.addEventListener("fullscreenchange", updateFullscreenState);
 
-      currentEntryIndex = Number.isInteger(requestedIndex)
-        ? requestedIndex
-        : (saved.entryIndex || 0);
+  /* Do not force landscape when the phone rotates during normal playback. */
+  function clearOrientationFallbackOutsideFullscreen() {
+    if (document.fullscreenElement !== player) {
+      player.classList.remove("force-landscape", "force-portrait");
+    } else {
+      applyLandscapeFallback();
+    }
+  }
 
-      currentEntryIndex = Math.min(
-        currentEntryIndex,
-        getEntries(currentShow).length - 1
+  window.addEventListener("orientationchange", clearOrientationFallbackOutsideFullscreen);
+  window.addEventListener("resize", clearOrientationFallbackOutsideFullscreen);
+
+  async function switchPlayerOrientation() {
+    const currentlyPortrait =
+      player.classList.contains("force-portrait") ||
+      (!player.classList.contains("force-landscape") &&
+        screen.orientation?.type?.startsWith("portrait"));
+
+    const target = currentlyPortrait ? "landscape" : "portrait";
+
+    try {
+      if (!document.fullscreenElement && player.requestFullscreen) {
+        await player.requestFullscreen();
+      }
+
+      if (!screen.orientation?.lock) {
+        throw new Error("Orientation lock unavailable");
+      }
+
+      await screen.orientation.lock(target);
+      player.classList.remove("force-landscape", "force-portrait");
+    } catch {
+      const physicalLandscape = window.innerWidth >= window.innerHeight;
+
+      player.classList.toggle(
+        "force-portrait",
+        target === "portrait" && physicalLandscape
+      );
+      player.classList.toggle(
+        "force-landscape",
+        target === "landscape" && !physicalLandscape
+      );
+    }
+
+    revealControls();
+  }
+
+  $("rotateButton").addEventListener("click", switchPlayerOrientation);
+
+  function saveProgress() {
+    if (!currentShow || !Number.isFinite(video.duration) || video.duration <= 0) {
+      return;
+    }
+
+    const saved = savedState(currentShow);
+    saved.entryIndex = currentEntryIndex;
+    saved.entries[currentEntryIndex] = {
+      currentTime: video.currentTime,
+      percent: Math.floor(video.currentTime / video.duration * 100)
+    };
+    saved.updatedAt = Date.now();
+    watchData[currentShow.id] = saved;
+
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(watchData));
+    } catch {}
+  }
+
+  function clearHls() {
+    if (hls) {
+      hls.destroy();
+      hls = null;
+    }
+    $("qualityLabel").textContent = "BEST · AUTO";
+  }
+
+  function setLoading(active) {
+    $("loading").hidden = !active;
+  }
+
+  function setError(message = "") {
+    $("error").textContent = message;
+    $("error").hidden = !message;
+  }
+
+  function loadSource(src) {
+    clearHls();
+    setError("");
+    setLoading(true);
+
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+
+    if (/\.m3u8(?:$|[?#])/i.test(src)) {
+      if (window.Hls && Hls.isSupported()) {
+        hls = new Hls({
+          startLevel: -1,
+          capLevelToPlayerSize: false
+        });
+
+        hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(src));
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          hls.autoLevelCapping = -1;
+          hls.currentLevel = -1;
+          $("qualityLabel").textContent = "BEST · AUTO";
+          video.play().catch(() => showToast("Press Play to start."));
+        });
+
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (!data.fatal) return;
+
+          setLoading(false);
+          setError("This stream could not be played. Check its playlist URL.");
+          clearHls();
+        });
+
+        hls.attachMedia(video);
+        return;
+      }
+
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = src;
+        video.load();
+        video.play().catch(() => showToast("Press Play to start."));
+        return;
+      }
+
+      setLoading(false);
+      setError("This browser does not support HLS playback.");
+      return;
+    }
+
+    /* Direct MP4 playback */
+    $("qualityLabel").textContent = "BEST";
+    video.src = src;
+    video.load();
+    video.play().catch(() => showToast("Press Play to start."));
+  }
+
+  function renderEpisodes() {
+    const entries = getEntries(currentShow);
+    $("episodeHeading").textContent = `${currentShow.name} · Episodes`;
+
+    $("episodeList").innerHTML = entries.map((entry, index) => `
+      <button
+        class="episode-item ${index === currentEntryIndex ? "is-current" : ""}"
+        type="button"
+        data-episode="${index}"
+      >
+        <span class="episode-number">${String(index + 1).padStart(2, "0")}</span>
+        <span>${entry.name}</span>
+      </button>
+    `).join("");
+  }
+
+  function loadEpisode(index, resume = true) {
+    if (!currentShow) return;
+
+    const entries = getEntries(currentShow);
+    if (index < 0 || index >= entries.length) return;
+
+    saveProgress();
+    currentEntryIndex = index;
+
+    const saved = savedState(currentShow);
+    const resumeAt = resume
+      ? Number(saved.entries[index]?.currentTime || 0)
+      : 0;
+    const entry = entries[index];
+
+    $("title").textContent = `${currentShow.name} · ${entry.name}`;
+    $("category").textContent = currentShow.category || "";
+    $("currentTime").textContent = "00:00";
+    $("remainingTime").textContent = "-00:00";
+    $("seek").value = "0";
+
+    renderEpisodes();
+
+    video.onloadedmetadata = () => {
+      if (resumeAt > 0 && resumeAt < video.duration) {
+        video.currentTime = resumeAt;
+      }
+      updateTimeline();
+    };
+
+    loadSource(entry.src);
+  }
+
+  function updateTimeline() {
+    $("currentTime").textContent = formatTime(video.currentTime);
+
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      $("remainingTime").textContent =
+        `-${formatTime(video.duration - video.currentTime)}`;
+
+      $("seek").value = String(
+        Math.round(video.currentTime / video.duration * 1000)
+      );
+    }
+  }
+
+  function togglePlay() {
+    if (video.paused) {
+      video.play().catch(() => showToast("Press Play to start."));
+    } else {
+      video.pause();
+      saveProgress();
+    }
+  }
+
+  function changeEpisode(step) {
+    if (!currentShow) return;
+
+    const next = currentEntryIndex + step;
+
+    if (next >= 0 && next < getEntries(currentShow).length) {
+      loadEpisode(next, step < 0);
+    } else if (step < 0) {
+      video.currentTime = 0;
+    } else {
+      showToast("You have reached the last episode.");
+    }
+  }
+
+  function revealControls() {
+    player.classList.remove("controls-hidden");
+    resetControlsTimer();
+  }
+
+  function resetControlsTimer() {
+    clearTimeout(controlsTimer);
+    if (player.hidden) return;
+
+    controlsTimer = setTimeout(() => {
+      player.classList.add("controls-hidden");
+      $("menu").classList.remove("is-open");
+      $("episodeDrawer").classList.remove("is-open");
+    }, 3000);
+  }
+
+  /* Fullscreen button behavior remains intact. */
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement === player) {
+        await document.exitFullscreen();
+        return;
+      }
+
+      if (player.requestFullscreen) {
+        await player.requestFullscreen();
+        await lockLandscape();
+      } else {
+        showToast("Fullscreen is unavailable in this browser.");
+      }
+    } catch {
+      applyLandscapeFallback();
+      showToast("Landscape layout enabled.");
+    }
+  }
+
+  function toggleSubtitles() {
+    const tracks = Array.from(video.textTracks || []);
+
+    if (!tracks.length) {
+      showToast("No subtitles are available for this video.");
+      return;
+    }
+
+    const enabled = tracks.some(track => track.mode === "showing");
+    tracks.forEach(track => {
+      track.mode = enabled ? "disabled" : "showing";
+    });
+
+    showToast(enabled ? "Subtitles off" : "Subtitles on");
+    revealControls();
+  }
+
+  $("backButton").addEventListener("click", () => {
+    saveProgress();
+    screen.orientation?.unlock?.();
+    window.location.href = "vmplay.html";
+  });
+
+  $("playButton").addEventListener("click", togglePlay);
+  $("previousButton").addEventListener("click", () => changeEpisode(-1));
+  $("nextButton").addEventListener("click", () => changeEpisode(1));
+  $("nextToolbarButton").addEventListener("click", () => changeEpisode(1));
+  $("fullscreenButton").addEventListener("click", toggleFullscreen);
+
+  $("episodesButton").addEventListener("click", () => {
+    $("episodeDrawer").classList.toggle("is-open");
+    revealControls();
+  });
+
+  $("subtitleButton").addEventListener("click", toggleSubtitles);
+  $("subtitleToolbarButton").addEventListener("click", toggleSubtitles);
+
+  $("moreButton").addEventListener("click", () => {
+    $("menu").classList.toggle("is-open");
+    revealControls();
+  });
+
+  $("speedButton").addEventListener("click", () => {
+    $("menu").classList.toggle("is-open");
+    revealControls();
+  });
+
+  $("speedSelect").addEventListener("change", event => {
+    video.playbackRate = Number(event.target.value);
+    $("speedButton").textContent = `${event.target.value}×`;
+    $("menu").classList.remove("is-open");
+    revealControls();
+  });
+
+  $("episodeList").addEventListener("click", event => {
+    const button = event.target.closest("[data-episode]");
+    if (!button) return;
+
+    loadEpisode(Number(button.dataset.episode), true);
+    $("episodeDrawer").classList.remove("is-open");
+    revealControls();
+  });
+
+  $("seek").addEventListener("input", event => {
+    if (!Number.isFinite(video.duration)) return;
+
+    video.currentTime = Number(event.target.value) / 1000 * video.duration;
+    updateTimeline();
+    revealControls();
+  });
+
+  $("screenshotButton").addEventListener("click", () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+
+      canvas.toBlob(blob => {
+        if (!blob) {
+          showToast("Could not save this video frame.");
+          return;
+        }
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "vplay-frame.png";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        showToast("Frame saved.");
+      });
+    } catch {
+      showToast("Frame capture is unavailable for this video.");
+    }
+  });
+
+  video.addEventListener("playing", () => {
+    setLoading(false);
+    setError("");
+    $("playButton").textContent = "Ⅱ";
+    $("playButton").setAttribute("aria-label", "Pause");
+  });
+
+  video.addEventListener("pause", () => {
+    $("playButton").textContent = "▶";
+    $("playButton").setAttribute("aria-label", "Play");
+  });
+
+  video.addEventListener("waiting", () => setLoading(true));
+  video.addEventListener("canplay", () => setLoading(false));
+
+  video.addEventListener("timeupdate", () => {
+    updateTimeline();
+
+    if (Date.now() - (window.lastProgressSave || 0) > 5000) {
+      window.lastProgressSave = Date.now();
+      saveProgress();
+    }
+  });
+
+  video.addEventListener("ended", () => {
+    if (!currentShow) return;
+
+    const saved = savedState(currentShow);
+    saved.entryIndex = currentEntryIndex;
+    saved.entries[currentEntryIndex] = {
+      currentTime: video.duration || 0,
+      percent: 100
+    };
+    saved.updatedAt = Date.now();
+    watchData[currentShow.id] = saved;
+
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(watchData));
+    } catch {}
+
+    if (currentEntryIndex < getEntries(currentShow).length - 1) {
+      changeEpisode(1);
+    } else {
+      showToast("You have reached the last episode.");
+    }
+  });
+
+  video.addEventListener("error", () => {
+    if (!hls && currentShow) {
+      setLoading(false);
+      setError("This video could not be played. Check its file path or URL.");
+    }
+  });
+
+  /* Double tap left/right to seek; center to play or pause. */
+  $("videoStage").addEventListener("pointerup", event => {
+    if (event.target.closest("button, input, select, .menu, .episode-drawer")) return;
+
+    const zone = event.target.closest("[data-zone]")?.dataset.zone;
+
+    if (!zone) {
+      revealControls();
+      return;
+    }
+
+    const now = Date.now();
+    const doubleTap = now - lastTap.time < 320 && lastTap.zone === zone;
+
+    if (!doubleTap) {
+      lastTap = { time: now, zone };
+      revealControls();
+      return;
+    }
+
+    lastTap = { time: 0, zone: "" };
+
+    if (zone === "left") {
+      video.currentTime = Math.max(0, video.currentTime - 10);
+      showToast("Rewound 10 seconds.");
+    } else if (zone === "right") {
+      video.currentTime = Math.min(video.duration || Infinity, video.currentTime + 10);
+      showToast("Skipped forward 10 seconds.");
+    } else {
+      togglePlay();
+    }
+
+    revealControls();
+  });
+
+  /* Pinch zoom: video changes from original fit to fill. */
+  function distanceBetween(points) {
+    const [a, b] = points;
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  $("videoStage").addEventListener("pointerdown", event => {
+    pointerPositions.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY
+    });
+
+    if (pointerPositions.size === 2) {
+      pinchStartDistance = distanceBetween([...pointerPositions.values()]);
+      pinchStartScale = zoomScale;
+    }
+  });
+
+  $("videoStage").addEventListener("pointermove", event => {
+    if (!pointerPositions.has(event.pointerId)) return;
+
+    pointerPositions.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY
+    });
+
+    if (pointerPositions.size === 2 && pinchStartDistance > 0) {
+      const currentDistance = distanceBetween([...pointerPositions.values()]);
+      zoomScale = Math.max(
+        1,
+        Math.min(2.5, pinchStartScale * currentDistance / pinchStartDistance)
       );
 
-      video.dataset.fit = "contain";
-      applyLandscapeFallback();
-      loadEpisode(currentEntryIndex, true);
-      resetControlsTimer();
+      video.style.setProperty("--zoom-scale", zoomScale.toFixed(2));
+      video.classList.toggle("is-zoomed", zoomScale > 1.04);
+      revealControls();
     }
-    
-  </script>
+  });
+
+  function endPointer(event) {
+    pointerPositions.delete(event.pointerId);
+    if (pointerPositions.size < 2) pinchStartDistance = 0;
+  }
+
+  $("videoStage").addEventListener("pointerup", endPointer);
+  $("videoStage").addEventListener("pointercancel", endPointer);
+
+  player.addEventListener("pointermove", event => {
+    if (event.pointerType === "mouse") revealControls();
+  });
+
+  player.addEventListener("click", event => {
+    if (event.target.closest("button, input, select")) revealControls();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (player.hidden) return;
+
+    if (
+      event.code === "Space" &&
+      !["INPUT", "SELECT", "BUTTON"].includes(event.target.tagName)
+    ) {
+      event.preventDefault();
+      togglePlay();
+      revealControls();
+    }
+
+    if (event.key === "ArrowLeft") {
+      video.currentTime = Math.max(0, video.currentTime - 10);
+      revealControls();
+    }
+
+    if (event.key === "ArrowRight") {
+      video.currentTime = Math.min(video.duration || Infinity, video.currentTime + 10);
+      revealControls();
+    }
+
+    if (event.key === "Escape" && !document.fullscreenElement) {
+      $("backButton").click();
+    }
+  });
+
+  /* Load the show passed from vmplay.html; normal playback stays in current orientation. */
+  const selection = readStorage(sessionStorage, selectionKey, null);
+
+  if (!selection?.show) {
+    $("title").textContent = "No video selected";
+    setError("Select a video from VPlay to start watching.");
+    setTimeout(() => window.location.replace("vmplay.html"), 1400);
+  } else {
+    sessionStorage.removeItem(selectionKey);
+    currentShow = selection.show;
+
+    const saved = savedState(currentShow);
+    const requestedIndex = Number(selection.entryIndex);
+
+    currentEntryIndex = Number.isInteger(requestedIndex)
+      ? requestedIndex
+      : (saved.entryIndex || 0);
+
+    currentEntryIndex = Math.min(
+      currentEntryIndex,
+      getEntries(currentShow).length - 1
+    );
+
+    /* Start normally; no landscape fallback or fullscreen request here. */
+    player.classList.remove("force-landscape", "force-portrait");
+    video.dataset.fit = "contain";
+    loadEpisode(currentEntryIndex, true);
+    resetControlsTimer();
+  }
+</script>
 </body>
 </html>
