@@ -266,7 +266,7 @@
   
     <!-- Header -->
     <header class="player-header">
-        <a href="main.html" class="logo">
+        <a href="index.html" class="logo">
             <img src="images/logo0.jpeg" alt="RudraVX">
         </a>
         
@@ -476,84 +476,6 @@
 
     
 
-    <!-- Countdown and phase switching -->
-    <script>
-        const EVENT_YEAR = 2026;
-
-        // 17 December, 00:00 India time
-        const countdownStart = Date.UTC(EVENT_YEAR, 11, 16, 18, 30, 0);
-
-        // 18 December, 00:00 India time
-        const doomsdayEnd = Date.UTC(EVENT_YEAR, 11, 17, 18, 30, 0);
-
-        function setTimerValue(id, value) {
-            const element = document.getElementById(id);
-            if (element) {
-                element.textContent = value;
-            }
-        }
-
-        function updateDoomsdayCountdown() {
-            const now = Date.now();
-            const countdown = document.getElementById("india-countdown");
-            const doomsday = document.getElementById("doomsday-screen");
-
-            if (!countdown || !doomsday) return;
-
-            // This script does not add card transparency.
-            document.body.classList.remove("holiday-card-style");
-
-            if (now < countdownStart) {
-                countdown.hidden = false;
-                doomsday.hidden = true;
-
-                const left = countdownStart - now;
-
-                setTimerValue("india-days", Math.floor(left / 86400000));
-                setTimerValue(
-                    "india-hours",
-                    String(Math.floor((left % 86400000) / 3600000)).padStart(2, "0")
-                );
-                setTimerValue(
-                    "india-minutes",
-                    String(Math.floor((left % 3600000) / 60000)).padStart(2, "0")
-                );
-                setTimerValue(
-                    "india-seconds",
-                    String(Math.floor((left % 60000) / 1000)).padStart(2, "0")
-                );
-
-                return;
-            }
-
-            if (now < doomsdayEnd) {
-                countdown.hidden = true;
-                doomsday.hidden = false;
-
-                const left = doomsdayEnd - now;
-
-                setTimerValue(
-                    "doom-hours",
-                    String(Math.floor(left / 3600000)).padStart(2, "0")
-                );
-                setTimerValue(
-                    "doom-minutes",
-                    String(Math.floor((left % 3600000) / 60000)).padStart(2, "0")
-                );
-                setTimerValue(
-                    "doom-seconds",
-                    String(Math.floor((left % 60000) / 1000)).padStart(2, "0")
-                );
-
-                return;
-            }
-
-            countdown.hidden = true;
-            doomsday.hidden = true;
-        }
-
-        updateDoomsdayCountdown();
-        setInterval(updateDoomsdayCountdown, 1000);
-    </script>
+    
 </body>
 </html>
