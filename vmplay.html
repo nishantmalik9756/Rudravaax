@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f8fc">
   <title>VPlay Mobile</title>
-  <script>
-
-</script>
+  
+  <link rel="stylesheet" href="style5.css">
 
   <style>
     :root {
@@ -425,6 +424,26 @@ body {
   justify-items: center;
 }
 
+#videoModeBtn {
+  
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 12px 0;
+    padding: 11px 18px;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    background: linear-gradient(135deg, #ff416c, #7c3aed);
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.28);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none;
+  }
+  
 .vplay-recent {
   width: min(100%, 350px);
   cursor: pointer;
@@ -452,6 +471,20 @@ body {
 </head>
 
 <body>
+
+  <!-- Header -->
+    <header class="player-header">
+        <a href="play.html" class="logo">
+            <img src="images/logo0.jpeg" alt="RudraVX">
+        </a>
+        
+        
+<button id="videoModeBtn" class="video-mode-btn"
+        type="button" aria-expanded="false"> <a href="play.html">
+    <span aria-hidden="true"></span></a>
+
+    </header>
+
   <main class="page">
     <div class="topline">
      
