@@ -25,6 +25,7 @@
       margin: 0;
       overflow: hidden;
       background: #000;
+      user-select: none;
     }
 
     button, select, input { font: inherit; }
@@ -537,14 +538,8 @@
 
       <div class="header-actions">
         <button class="icon-button" id="subtitleButton" type="button" aria-label="Subtitles"></button>
-        <button
-  class="icon-button rotate-button"
-  id="rotateButton"
-  type="button"
-  aria-label="Switch player orientation"
-  title="Switch orientation"
->↻</button>
-        <span class="quality-label" id="qualityLabel">BEST</span>
+        
+        <span class="quality-label" id="qualityLabel">QUALITY: BEST</span>
         <button class="icon-button" id="moreButton" type="button" aria-label="More options">⋮</button>
       </div>
     </header>
@@ -564,14 +559,20 @@
     </div>
 
     <footer class="bottom-controls">
-      <div class="bottom-left"><button class="control-button" id="fullscreenButton" type="button" aria-label="Fullscreen">⛶</button></div>
+      <div class="bottom-left"><button
+  class="icon-button rotate-button"
+  id="rotateButton"
+  type="button"
+  aria-label="Switch player orientation"
+  title="Switch orientation"
+>↻</button></div>
       <div class="bottom-center">
         <button class="control-button" id="previousButton" type="button" aria-label="Previous episode">|◀</button>
         <button class="control-button play-button" id="playButton" type="button" aria-label="Play">▶</button>
         <button class="control-button" id="nextButton" type="button" aria-label="Next episode">▶|</button>
       </div>
       <div class="bottom-right">
-        <button class="control-button" id="fullscreenButton" type="button" aria-label="Fullscreen"></button>
+        <button class="control-button" id="fullscreenButton" type="button" aria-label="Fullscreen">⛶</button>
       </div>
     </footer>
 
@@ -1078,7 +1079,7 @@
   video.addEventListener("playing", () => {
     setLoading(false);
     setError("");
-    $("playButton").textContent = "Ⅱ";
+    $("playButton").textContent = "𝗜𝗜";
     $("playButton").setAttribute("aria-label", "Pause");
   });
 
