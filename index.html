@@ -7,18 +7,17 @@
 <title>VPlay</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script>
-
-  const isMobileDevice =
-    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
-    window.matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
-
-  if (isMobileDevice) {
-    window.location.replace("vmplay.html");
-  }
   
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    window.matchMedia("(pointer: coarse) and (max-width: 760px)").matches;
+
+  if (isMobile) {
+    window.location.replace("./vmplay.html");
+  }
+
 </script>
 
-<meta name="theme-color" content="#000000">
 <style>
 :root {
   color-scheme: light;
@@ -30,7 +29,7 @@
 }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; margin: 0; }
-body { background: #f7f8fc; color: #18172a; user-select: none;}
+body { background: #f7f8fc; color: #18172a; user-select: none; }
 button, input, select { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
 
@@ -38,67 +37,18 @@ button { -webkit-tap-highlight-color: transparent; }
   display: flex;
   align-items: center;
 }
-
-#installVPlay {
-  flex: 0 0 auto;
-}
-
-/* Intro */
-.intro {
-  position: fixed; inset: 0; z-index: 10000;
-  display: grid; place-items: center; overflow: hidden;
-  background: #000; transition: opacity .6s, visibility .6s;
-}
-.intro.is-exiting { opacity: 0; visibility: hidden; pointer-events: none; }
-.powder { position: absolute; inset: -20%; overflow: hidden; pointer-events: none; }
-.cloud {
-  position: absolute; top: var(--top); left: -60vw;
-  width: var(--width); height: var(--height); border-radius: 50%;
-  opacity: 0; filter: blur(26px);
-  animation: drift 3.2s ease var(--delay) forwards;
-}
-.cloud--pink { --top: 4%; --width: 90vw; --height: 28vh; --delay: 0ms;
-  background: radial-gradient(ellipse, #cc1a6c99, transparent 68%); }
-.cloud--green { --top: 36%; --width: 90vw; --height: 30vh; --delay: 180ms;
-  background: radial-gradient(ellipse, #84bb3780, transparent 68%); }
-.cloud--blue { --top: 66%; --width: 90vw; --height: 28vh; --delay: 340ms;
-  background: radial-gradient(ellipse, #3877cf88, transparent 68%); }
-.dust {
-  position: absolute; top: var(--top); left: var(--left);
-  width: var(--size); height: var(--size); border-radius: 50%;
-  background: var(--color); opacity: 0; box-shadow: 0 0 9px var(--color);
-  animation: dust-wave var(--duration) ease-in-out var(--delay) forwards;
-}
-.intro-logo {
-  position: relative; z-index: 2; display: none;
-  width: min(38vw, 190px); max-height: 32vh; object-fit: contain;
-}
-.intro.is-logo .intro-logo { display: block; }
-@keyframes drift {
-  0% { opacity: 0; transform: translate(-28vw,8vh) rotate(-10deg) scale(.5); }
-  18% { opacity: .9; }
-  70% { transform: translate(78vw,5vh) rotate(-7deg) scale(.9); }
-  100% { opacity: 0; transform: translate(150vw,-4vh) scale(.6); }
-}
-@keyframes dust-wave {
-  0% { opacity: 0; transform: translate(0,0) scale(.35); }
-  14% { opacity: .95; }
-  42% { transform: translate(var(--dx1),var(--dy1)) scale(1); }
-  70% { transform: translate(var(--dx2),var(--dy2)) scale(.8); }
-  100% { opacity: 0; transform: translate(var(--dx3),var(--dy3)) scale(.2); }
-}
+#installVPlay { flex: 0 0 auto; }
 
 /* Landing page */
 .site {
-  min-height: 100vh; min-height: 100dvh;
-  opacity: 0; visibility: hidden; overflow: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: auto;
   background:
     radial-gradient(ellipse at 88% 0%, #f14e9b1c, transparent 27rem),
     radial-gradient(ellipse at 8% 20%, #31b9d61a, transparent 25rem),
     #f7f8fc;
-  transition: opacity .45s;
 }
-body.is-ready .site { opacity: 1; visibility: visible; }
 .page { width: min(calc(100% - 40px), 1180px); margin: auto; padding: 34px 0 70px; }
 .topline { display: flex; align-items: center; gap: 10px; margin-bottom: 28px;
   color: #55536b; font-size: .8rem; font-weight: 800; letter-spacing: 1.8px; }
@@ -257,9 +207,7 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   color: #fff;
   font-family: Arial, Helvetica, sans-serif;
 }
-
 .vp-overlay[hidden] { display: none !important; }
-
 .vp-header {
   position: relative;
   z-index: 5;
@@ -270,7 +218,6 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   padding: 8px clamp(14px, 4vw, 42px);
   background: linear-gradient(#000 0%, #000b 70%, transparent);
 }
-
 .vp-heading {
   display: flex;
   min-width: 0;
@@ -278,7 +225,6 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   flex-direction: column;
   gap: 4px;
 }
-
 .vp-title {
   overflow: hidden;
   color: #fff;
@@ -288,12 +234,7 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.vp-category {
-  color: #c7c7c7;
-  font-size: .76rem;
-}
-
+.vp-category { color: #c7c7c7; font-size: .76rem; }
 .vp-close,
 .vp-button {
   display: inline-grid;
@@ -309,15 +250,11 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   transition: background .15s ease, transform .15s ease;
   -webkit-tap-highlight-color: transparent;
 }
-
 .vp-close { flex: 0 0 auto; font-size: 1.8rem; }
-
 .vp-button:hover,
 .vp-close:hover { background: #ffffff20; }
-
 .vp-button:active,
 .vp-close:active { transform: scale(.92); }
-
 .vp-stage {
   position: relative;
   display: grid;
@@ -329,7 +266,6 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   user-select: none;
   touch-action: pan-y;
 }
-
 .vp-video {
   display: block;
   width: 100%;
@@ -338,20 +274,17 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   background: #000;
   object-position: center;
 }
-
 /* Fit menu: default remains Fill */
 .vp-video[data-fit="fit"] { object-fit: contain; }
 .vp-video[data-fit="fill"] { object-fit: cover; }
 .vp-video[data-fit="zoom"] { object-fit: cover; transform: scale(1.18); }
 .vp-video[data-fit="stretch"] { object-fit: fill; }
-
 .vp-tap-zones {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 }
-
 .vp-tap-zone { min-width: 0; }
 
 /* Progress row and player buttons */
@@ -368,7 +301,6 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   padding: 8px clamp(12px, 4vw, 42px) calc(12px + env(safe-area-inset-bottom));
   background: linear-gradient(transparent, #000 28%);
 }
-
 [data-current] { grid-area: current; }
 [data-seek] { grid-area: seek; }
 [data-duration] { grid-area: duration; }
@@ -380,27 +312,23 @@ body.is-ready .site { opacity: 1; visibility: visible; }
 [data-quality] { grid-area: quality; }
 [data-fit-select] { grid-area: fit; }
 [data-fullscreen] { grid-area: fullscreen; }
-
 .vp-controls [data-play] {
   min-width: 54px;
   min-height: 52px;
   font-size: 1.8rem;
 }
-
 .vp-time {
   color: #f5f5f5;
   font-size: clamp(.7rem, 1.4vw, .86rem);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
 .vp-seek {
   width: 100%;
   height: 5px;
   accent-color: #1689ff;
   cursor: pointer;
 }
-
 .vp-select {
   width: 100%;
   max-width: 145px;
@@ -413,17 +341,12 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   color: #fff;
   font-size: .74rem;
 }
-
 .vp-select:focus-visible {
   border-color: #1689ff;
   box-shadow: 0 0 0 2px #1689ff55;
 }
-
 /* Quality is locked to the best stream level */
-#qualitySelect {
-  display: none !important;
-}
-
+#qualitySelect { display: none !important; }
 .vp-quality-lock {
   grid-area: quality;
   position: relative;
@@ -437,20 +360,8 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   line-height: 1.25;
   text-align: center;
 }
-
-.vp-quality-lock strong {
-  display: block;
-  color: #fff;
-  font-size: .76rem;
-}
-
-.vp-quality-lock span {
-  display: block;
-  margin-top: 3px;
-  color: #aeb4bd;
-  font-size: .62rem;
-}
-
+.vp-quality-lock strong { display: block; color: #fff; font-size: .76rem; }
+.vp-quality-lock span { display: block; margin-top: 3px; color: #aeb4bd; font-size: .62rem; }
 .vp-quality-status {
   position: absolute;
   right: 15px;
@@ -481,15 +392,8 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   box-shadow: 0 16px 42px #000b;
   backdrop-filter: blur(12px);
 }
-
 .vp-episode-drawer.is-open { display: block; }
-
-.vp-episode-drawer h2 {
-  margin: 3px 5px 9px;
-  color: #fff;
-  font-size: .92rem;
-}
-
+.vp-episode-drawer h2 { margin: 3px 5px 9px; color: #fff; font-size: .92rem; }
 .vp-episode-option {
   display: flex;
   width: 100%;
@@ -504,15 +408,12 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   text-align: left;
   cursor: pointer;
 }
-
 .vp-episode-option:hover,
 .vp-episode-option.is-current {
   border-color: #1689ff75;
   background: #1689ff20;
 }
-
 .vp-episode-option span:first-child { color: #78baff; }
-
 .vp-loading {
   position: absolute;
   z-index: 6;
@@ -526,14 +427,9 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   animation: vp-spin .8s linear infinite;
   transform: translate(-50%, -50%);
 }
-
 .vp-loading[hidden],
 .vp-error[hidden] { display: none !important; }
-
-@keyframes vp-spin {
-  to { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
+@keyframes vp-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 .vp-toast {
   position: absolute;
   z-index: 7;
@@ -550,9 +446,7 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   transform: translate(-50%, -50%);
   transition: opacity .15s ease;
 }
-
 .vp-toast.is-visible { opacity: 1; }
-
 .vp-error {
   position: absolute;
   z-index: 8;
@@ -581,31 +475,15 @@ body.is-ready .site { opacity: 1; visibility: visible; }
   color: #fff;
   text-align: center;
 }
-
 .vp-landscape-guide[hidden] { display: none; }
-
-.vp-landscape-guide .guide-icon {
-  font-size: 2.6rem;
-}
-
-.vp-landscape-guide strong {
-  font-size: 1.1rem;
-}
-
-.vp-landscape-guide span {
-  color: #b8b8b8;
-  font-size: .88rem;
-}
+.vp-landscape-guide .guide-icon { font-size: 2.6rem; }
+.vp-landscape-guide strong { font-size: 1.1rem; }
+.vp-landscape-guide span { color: #b8b8b8; font-size: .88rem; }
 
 @media (max-width: 760px) {
-  .vp-header {
-    min-height: 46px;
-    padding: 5px 10px;
-  }
-
+  .vp-header { min-height: 46px; padding: 5px 10px; }
   .vp-title { font-size: .9rem; }
   .vp-category { font-size: .68rem; }
-
   .vp-controls {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-areas:
@@ -615,24 +493,14 @@ body.is-ready .site { opacity: 1; visibility: visible; }
     gap: 4px;
     padding: 4px 8px calc(7px + env(safe-area-inset-bottom));
   }
-
-  .vp-controls [data-play] {
-    min-width: 42px;
-    min-height: 42px;
-  }
-
+  .vp-controls [data-play] { min-width: 42px; min-height: 42px; }
   .vp-controls [data-speed],
-  .vp-controls [data-fit-select] {
-    max-width: none;
-  }
-
+  .vp-controls [data-fit-select] { max-width: none; }
   .vp-quality-lock { width: 100%; }
   .vp-video { max-height: calc(100dvh - 145px); }
 }
-
 @media (orientation: landscape) and (max-height: 520px) {
   .vp-header { min-height: 38px; padding: 2px 12px; }
-
   .vp-controls {
     grid-template-columns: auto auto auto auto minmax(80px, 1fr) auto auto auto auto;
     grid-template-areas:
@@ -641,91 +509,63 @@ body.is-ready .site { opacity: 1; visibility: visible; }
     gap: 3px;
     padding: 2px 12px calc(3px + env(safe-area-inset-bottom));
   }
-
   .vp-video { max-height: calc(100dvh - 78px); }
 }
 .video-mode-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    margin: 12px 0;
-    padding: 11px 18px;
-    color: #fff;
-    font: inherit;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    background: linear-gradient(135deg, #ff416c, #7c3aed);
-    border: 0;
-    border-radius: 999px;
-    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.28);
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  
-  @media (min-width: 761px) {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0;
+  padding: 11px 18px;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  background: linear-gradient(135deg, #ff416c, #7c3aed);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.28);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+@media (min-width: 761px) {
   .vp-overlay .vp-header,
   .vp-overlay .vp-controls {
     transition: opacity .2s ease, visibility .2s ease;
   }
-
   .vp-overlay.vp-idle-hidden .vp-header,
   .vp-overlay.vp-idle-hidden .vp-controls {
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
   }
-
-  .vp-overlay.vp-idle-hidden {
-    cursor: none;
-  }
+  .vp-overlay.vp-idle-hidden { cursor: none; }
 }
 </style>
 
 <link rel="stylesheet" href="style5.css">
 <meta name="theme-color" content="#10141c">
-
-    <meta name="mobile-web-app-capable" content="yes">
-
-    <link rel="icon" href="./images/logo0.jpeg">
-
-    <link rel="apple-touch-icon "href="./icons/icon-192.png">
-    <link rel="stylesheet" href= "main2.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style5.css">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="./images/logo0.jpeg">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="main2.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style5.css">
 </head>
 
- 
-
 <body>
-<!-- Intro animation -->
-<div class="intro" id="intro">
-  <div class="powder" id="powder">
-    <i class="cloud cloud--pink"></i>
-    <i class="cloud cloud--green"></i>
-    <i class="cloud cloud--blue"></i>
-  </div>
-  <img class="intro-logo" src="images/logo5.png" alt="RudraVX Play logo">
-</div>
- <!-- Header -->
-    <header class="player-header">
-        <a href="play.html" class="logo">
-            <img src="images/logo0.jpeg" alt="RudraVX">
-        </a>
-        
-        
-
-
-<button id="videoModeBtn" class="video-mode-btn"
-        type="button" aria-expanded="false"> <a href="play.html">
-    <span aria-hidden="true"> </span></a>
-
-    </header>
+<!-- Header -->
+<header class="player-header">
+  <a href="index.html" class="logo">
+    <img src="images/logo0.jpeg" alt="RudraVX">
+  </a>
+ 
+</header>
 
 <main class="site">
   <div class="page">
-
     <header class="page-heading">
       <h1>What’s your <span>next watch?</span></h1>
       <p>Pick a category and find something worth pressing play for.</p>
@@ -770,19 +610,23 @@ body.is-ready .site { opacity: 1; visibility: visible; }
     <div data-episode-area>
       <button class="vp-button" id="episodesButton" type="button">Episodes ▴</button>
       <div class="vp-episode-drawer" id="episodeDrawer">
-        <h2 id="episodeHeading">Episodes</h2><div id="episodeList"></div>
+        <h2 id="episodeHeading">Episodes</h2>
+        <div id="episodeList"></div>
       </div>
     </div>
-    <button class="vp-button" id="previousButton" data-previous type="button">|◀</button>
+    <button class="vp-button" id="previousButton" data-previous type="button">𝗜◀</button>
     <button class="vp-button" id="playButton" data-play type="button">▶</button>
-    <button class="vp-button" id="nextButton" data-next type="button">▶|</button>
+    <button class="vp-button" id="nextButton" data-next type="button">▶𝗜</button>
     <span class="vp-time" id="currentTime" data-current>0:00</span>
     <input class="vp-seek" id="seekBar" data-seek type="range" min="0" max="1000" value="0">
     <span class="vp-time" id="duration" data-duration>0:00</span>
 
     <select class="vp-select" id="speedSelect" data-speed aria-label="Playback speed">
-      <option value=".75">0.75×</option><option value="1" selected>1×</option>
-      <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      <option value=".75">0.75×</option>
+      <option value="1" selected>1×</option>
+      <option value="1.25">1.25×</option>
+      <option value="1.5">1.5×</option>
+      <option value="2">2×</option>
     </select>
 
     <select class="vp-select" id="qualitySelect" data-quality aria-label="Quality">
@@ -837,7 +681,7 @@ const shows = [
       { name: "Episode 5 - AVAILABLE TOMORROW", src: "videos/crash-landing/episode-03.mp4" },
       { name: "Episode 6 - AVAILABLE TOMORROW", src: "videos/crash-landing/episode-03.mp4" },
       { name: "Episode 7 - AVAILABLE TOMORROW", src: "videos/crash-landing/episode-03.mp4" },
-      { name: "Episode 8 - AVAILABLE TOMORROW", src: "videos/crash-landing/episode-03.mp4" },
+      { name: "Episode 8 - AVAILABLE TOMORROW", src: "videos/crash-landing/episode-03.mp4" }
     ]
   },
   {
@@ -870,7 +714,7 @@ const shows = [
   }
 ];
 
-const categories = ["Marvel Universe","K-Webseries"];
+const categories = ["Marvel Universe", "K-Webseries"];
 const progressKey = "vplay-watch-progress-v4";
 
 const $ = id => document.getElementById(id);
@@ -1331,7 +1175,6 @@ async function openPlayer(show) {
 
   if (isMobile) {
     try {
-      // Orientation locking generally needs fullscreen and mobile browser support.
       if (!document.fullscreenElement) {
         if (player.requestFullscreen) {
           await player.requestFullscreen();
@@ -1355,7 +1198,6 @@ async function openPlayer(show) {
   loadEntry(currentEntryIndex, true);
 }
 
-/* Wait for a physical landscape rotation. The page does not rotate the device. */
 window.addEventListener("orientationchange", checkLandscapePlayback);
 window.addEventListener("resize", checkLandscapePlayback);
 
@@ -1469,7 +1311,7 @@ if (fitSelect) {
   });
 }
 
-/* Ignore any old quality change handler. Quality is always locked to best. */
+/* Quality remains locked to best */
 if (qualitySelect) {
   qualitySelect.disabled = true;
   qualitySelect.addEventListener("change", event => {
@@ -1485,7 +1327,6 @@ $("seekBar").addEventListener("input", event => {
   video.currentTime = Number(event.target.value) / 1000 * video.duration;
   $("currentTime").textContent = timeText(video.currentTime);
 });
-
 $("seekBar").addEventListener("change", saveProgress);
 
 $("volumeSlider")?.addEventListener("input", event => {
@@ -1500,12 +1341,10 @@ video.addEventListener("playing", () => {
   $("playButton").textContent = "𝗜𝗜";
   $("playButton").setAttribute("aria-label", "Pause");
 });
-
 video.addEventListener("pause", () => {
   $("playButton").textContent = "▶";
   $("playButton").setAttribute("aria-label", "Play");
 });
-
 video.addEventListener("waiting", () => setLoading(true));
 video.addEventListener("canplay", () => setLoading(false));
 
@@ -1553,7 +1392,7 @@ video.addEventListener("error", () => {
   }
 });
 
-/* Double-tap: left rewinds, center toggles play, right skips forward. */
+/* Double-tap controls */
 $("playerStage").addEventListener("pointerup", event => {
   if (event.target.closest("button, input, select, .vp-landscape-guide")) return;
 
@@ -1612,43 +1451,10 @@ document.addEventListener("keydown", event => {
   if (!isTyping && event.key === "ArrowUp") moveEntry(-1);
 });
 
-/* Intro powder animation */
-const powder = $("powder");
-const powderColors = ["#c51f6c", "#82b83d", "#397bc8"];
-
-for (let i = 0; i < 105; i++) {
-  const particle = document.createElement("span");
-  const direction = Math.random() > 0.5 ? 1 : -1;
-
-  particle.className = "dust";
-  particle.style.setProperty("--color", powderColors[i % powderColors.length]);
-  particle.style.setProperty("--size", `${2 + Math.random() * 7}px`);
-  particle.style.setProperty("--left", `${Math.random() * 100}%`);
-  particle.style.setProperty("--top", `${Math.random() * 100}%`);
-  particle.style.setProperty("--dx1", `${direction * (12 + Math.random() * 26)}vw`);
-  particle.style.setProperty("--dy1", `${-18 + Math.random() * 36}vh`);
-  particle.style.setProperty("--dx2", `${direction * (36 + Math.random() * 36)}vw`);
-  particle.style.setProperty("--dy2", `${-20 + Math.random() * 40}vh`);
-  particle.style.setProperty("--dx3", `${direction * (85 + Math.random() * 80)}vw`);
-  particle.style.setProperty("--dy3", `${-24 + Math.random() * 48}vh`);
-  particle.style.setProperty("--duration", `${2100 + Math.random() * 1000}ms`);
-  particle.style.setProperty("--delay", `${Math.random() * 700}ms`);
-  powder.appendChild(particle);
-}
-
-setTimeout(() => $("intro")?.classList.add("is-logo"), 3100);
-setTimeout(() => $("intro")?.classList.add("is-exiting"), 4500);
-setTimeout(() => {
-  $("intro")?.remove();
-  document.body.classList.add("is-ready");
-}, 5100);
-
 /* Initial page render */
 renderCategories();
 renderCards();
 renderRecentlyWatched();
-
-
 </script>
 
 <script>
