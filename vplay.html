@@ -7,6 +7,7 @@
 <title>VPlay</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script>
+
   const isMobileDevice =
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
     window.matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
@@ -14,6 +15,7 @@
   if (isMobileDevice) {
     window.location.replace("vmplay.html");
   }
+  
 </script>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#000000">
