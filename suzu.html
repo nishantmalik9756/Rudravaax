@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Suzu — Powered by Gemini</title>
+
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: #211b25;
+      background: #fff;
+      --pink: #df347e;
+      --pink-light: #ff82b8;
+      --muted: #77717c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      min-height: 100svh;
+      background:
+        radial-gradient(ellipse at 50% 28%, #fcebf3 0, transparent 34rem),
+        #fff;
+    }
+
+    button, textarea { font: inherit; }
+
+    .page-shell {
+      width: 100%;
+      height: 100svh;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        22px
+        max(12px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .gemini-brand {
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      color: #514b56;
+      font-size: .76rem;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .gemini-mark {
+      width: 25px;
+      height: 25px;
+      filter: drop-shadow(0 3px 7px #8e7bff55);
+    }
+
+    .main {
+      width: min(100%, 680px);
+      min-height: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto;
+      padding: 18px 0;
+      overflow: hidden;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+
+    body.is-ready .main {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .orb-wrap {
+      position: relative;
+      width: 138px;
+      height: 138px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 20px;
+    }
+
+    .orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0 58%,
+        var(--pink) 73%,
+        var(--pink-light) 82%,
+        transparent 93%
+      );
+      animation: orbit 2.15s linear infinite;
+      filter: drop-shadow(0 0 9px #e83e8666);
+    }
+
+    .orb-ring::before {
+      position: absolute;
+      content: "";
+      inset: 3px;
+      border-radius: inherit;
+      background: #fff;
+    }
+
+    .orb-white {
+      position: absolute;
+      inset: -5px;
+      border: 1px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #ffffff, inset 0 0 12px #ffffff80;
+      animation: white-pulse 2.4s ease-in-out infinite;
+    }
+
+    .orb-core {
+      width: 98px;
+      height: 98px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #eadfe7;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #fff, #fff5f9 66%, #f9eaf2);
+      box-shadow: inset 0 0 24px #e83e8618, 0 5px 24px #c84a8017;
+    }
+
+    .suzu-wordmark {
+      color: #29212b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+
+    .eyebrow {
+      flex: 0 0 auto;
+      margin: 0 0 8px;
+      color: var(--pink);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      flex: 0 0 auto;
+      margin: 0;
+      color: #211b25;
+      font-size: clamp(1.8rem, 7vw, 3.4rem);
+      letter-spacing: -.065em;
+      line-height: 1.02;
+    }
+
+    .intro-copy {
+      flex: 0 0 auto;
+      max-width: 500px;
+      margin: 11px auto 19px;
+      color: var(--muted);
+      font-size: .94rem;
+      line-height: 1.55;
+    }
+
+    .composer {
+      width: min(100%, 570px);
+      flex: 0 0 auto;
+      padding: 9px;
+      border: 1px solid #e9e3e9;
+      border-radius: 19px;
+      background: #fff;
+      box-shadow: 0 16px 45px #33253a12;
+      text-align: left;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .composer:focus-within {
+      border-color: #df83ad;
+      box-shadow: 0 0 0 4px #df347e13, 0 16px 45px #33253a12;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 76px;
+      max-height: 130px;
+      resize: none;
+      padding: 10px 12px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #211b25;
+      font-size: .95rem;
+      line-height: 1.5;
+    }
+
+    textarea::placeholder { color: #99919c; }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 3px 2px 10px;
+    }
+
+    .hint {
+      color: #89818c;
+      font-size: .7rem;
+    }
+
+    .send-button {
+      min-height: 41px;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(115deg, #df347e, #b52f78);
+      color: #fff;
+      font-size: .83rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 7px 22px #d92e7833;
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .send-button:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .send-button:active { transform: scale(.98); }
+
+    .send-button:focus-visible {
+      outline: 2px solid #211b25;
+      outline-offset: 3px;
+    }
+
+    .send-button svg { width: 16px; height: 16px; }
+
+    .gemini-link {
+      flex: 0 0 auto;
+      display: inline-block;
+      margin-top: 10px;
+      color: #bd2869;
+      font-size: .8rem;
+      text-underline-offset: 3px;
+    }
+
+    .notice {
+      flex: 0 0 auto;
+      max-width: 510px;
+      margin: 7px auto 0;
+      color: #77717c;
+      font-size: .7rem;
+      line-height: 1.4;
+    }
+
+    .footer-note {
+      flex: 0 0 auto;
+      margin: 6px auto 0;
+      color: #99919c;
+      font-size: .68rem;
+      text-align: center;
+    }
+
+    .intro-screen {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      transition: opacity .65s ease, visibility .65s ease;
+    }
+
+    .intro-screen .orb-wrap {
+      margin: 0;
+      transform: scale(.72);
+      animation: intro-arrive .6s ease both;
+    }
+
+    body.is-ready .intro-screen {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    @keyframes orbit {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes white-pulse {
+      0%, 100% { opacity: .5; transform: scale(.98); }
+      50% { opacity: 1; transform: scale(1.035); }
+    }
+
+    @keyframes intro-arrive {
+      from { opacity: 0; transform: scale(.55); }
+      to { opacity: 1; transform: scale(.72); }
+    }
+
+    @media (max-width: 480px) {
+      .page-shell { padding-inline: 16px; }
+      .orb-wrap { width: 116px; height: 116px; margin-bottom: 15px; }
+      .orb-core { width: 82px; height: 82px; }
+      .intro-copy { margin: 9px auto 15px; font-size: .88rem; }
+      .composer { border-radius: 16px; }
+      .hint { max-width: 125px; }
+    }
+
+    @media (max-height: 720px) {
+      .page-shell {
+        padding-top: max(8px, env(safe-area-inset-top));
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+      }
+
+      .gemini-mark { width: 21px; height: 21px; }
+      .gemini-brand { font-size: .68rem; gap: 3px; }
+      .main { padding: 8px 0; }
+      .orb-wrap { width: 104px; height: 104px; margin-bottom: 11px; }
+      .orb-core { width: 74px; height: 74px; }
+      .suzu-wordmark { font-size: 1rem; }
+      .eyebrow { margin-bottom: 5px; }
+      h1 { font-size: clamp(1.65rem, 6vh, 2.5rem); }
+      .intro-copy { margin: 7px auto 11px; font-size: .83rem; line-height: 1.4; }
+      textarea { min-height: 58px; max-height: 90px; }
+      .composer { padding: 7px; }
+      .send-button { min-height: 37px; }
+      .gemini-link { margin-top: 7px; }
+      .notice { margin-top: 4px; }
+      .footer-note { margin-top: 3px; }
+    }
+
+    @media (max-height: 560px) {
+      .orb-wrap { width: 78px; height: 78px; margin-bottom: 7px; }
+      .orb-core { width: 56px; height: 56px; }
+      .suzu-wordmark { font-size: .75rem; }
+      .intro-copy { margin: 5px auto 8px; }
+      textarea { min-height: 48px; }
+      .composer-footer { padding-top: 2px; }
+      .send-button { min-height: 34px; }
+      .notice { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="intro-screen" aria-hidden="true">
+    <div class="orb-wrap">
+      <span class="orb-white"></span>
+      <span class="orb-ring"></span>
+      <span class="orb-core"><span class="suzu-wordmark">SUZU</span></span>
+    </div>
+  </div>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="gemini-brand">
+        <svg class="gemini-mark" viewBox="0 0 48 48" role="img" aria-label="Gemini logo">
+          <defs>
+            <linearGradient id="geminiGradient" x1="8" y1="4" x2="39" y2="44" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#8e7bff"/>
+              <stop offset=".48" stop-color="#55a7ff"/>
+              <stop offset="1" stop-color="#f4a7ff"/>
+            </linearGradient>
+          </defs>
+          <path
+            fill="url(#geminiGradient)"
+            d="M24 2c2.7 10.1 5.9 15.4 9.4 18.8C36.8 23.9 41.1 25.8 46 27c-10.1 2.7-15.4 5.9-18.8 9.4C23.9 39.8 22 44.1 20.8 49c-2.7-10.1-5.9-15.4-9.4-18.8C8.1 27.2 3.8 25.3-1.1 24.1 9 21.4 14.3 18.2 17.7 14.7 20.1 12.2 22 7 24 2Z"
+            transform="translate(2 -1)"
+          />
+        </svg>
+        <span>Powered by Gemini</span>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="orb-wrap" aria-hidden="true">
+        <span class="orb-white"></span>
+        <span class="orb-ring"></span>
+        <span class="orb-core"><span class="suzu-wordmark">SUZU</span></span>
+      </div>
+
+      <p class="eyebrow"></p>
+      <h1>Hi, I’m Suzu.</h1>
+      <p class="intro-copy">
+        I'm in working phase, so you can continue with Gemini for any doubts or knowledge about rudravaax.in.
+      </p>
+
+      <form class="composer" id="suzuForm">
+        <label for="problemInput" class="visually-hidden"></label>
+        <textarea
+          id="problemInput"
+          maxlength="2000"
+          placeholder="Write your question about rudravaax.in…"
+          required
+        ></textarea>
+
+        <div class="composer-footer">
+          <span class="hint">Your message will be copied before Gemini opens.</span>
+          <button class="send-button" type="submit">
+            Continue with Gemini
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+     
+
+      <p class="notice" id="statusMessage" role="status" aria-live="polite">
+        Paste your copied question into the Gemini conversation to continue.
+      </p>
+    </main>
+
+    <footer class="footer-note">SUZU · rudravaax.in</footer>
+  </div>
+
+  <script>
+    const GEMINI_URL = "https://share.google/aimode/3maw8DPZ0o7ZnTBJ3";
+    const form = document.getElementById("suzuForm");
+    const input = document.getElementById("problemInput");
+    const statusMessage = document.getElementById("statusMessage");
+
+    // Reveal the page after the opening circle animation.
+    window.setTimeout(() => {
+      document.body.classList.add("is-ready");
+    }, 2100);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const question = input.value.trim();
+
+      if (!question) {
+        input.focus();
+        statusMessage.textContent = "Write your question first.";
+        return;
+      }
+
+      // Open Gemini from the user's click, then copy the question for pasting.
+      window.open(GEMINI_URL, "_blank", "noopener,noreferrer");
+
+      try {
+        await navigator.clipboard.writeText(question);
+        statusMessage.textContent =
+          "Your question is copied. Paste it into the Gemini conversation that opened.";
+      } catch {
+        statusMessage.textContent =
+          "Gemini opened. Clipboard access was blocked; copy your question and paste it there.";
+      }
+    });
+  </script>
+</body>
+</html>
