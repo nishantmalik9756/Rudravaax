@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080706">
+<title>For Akshii ✦</title>
+<style>
+:root{--cream:#fff4d9;--gold:#d8b66b;--pink:#f4b9d0}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;font-family:Georgia,"Times New Roman",serif;background:#080706;color:var(--cream)}
+body{min-height:100svh;overflow:hidden}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;display:grid;place-items:center;padding:24px;overflow:hidden;animation:screen-in .9s ease both}
+@keyframes screen-in{from{opacity:0}to{opacity:1}}
+.gate{background:radial-gradient(ellipse at 50% 35%,#302617,#17120c 48%,#090807)}
+.gate:before,.gate:after{content:"✦";position:absolute;color:#d7b66c44;font-size:clamp(120px,30vw,320px);pointer-events:none;animation:slow-turn 18s linear infinite}
+.gate:before{left:-.08em;top:-.2em}
+.gate:after{right:-.08em;bottom:-.3em;animation-direction:reverse}
+@keyframes slow-turn{to{transform:rotate(360deg)}}
+.panel{position:relative;z-index:1;width:min(100%,420px);text-align:center;border:1px solid #d4b36d66;border-radius:28px;padding:clamp(28px,8vw,52px) 25px;background:#17130dcc;box-shadow:0 20px 80px #0008;backdrop-filter:blur(12px);animation:panel-in 1s cubic-bezier(.2,1,.3,1) both}
+@keyframes panel-in{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.ornament{color:var(--gold);font-size:22px;letter-spacing:.45em;animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 22px #f6d781}}
+.eyebrow{margin:18px 0 10px;color:#dbc894;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase}
+h1{margin:0;color:var(--cream);font-size:clamp(31px,9vw,48px);font-weight:400}
+.sub{color:#d4c7a7;font-size:15px;line-height:1.6;margin:14px auto 25px;max-width:320px}
+.gold-button{width:100%;border:1px solid #e2c77f;border-radius:999px;padding:15px 18px;background:linear-gradient(120deg,#b78b3e,#e7ce8c 48%,#b78b3e);color:#21180a;font:700 12px system-ui,sans-serif;letter-spacing:.15em;box-shadow:0 7px 26px #bd933644;transition:transform .25s,filter .25s;animation:button-glow 2.3s ease-in-out infinite alternate}
+@keyframes button-glow{to{box-shadow:0 7px 30px #edcf7e77}}
+.gold-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.password{display:block;width:100%;padding:14px 16px;margin:20px 0 12px;border-radius:14px;border:1px solid #d6bd8066;background:#0c0a08;color:var(--cream);text-align:center;letter-spacing:.18em;outline:none}
+.password:focus{border-color:var(--gold)}
+.error{min-height:18px;color:#f0a9a9;font:12px system-ui,sans-serif}
+.black{background:#000;padding:0}
+.black video,.full-video{width:100%;height:100%;object-fit:contain;background:#000}
+.small-button{display:none!important}
+.memory{background:#000}
+.photo-field{position:absolute;inset:0;overflow:hidden}
+.photo{position:absolute;width:clamp(100px,28vw,220px);height:clamp(140px,38vw,290px);object-fit:cover;border:1px solid #f2dfb0;box-shadow:0 12px 45px #000;opacity:0;left:50%;top:50%;transform:translate(-50%,-50%) scale(.65)}
+.photo.pull{animation:pull .68s cubic-bezier(.2,.85,.25,1.35) forwards}
+.photo.spread{opacity:1;animation:spread 1.2s ease forwards}
+@keyframes pull{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-12deg)}70%{opacity:1;transform:translate(calc(-50% + 8px),calc(-50% - 5px)) scale(1.08) rotate(3deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--rot))}}
+@keyframes spread{to{opacity:1;left:var(--x);top:var(--y);transform:translate(-50%,-50%) scale(var(--scale)) rotate(var(--rot))}}
+.birthday{background:#080706}
+.birthday h2{text-align:center;font-size:clamp(55px,17vw,132px);line-height:.95;font-weight:400;margin:0;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both;z-index:1}
+.happy{display:block;color:#fff0a5;text-shadow:0 0 35px #ffe87955}
+.birthday-word{display:block;color:var(--pink);text-shadow:0 0 35px #f4b9d055}
+@keyframes pop{from{opacity:0;transform:scale(.25) rotate(-7deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.cards,.surprise{background:radial-gradient(ellipse at 50% 40%,#342819,#100d08 67%,#080706);touch-action:pan-y}
+.card-wrap{position:relative;z-index:1;width:min(100%,520px);text-align:center;user-select:none;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.card{position:relative;min-height:min(64svh,570px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:38px 25px;border:1px solid #d8b66b88;border-radius:26px;background:linear-gradient(145deg,#fff5df,#f2e2bd 65%,#e9d6aa);color:#3b2b15;box-shadow:0 24px 80px #0008;animation:card-in .6s ease both}
+.card:before{content:"✦  ✧  ✦";color:#b38b45;letter-spacing:.7em;font-size:15px}
+@keyframes card-in{from{opacity:0;transform:translateX(35px) scale(.97)}to{opacity:1;transform:translateX(0) scale(1)}}
+.card h2{font-size:clamp(30px,8vw,46px);font-weight:400;margin:26px 0 18px;color:#8e682d}
+.card p{font-size:clamp(21px,6vw,31px);line-height:1.65;margin:0;max-width:390px;white-space:pre-line}
+.card-count,.hint{color:#d7c18d;font:12px system-ui,sans-serif;letter-spacing:.15em;margin-top:20px}
+.hint{color:#c8b88e99;font-size:11px}
+.balloon-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.balloon{position:absolute;bottom:-150px;width:clamp(35px,8vw,68px);height:clamp(47px,11vw,88px);border-radius:50%;opacity:.86;animation:balloon-rise var(--duration) linear forwards;filter:drop-shadow(0 5px 7px #0008)}
+.balloon:before{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:10px solid currentColor}
+.balloon:after{content:"";position:absolute;left:50%;top:100%;height:65px;border-left:1px solid #d8b66b99}
+.balloon.gold{background:radial-gradient(circle at 32% 27%,#ffe9a3,#d6ad53 70%,#9c7429);color:#c99a3f}
+.balloon.black{background:radial-gradient(circle at 32% 27%,#55504a,#171513 70%,#050505);color:#26221c;border:1px solid #aa884b}
+@keyframes balloon-rise{0%{transform:translateY(0);opacity:0}8%{opacity:.9}100%{transform:translate(var(--drift),-125vh) rotate(9deg);opacity:.6}}
+.surprise{background:radial-gradient(ellipse at 50% 40%,#302516,#090807 75%);text-align:center}
+.surprise-box{position:relative;z-index:2;width:min(100%,650px);animation:panel-in .8s ease both}
+.surprise-title{font-size:clamp(32px,9vw,70px);font-weight:400;line-height:1.15;text-shadow:0 0 28px #d8b66b44}
+.cinematic{background:linear-gradient(#070707,#17120c,#050505)}
+.cinematic:after{content:"";position:absolute;inset:8% 0;border-top:2px solid #d8b66b66;border-bottom:2px solid #d8b66b66;pointer-events:none}
+.count-title{font-size:clamp(35px,10vw,76px);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.04);text-shadow:0 0 30px #d8b66b}}
+.gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px auto;max-width:600px}
+.gift{position:relative;aspect-ratio:3/4;border:1px solid #d8b66b;border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#342819,#100d08);box-shadow:0 12px 35px #0009;animation:gift-float 2.4s ease-in-out infinite alternate}
+.gift:nth-child(2){animation-delay:.5s}.gift:nth-child(3){animation-delay:1s}
+@keyframes gift-float{to{transform:translateY(-10px) rotate(2deg)}}
+.gift img{width:100%;height:100%;object-fit:cover}
+.gift-cover{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(145deg,#d5ad5b,#8e682d 60%,#3a2915);font-size:clamp(35px,9vw,65px);transition:opacity .8s,transform .8s}
+.gift-cover:after{content:"✦";position:absolute;color:#fff0c6;font-size:24px;top:12px;right:14px}
+.gift.revealed .gift-cover{opacity:0;transform:scale(1.4);pointer-events:none}
+.reveal-photo{width:min(65vw,260px);height:min(65vw,260px);object-fit:cover;border:2px solid var(--gold);border-radius:18px;box-shadow:0 0 50px #d8b66b55;animation:pop .7s ease both}
+.other-gifts{display:flex;justify-content:center;gap:12px;margin:20px auto}
+.other-gifts img{width:min(36vw,170px);aspect-ratio:1;object-fit:cover;border:1px solid var(--gold);border-radius:14px;animation:pop .7s ease both}
+.message{font-size:clamp(20px,5vw,32px);line-height:1.5;color:var(--cream);animation:screen-in 1s both}
+.goodbye{font-size:clamp(56px,16vw,120px);color:var(--cream);text-shadow:0 0 35px #d8b66b88;animation:pop .9s cubic-bezier(.2,1.4,.4,1) both}
+.blackout{position:fixed;inset:0;background:#000}
+@media(max-width:480px){.gift-grid{gap:7px}.gift{border-radius:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="screen gate" id="fullscreenGate">
+    <div class="panel">
+      <div class="ornament">✧ &nbsp; ✦ &nbsp; ✧</div>
+      <p class="eyebrow">A little world, just for you</p>
+      <h1>Akshii Aa Gyi Hai Toh</h1>
+      <p class="sub">Pehle screen ko full screen karte hain.<br>Phir ek chhota sa secret.</p>
+      <button class="gold-button" id="enterFullscreen">ENTER FULL SCREEN</button>
+    </div>
+  </section>
+
+  <section class="screen gate" id="passwordGate" hidden>
+    <div class="panel">
+      <div class="ornament">✦</div>
+      <p class="eyebrow">Only for my favourite person</p>
+      <h1>One little secret</h1>
+      <p class="sub">Password daalo aur andar aao.</p>
+      <form id="passwordForm">
+        <input class="password" id="password" type="password" autocomplete="off" placeholder="PASSWORD" aria-label="Password">
+        <button class="gold-button" type="submit">UNLOCK</button>
+        <p class="error" id="passwordError" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="screen black" id="videoStage" hidden>
+    <video class="full-video" id="introVideo" playsinline></video>
+    <button class="small-button" id="skipVideo">Continue</button>
+  </section>
+
+  <section class="screen memory" id="memoryStage" hidden>
+    <audio id="memoryAudio"></audio>
+    <div class="photo-field" id="photoField"></div>
+    <button class="small-button" id="skipMemory">Continue</button>
+  </section>
+
+  <section class="screen birthday" id="birthdayStage" hidden>
+    <div class="balloon-layer"></div>
+    <audio id="birthdayAudio"></audio>
+    <h2><span class="happy">HAPPY</span><span class="birthday-word">BIRTHDAY</span></h2>
+    <button class="small-button" id="skipBirthday">Continue</button>
+  </section>
+
+  <section class="screen cards" id="cardsStage" hidden>
+    <div class="balloon-layer"></div>
+    <div class="card-wrap">
+      <article class="card" id="shayariCard">
+        <h2 id="cardTitle"></h2><p id="cardText"></p>
+      </article>
+      <p class="card-count" id="cardCount"></p>
+      <p class="hint" id="swipeHint"></p>
+    </div>
+  </section>
+
+  <section class="screen surprise" id="oneMoreStage" hidden>
+    <div class="surprise-box">
+      <p class="eyebrow">Just for you</p>
+      <h1 class="surprise-title">ONE MORE SURPRISE<br>BEFORE THE MAIN GIFT</h1>
+      <button class="gold-button" id="startSurprise">Let's see</button>
+    </div>
+  </section>
+
+  <section class="screen black" id="video1Stage" hidden>
+    <video class="full-video" id="video1"></video>
+    <button class="small-button" id="continueVideo1">Continue</button>
+  </section>
+
+  <section class="screen surprise cinematic" id="countStage" hidden>
+    <div class="surprise-box">
+      <p class="eyebrow">Get ready</p>
+      <h1 class="surprise-title count-title">COUNTDOWN STARTS IN<br><span id="countNumber">3</span> SEC</h1>
+    </div>
+  </section>
+
+  <section class="screen black" id="countVideoStage" hidden>
+    <video class="full-video" id="countVideo"></video>
+    <button class="small-button" id="continueCountVideo">Continue</button>
+  </section>
+
+  <section class="screen surprise cinematic" id="moodStage" hidden>
+    <div class="surprise-box">
+      <h1 class="surprise-title">SAARA MOOD KHARAB KAR DIYA</h1>
+      <p class="sub">😄</p>
+      <audio id="moodAudio"></audio>
+      <button class="gold-button" id="continueMood">Continue</button>
+    </div>
+  </section>
+
+  <section class="screen surprise" id="giftsStage" hidden>
+    <div class="surprise-box">
+      <p class="eyebrow">The moment has arrived</p>
+      <h1 class="surprise-title">BIGGEST GIFT IS…</h1>
+      <p class="sub">Koi ek gift choose karo ✨</p>
+      <div class="gift-grid" id="giftGrid"></div>
+    </div>
+  </section>
+
+  <section class="screen surprise" id="revealStage" hidden>
+    <div class="surprise-box">
+      <img class="reveal-photo" id="mainGiftPhoto" alt="Your biggest gift">
+      <h1 class="surprise-title" style="font-size:clamp(27px,7vw,48px)">CONGRATULATIONS!<br>YOU GOT YOUR BROTHER FOR LIFETIME</h1>
+      <p class="message">HAPPY BIRTHDAY AKSHII 💛</p>
+      <audio id="funnyAudio"></audio>
+      <p class="sub" id="otherGiftPrompt" hidden>Want to see the other two gifts?</p>
+      <button class="gold-button" id="showOtherGifts" hidden>Show me ✨</button>
+    </div>
+  </section>
+
+  <section class="screen surprise" id="otherGiftsStage" hidden>
+    <div class="surprise-box">
+      <p class="eyebrow">The other two gifts</p>
+      <div class="other-gifts" id="otherGiftPhotos"></div>
+      <p class="message">YE LE DONO GIFTS QUEUE ME LAGA DIYE HAI<br>
+        And Jo Brown Shed Chahiye Thi Vo To Inse Jldi Hi Aa Jaayegi<br>
+        ISS JNMDIN Kya! TUJHE HAR DIN LAAKE DOONGA WOH BHI SHYAD KAM HI HAI💛
+      </p>
+      <button class="gold-button" id="goScratch">Open the final surprise</button>
+    </div>
+  </section>
+
+  <section class="screen surprise" id="goodbyeStage" hidden>
+    <h1 class="goodbye">TU BS <b>Khush Reh</b> </h1>
+  </section>
+
+  <section class="blackout" id="blackoutStage" hidden></section>
+</main>
+
+<script>
+const MEDIA = {
+  introVideo: "media/intro.mp4",
+  firstAudio: "media/firstaudio.wav",
+  photos: ["media/i3.jpeg","media/i4.jpeg","media/i5.jpeg","media/i6.jpeg","media/i7.jpeg","media/i8.jpeg","media/i9.jpeg","media/i10.jpeg","media/i11.jpeg","media/i12.jpeg","media/i13.jpeg"],
+  birthdayAudio: "media/birthdayaudio.mp4",
+  video1: "media/video1.mp4",
+  countdownVideo: "media/countdown.mp4",
+  moodAudio: "media/mood.mp4",
+  funnyAudio: "media/funny.mp4",
+  gifts: ["media/image1.jpeg","media/image2.jpeg","media/image3.jpeg"]
+};
+
+const PASSWORD = "MY BIRTHDAY";
+const SHAYARI = [
+  {title:"O Meri Bhn",text:"Har Khushi Teri Taraf Mod Du,\nTere Liye Chand-Tare Tak Tod Du,\nKhushiyon Ke Darwaje Tere Liye Hi Khol Du,\nAb Jara Bta Itna Kaafi Hai Ya,\nDo-Chaar Jhuth Aur Bol Du,\n🤣😜😁🤣"},
+  {title:"HA HA",text:"Waada karke bhul jaaye,\nAisa mera pyarr nhi, ❤️🤞\nYe dil hai mera,\nMODI sarkar nhi..!😂😂"},
+  {title:"Ye Padho",text:"Chai Me Shakkar Nahi Thi,\nPhir Bhi Doodh Fat Gya,\nKehti Hai Mera Koi Chakkar Nhi Tha,\nShayd Tera Bhi Kat Gya... \n Koi Na Doctor Bnke Soooaaa Lagaiye Usko"},
+  {title:"Vaise Toh",text:"Rozz Naye Tareeke Se\nGaand Fat Rahi Hai\nPhir BHi Haste Muskuraate\nZindagi Kat Rahi Hain ."},
+  {title:"Hee Hee",text:"Jee Karta Hai Tere Pas Aau,\nTere Pas Aake Ruk Jau,\nNaa Baithu, Naa Kuch Bolu\nBass Teri In Pyari Si Aankhon Me\nSantre Ka Chilka Nichod Kar\nBhaag Jau\n🤭🤭"}
+];
+
+const $ = s => document.querySelector(s);
+const stageIds = ["fullscreenGate","passwordGate","videoStage","memoryStage","birthdayStage","cardsStage","oneMoreStage","video1Stage","countStage","countVideoStage","moodStage","giftsStage","revealStage","otherGiftsStage","goodbyeStage","blackoutStage"];
+const stages = stageIds.map(id => document.getElementById(id));
+let cardIndex = 0;
+let balloonsOn = false;
+let balloonTimer;
+let birthdayStarted = false;
+
+function show(stage) {
+  stages.forEach(s => s.hidden = true);
+  stage.hidden = false;
+}
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+function playVideo(video, src, next) {
+  show(video.closest(".screen"));
+  video.src = src;
+  video.onended = next;
+  video.onerror = next;
+  video.play().catch(() => {
+    video.controls = true;
+  });
+}
+
+$("#enterFullscreen").onclick = async () => {
+  try { await document.documentElement.requestFullscreen(); } catch(e) {}
+  show($("#passwordGate"));
+  $("#password").focus();
+};
+
+$("#passwordForm").onsubmit = e => {
+  e.preventDefault();
+  if ($("#password").value.trim().toUpperCase() !== PASSWORD) {
+    $("#passwordError").textContent = "Password match nahi hua. Phir try karo.";
+    return;
+  }
+  $("#passwordError").textContent = "";
+  playVideo($("#introVideo"), MEDIA.introVideo, startMemory);
+};
+$("#skipVideo").onclick = startMemory;
+
+function startMemory() {
+  show($("#memoryStage"));
+  const field = $("#photoField");
+  field.replaceChildren();
+  const photos = MEDIA.photos.slice(0,10);
+  const audio = $("#memoryAudio");
+
+  if (MEDIA.firstAudio) {
+    audio.src = MEDIA.firstAudio;
+    audio.play().catch(() => {});
+  }
+
+  photos.forEach((url,i) => {
+    const img = document.createElement("img");
+    img.className = "photo";
+    img.src = url;
+    img.alt = "A memory";
+    img.style.setProperty("--rot", `${i%2 ? 4 : -4}deg`);
+    field.append(img);
+    setTimeout(() => {
+      img.classList.add("pull");
+      if (i === photos.length - 1) {
+        setTimeout(() => {
+          [...field.children].forEach((p,j) => {
+            const a = j / photos.length * Math.PI * 2;
+            p.style.setProperty("--x", `${50 + 36*Math.cos(a)}%`);
+            p.style.setProperty("--y", `${50 + 36*Math.sin(a)}%`);
+            p.style.setProperty("--scale", photos.length > 6 ? ".72" : ".9");
+            p.classList.remove("pull");
+            p.classList.add("spread");
+          });
+          if (MEDIA.firstAudio) {
+            audio.onended = startBirthday;
+            setTimeout(startBirthday, 120000);
+          } else {
+            setTimeout(startBirthday, 3500);
+          }
+        },850);
+      }
+    },i*760);
+  });
+
+  if (!photos.length) setTimeout(startBirthday, 1000);
+}
+$("#skipMemory").onclick = startBirthday;
+
+function makeBalloon() {
+  if (!balloonsOn) return;
+  document.querySelectorAll(".balloon-layer").forEach(layer => {
+    const b = document.createElement("i");
+    b.className = "balloon " + (Math.random() < .55 ? "gold" : "black");
+    b.style.left = `${Math.random()*94}%`;
+    b.style.setProperty("--duration", `${8+Math.random()*7}s`);
+    b.style.setProperty("--drift", `${Math.round(Math.random()*100-50)}px`);
+    layer.append(b);
+    setTimeout(() => b.remove(),16000);
+  });
+}
+function startBalloons() {
+  if (balloonsOn) return;
+  balloonsOn = true;
+  makeBalloon();
+  balloonTimer = setInterval(makeBalloon,650);
+}
+function stopBalloons() {
+  balloonsOn = false;
+  clearInterval(balloonTimer);
+}
+function startBirthday() {
+  if (birthdayStarted) return;
+  birthdayStarted = true;
+
+  show($("#birthdayStage"));
+  startBalloons();
+  const a = $("#birthdayAudio");
+  if (MEDIA.birthdayAudio) {
+    a.loop = false;
+    a.src = MEDIA.birthdayAudio;
+    a.volume = 1;
+    a.play().catch(() => {});
+    a.onended = showCards;
+  }
+  setTimeout(() => {
+    if (!$("#birthdayStage").hidden) showCards();
+  }, MEDIA.birthdayAudio ? 12000 : 4500);
+}
+$("#skipBirthday").onclick = showCards;
+
+function showCards() {
+  show($("#cardsStage"));
+  startBalloons();
+  cardIndex = 0;
+  renderCard();
+}
+function renderCard() {
+  const x = SHAYARI[cardIndex], c = $("#shayariCard");
+  c.style.animation = "none";
+  void c.offsetWidth;
+  c.style.animation = "";
+  $("#cardTitle").textContent = x.title;
+  $("#cardText").textContent = x.text;
+  $("#cardCount").textContent = `${cardIndex+1} / ${SHAYARI.length}`;
+  $("#swipeHint").textContent = cardIndex === SHAYARI.length-1
+    ? "Left swipe karke surprise dekho ✧"
+    : "Left swipe: next · right swipe: previous";
+}
+
+function fadeOutBirthdayAudio() {
+  const audio = $("#birthdayAudio");
+
+  if (audio.paused || !audio.src) {
+    audio.pause();
+    audio.currentTime = 0;
+    return Promise.resolve();
+  }
+
+  return new Promise(resolve => {
+    const startVolume = audio.volume;
+    const fadeDuration = 1200;
+    const fadeStarted = performance.now();
+
+    function fadeStep(now) {
+      const progress = Math.min((now - fadeStarted) / fadeDuration, 1);
+      audio.volume = Math.max(0, startVolume * (1 - progress));
+
+      if (progress < 1) {
+        requestAnimationFrame(fadeStep);
+      } else {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.volume = 1;
+        resolve();
+      }
+    }
+
+    requestAnimationFrame(fadeStep);
+  });
+}
+
+async function nextCard() {
+  if (cardIndex < SHAYARI.length-1) {
+    cardIndex++;
+    renderCard();
+  } else {
+    await fadeOutBirthdayAudio();
+    stopBalloons();
+    show($("#oneMoreStage"));
+  }
+}
+function previousCard() {
+  if (cardIndex > 0) {
+    cardIndex--;
+    renderCard();
+  }
+}
+let sx=0, sy=0;
+$("#cardsStage").addEventListener("touchstart",e=>{sx=e.changedTouches[0].screenX;sy=e.changedTouches[0].screenY},{passive:true});
+$("#cardsStage").addEventListener("touchend",e=>{
+  const dx=e.changedTouches[0].screenX-sx, dy=e.changedTouches[0].screenY-sy;
+  if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)) dx<0?nextCard():previousCard();
+},{passive:true});
+$("#cardsStage").addEventListener("click",e=>{
+  const r=$("#shayariCard").getBoundingClientRect();
+  if(e.clientX>r.right-42)nextCard();
+  else if(e.clientX<r.left+42)previousCard();
+});
+window.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft")previousCard();
+  if(e.key==="ArrowRight")nextCard();
+});
+
+$("#startSurprise").onclick = () => {
+  playVideo($("#video1"),MEDIA.video1,startCountdown);
+};
+$("#continueVideo1").onclick = startCountdown;
+
+async function startCountdown() {
+  show($("#countStage"));
+  $("#countNumber").textContent="3";
+  await delay(1000);
+  if($("#countStage").hidden)return;
+  $("#countNumber").textContent="2";
+  await delay(1000);
+  if($("#countStage").hidden)return;
+  $("#countNumber").textContent="1";
+  await delay(1000);
+  if($("#countStage").hidden)return;
+  playVideo($("#countVideo"),MEDIA.countdownVideo,startMood);
+}
+$("#continueCountVideo").onclick = startMood;
+
+function startMood() {
+  show($("#moodStage"));
+  const audio=$("#moodAudio");
+  audio.src=MEDIA.moodAudio;
+  audio.play().catch(()=>{});
+  audio.onended=startGifts;
+  setTimeout(()=>{if(!$("#moodStage").hidden)startGifts()},15000);
+}
+$("#continueMood").onclick=startGifts;
+
+function startGifts() {
+  show($("#giftsStage"));
+  const grid=$("#giftGrid");
+  grid.replaceChildren();
+  MEDIA.gifts.forEach((src,index)=>{
+    const gift=document.createElement("button");
+    gift.className="gift";
+    gift.setAttribute("aria-label",`Gift ${index+1}`);
+    gift.innerHTML=`<img src="${src}" alt="Gift ${index+1}"><span class="gift-cover">🎁</span>`;
+    gift.onclick=()=>revealGift(gift);
+    grid.append(gift);
+  });
+}
+function revealGift(chosen) {
+  chosen.classList.add("revealed");
+  $("#mainGiftPhoto").src=MEDIA.gifts[1];
+  show($("#revealStage"));
+
+  const audio=$("#funnyAudio");
+  audio.src=MEDIA.funnyAudio;
+  audio.play().catch(()=>{});
+  $("#otherGiftPrompt").hidden=false;
+  $("#showOtherGifts").hidden=false;
+}
+$("#showOtherGifts").onclick=()=>{
+  $("#otherGiftPhotos").innerHTML=`<img src="${MEDIA.gifts[0]}" alt="Gift one"><img src="${MEDIA.gifts[2]}" alt="Gift three">`;
+  show($("#otherGiftsStage"));
+};
+
+$("#goScratch").onclick=async()=>{
+  show($("#goodbyeStage"));
+  await delay(3000);
+  show($("#blackoutStage"));
+};
+</script>
+</body>
+</html>
