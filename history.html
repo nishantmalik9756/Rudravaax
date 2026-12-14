@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>History — Rudravaax</title>
+<style>
+body{margin:0;padding:20px;background:#fff;font-family:system-ui,sans-serif;color:#17202a}
+main{max-width:760px;margin:auto}
+article{padding:22px;margin:16px 0;border-radius:24px;color:white;box-shadow:0 10px 25px #0002}
+.en{font-size:1.25rem;white-space:pre-line}.hi{font-size:1.15rem;white-space:pre-line;margin-top:14px}.credit{margin-top:12px;font-style:italic}.meta{margin-top:8px;color:#eee}
+a{color:#174ea6}
+</style>
+</head>
+<body><main><h1>History</h1><p><a href="thoughts.html">Back to thoughts</a> · <a href="liked.html">Liked thoughts</a></p><section id="list"></section></main>
+<script>
+const key="rudravaax-history-v1",cutoff=Date.now()-7*24*60*60*1000,list=document.querySelector("#list");
+let items=[];try{items=JSON.parse(localStorage.getItem(key)||"[]")}catch{}
+items=items.filter(t=>t.time>cutoff);localStorage.setItem(key,JSON.stringify(items));
+if(!items.length)list.textContent="No recent history.";
+items.forEach((t,i)=>{
+  const a=document.createElement("article");
+  a.innerHTML='<div class="en"></div><div class="hi"></div><div class="credit">~ Rudravaax</div><div class="meta"></div>';
+  a.style.background=["linear-gradient(145deg,#8d2437,#111a2a)","linear-gradient(145deg,#174b7a,#111a2a)","linear-gradient(145deg,#17613b,#111a2a)","linear-gradient(145deg,#735b16,#111a2a)","linear-gradient(145deg,#842e62,#111a2a)"][i%5];
+  a.querySelector(".en").textContent=t.en;a.querySelector(".hi").textContent=t.hi;
+  a.querySelector(".meta").textContent=(t.action==="liked"?"Liked · ":"Opened · ")+new Date(t.time).toLocaleString();
+  list.append(a);
+});
+</script>
+</body>
+</html>

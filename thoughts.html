@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Thoughts — Rudravaax</title>
+<style>
+*{box-sizing:border-box}
+:root{--sky1:#81c8ee;--sky2:#e7f4d8;--sun:#ffd65a;--glow:#fff3a5}
+body.night{--sky1:#101b39;--sky2:#303b5c;--sun:#f1f2ff;--glow:#c6d5ff}
+body{margin:0;min-height:100vh;overflow:hidden;font-family:system-ui,sans-serif;background:var(--sky1);touch-action:manipulation}
+.scene{position:fixed;inset:0;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 68%,#a9d785 69%,#4e984d 100%)}
+body.night .scene{background:linear-gradient(var(--sky1),var(--sky2) 68%,#526b60 69%,#233e38 100%)}
+.sun{position:absolute;top:6%;left:50%;transform:translateX(-50%);width:105px;height:105px;border-radius:50%;
+background:var(--sun);box-shadow:0 0 35px 18px var(--glow),0 0 110px 45px #ffeaa455;
+display:grid;place-items:center;color:#684d17;font-size:16px;font-weight:700}
+body.night .sun{font-size:0;box-shadow:0 0 34px 12px #c6d5ff66}
+body.night .sun:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:var(--sky1);left:25px;top:-8px}
+.cloud{position:absolute;top:18%;width:150px;height:35px;border-radius:40px;background:#ffffff78;filter:blur(1px);animation:cloud 30s linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;border-radius:50%;background:inherit}
+.cloud:before{width:60px;height:55px;left:25px;top:-24px}.cloud:after{width:75px;height:66px;right:22px;top:-34px}
+.cloud.c2{top:31%;transform:scale(.7);animation-duration:42s;animation-delay:-18s;opacity:.65}
+@keyframes cloud{from{left:-180px}to{left:110%}}
+.flowers{position:absolute;inset:0;pointer-events:none}
+.flower{position:absolute;bottom:10%;font-size:35px;transform-origin:bottom center;animation:sway 3.5s ease-in-out infinite alternate}
+.flower:nth-child(1){left:5%;bottom:9%;animation-delay:-1s}.flower:nth-child(2){left:15%;bottom:5%;font-size:25px;animation-delay:-2s}
+.flower:nth-child(3){left:83%;bottom:8%;animation-delay:-.5s}.flower:nth-child(4){left:94%;bottom:4%;font-size:27px;animation-delay:-1.7s}
+.flower:nth-child(5){left:25%;bottom:3%;font-size:23px;animation-delay:-2.4s}.flower:nth-child(6){left:72%;bottom:4%;font-size:24px;animation-delay:-.9s}
+@keyframes sway{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-5px)}}
+.grass{position:absolute;bottom:0;left:0;width:100%;height:15%;background:
+radial-gradient(ellipse at 10% 100%,#337942 0 25%,transparent 26%),
+radial-gradient(ellipse at 70% 110%,#397f43 0 30%,transparent 31%),
+linear-gradient(#6eae58,#397d45);clip-path:ellipse(90% 85% at 50% 100%)}
+body.night .grass{filter:brightness(.62)}
+main{position:relative;z-index:2;min-height:100vh;display:grid;place-items:center;padding:24px 18px 88px}
+.card{position:relative;width:min(89vw,570px);min-height:310px;padding:35px 27px;border-radius:28px;
+display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;
+transform-style:preserve-3d;transition:transform .15s ease,box-shadow .2s ease;
+box-shadow:0 25px 55px #0005;border:1px solid #ffffff50;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.en{font-size:clamp(1.25rem,5vw,2rem);font-weight:650;white-space:pre-line;color:#fff;text-shadow:0 2px 8px #0007}
+.hi{margin-top:22px;font-size:clamp(1.15rem,4.5vw,1.7rem);white-space:pre-line;color:#fff;text-shadow:0 2px 8px #0007}
+.credit{margin-top:20px;font-size:1rem;color:#fff;font-style:italic;text-shadow:0 2px 7px #0008}
+.share{position:fixed;z-index:5;bottom:22px;left:50%;transform:translateX(-50%);
+padding:11px 27px;border:1px solid #ffffffb0;border-radius:999px;background:#ffffffdc;
+color:#17202a;font-size:16px;font-weight:650;box-shadow:0 8px 20px #0003;cursor:pointer}
+.heart{position:absolute;left:50%;top:50%;font-size:92px;opacity:0;pointer-events:none;
+transform:translate(-50%,-50%) scale(.2);color:#ff426c}
+.heart.pop{animation:pop .8s ease}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
+35%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}
+100%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}}
+@media(max-height:620px){.sun{top:2%;width:70px;height:70px}.card{min-height:250px;padding:22px}.share{bottom:10px}}
+.skip-hint {
+  position: fixed;
+  z-index: 4;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: #fff;
+  background: #111a2acc;
+  font-size: 13px;
+  letter-spacing: .3px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="sun"><b></b></div>
+  <div class="cloud"></div><div class="cloud c2"></div>
+  <div class="flowers"><span class="flower">🌼</span><span class="flower">🌸</span>
+    <span class="flower">🌷</span><span class="flower">🌼</span>
+    <span class="flower">🌸</span><span class="flower">🌷</span></div>
+  <div class="grass"></div>
+</div>
+
+<main>
+  <article id="card" class="card">
+    <div class="en"></div>
+    <div class="hi"></div>
+    <div class="credit">~ Rudravaax</div>
+    <div id="heart" class="heart">♥</div>
+  </article>
+  <div class="skip-hint">Tap anywhere to skip</div>
+</main>
+<button id="share" class="share">↗ Share</button>
+
+
+<script>
+const thoughts = [
+["What you have lost, Partha,\nwhen was it ever yours?\n— Krishna","जो तुमने खोया है पार्थ, वो तुम्हारा था ही कब?\n— कृष्णा"],
+["The one who finds their own rhythm doesn't need the world's applause.","जिसे अपनी धुन मिल गई, उसे दुनिया की तालियां नहीं चाहिए।"],
+["Talk of misunderstandings grew so much that every brick started thinking the wall rests on it!","ग़लतफ़हमियों के चर्चे इतने बढ़ गये, कि हर ईंट सोचती है कि दीवार मुझपे टिकी है!"],
+["Every generation finds the next one spoiled, because it loves its own habits more than change.","हर पीढ़ी को अगली पीढ़ी बिगड़ी हुई लगती है, क्योंकि उसे बदलाव से ज़्यादा अपनी आदतों से प्रेम होता है।"],
+["What's the point of wasting words on someone who doesn't even understand their meaning...","जो अर्थ ही न समझे उस पर, शब्द व्यर्थ करके क्या फायदा..."],
+["What a plight of trees planted in pots... they have to stay green, yet not grow!!","क्या खूब मजबूरी है गमले में लगे पेड़ों की... हरा भी रहना है और बढ़ना भी नहीं!!"],
+["If I ask anything from you, what kind of devotee am I... and if I have to ask from you, what kind of God are you?","अगर मांगू कुछ तुझसे, तो मैं भक्त कैसा... और तुझसे अगर मांगना पड़े, तो तू ईश्वर कैसा?"],
+["Respecting a woman is better than calling her beautiful.","औरत को इज़्ज़त देना उसे खूबसूरत कहने से ज़्यादा बेहतर है।"],
+["The boat that carries everyone across remains behind in the river..!!","सबको पार लगाने वाली नाव, नदी में ही रह जाती है..!!"],
+["Today my mother answered our relatives,\nthat just make eye contact with my son,\n\nhe will rise above your generations,\nhe has succeeded through my prayers,\n\nhe won't fall into the hands of\nthe fake saints who make amulets for you.","आज मेरी माँ ने रिश्तेदारों को जवाब दिया,\nकि तुम मेरे बेटे से नज़रें मिलाओ तो सही,\n\nवो तुम्हारी नस्लों पे छा जाएगा,\nवो मेरी दुआ से कामयाब हुआ है,\n\nतुम्हारे ताबीज़ करने वाले,\nबाबाओं के हाथों में नहीं आएगा।"],
+["Become so capable\nthat no one lectures you\non the boundaries of being a woman.","इतना काबिल बनो,\nकि कोई तुम्हें औरत होने\nकी मर्यादा ना समझाए।"],
+["Always think big for yourself;\nthere are plenty of people\nto think small.","खुद के लिए हमेशा बड़ा सोचना,\nछोटा सोचने के लिए लोग हैं ही।"],
+["Keep your pocket, your tongue, and your shoe strong,\nand keep giving each to whoever needs it.","जेब, जुबान और जूता सदैव मजबूत रखिए,\nजिसको जिसकी जरूरत पड़े देते रहिए।"],
+["Even a successful son's drinking\nis accepted as one's own,\nwhile for an unsuccessful son,\neven going to a temple feels like poison.","कामयाब बेटे की शराब भी अपना ली जाती है,\nनाकामयाब बेटे का तो मन्दिर जाना भी ज़हर लगता है।"],
+["You went out and conquered the world,\nwho conquered their own mind?","जग से तो जीत आए,\nमन से जीता कौन?"],
+["If everyone likes you,\nthen you're just a bad person!","अगर सबको पसंद आ गए,\nतो इंसान ही खराब हो तुम!"],
+["Radha's love feels like devotion,\nand your own daughter's love is rebellion?","राधा का प्रेम भक्ति लगता है\nऔर अपनी बेटी का प्रेम बगावत?"],
+["Some houses aren't homes,\nthey're prisons.","कुछ घर घर नहीं,\nकैदखाने होते हैं।"],
+["Build attachment, illusion,\nand heart only as much\nas you can let go of.","मोह, माया और मन उतना ही जोड़ो,\nजितना छोड़ सको।"],
+["Whether I meet you in celebration or not,\nI will surely meet you in times of crisis.","उत्सव में मिलूँ या ना मिलूँ,\nआपातकाल में ज़रूर मिलूँगा।"],
+["A person fears seeing someone they love with others—\nwhether it's a lover or a true friend!","जिसके साथ दिल लग जाए, उसे दूसरों के साथ देखने से इंसान डरता है..!\nचाहे वो महबूब हो या फिर सच्चा दोस्त..!!"],
+["Become a “spoilt” child,\nbut never become such a good person\nwho keeps pleasing everyone at the cost\nof their own freedom, dreams, and peace of mind.","हाथ से निकली हुई संतान बन जाना,\nलेकिन कभी ऐसा अच्छा इंसान मत बनना\nजो अपनी आज़ादी, सपने और मानसिक शांति की कीमत\nपर सबको खुश रखते रहे।"],
+["Only “if only” is special.","काश ही खास है।।"],
+["If someone is happy because of you,\nthat too is a form of charity......","कोई अगर आपकी वजह से खुश है,\nये भी एक दान है......"],
+["Sit with noble people, and you'll learn\nthat worth doesn't mean money,\nit means your word.","खानदानी लोगों के पास बैठा करो,\nपता चलेगा औकात का मतलब पैसा नहीं,\nजुबान होती है।"],
+["No matter how expensive the attire is,\nif one's tone is cheap,\ntheir personality is dust..!!","लिबाज़ कितना ही कीमती क्यों न हो,\nलहजा अगर दो टके का हो तो शख्सियत खाक है..!!"],
+["While eating, the tongue often gets bitten...\nmeaning even with experience, mistakes can happen!!","भोजन के समय कई बार जीभ कट जाती है...\nयानी अनुभव होने पर भी गलती हो सकती है!!"],
+["When the other person ignores your displeasure,\nremove the illusion that you are everything to them.","जब सामने वाला तुम्हारी नाराज़गी को नजरअंदाज करे,\nतो यह भ्रम निकाल देना चाहिए कि उसके लिए तुम ही सब कुछ हो।"],
+["Even if in a trembling voice,\nlearn to say no.","काँपते हुए स्वर में ही सही,\nपरंतु ना कहना सीखो।"],
+["If someone points a finger at your character,\nbreak the finger—God will watch over karma and consequences!!","कोई चरित्र पर उंगली उठाये तो उंगली तोड़ देना..\nकर्म-वर्म भगवान देखते रहेंगे!!"],
+["In my view, the meaning of “values”\nis “humanity”; everything else is just show-off...","मेरी नजर में “संस्कार” का मतलब “इंसानियत” होता है,\nबाकी सब चोंचले हैं..."],
+["The one who trusts their own character\nis not afraid of rumors!","जिसे अपने चरित्र पर भरोसा हो,\nउसे अफवाहों से डर नहीं लगता!"],
+["When the flute of wealth plays,\nrelatives come dancing into the house like snakes.","जब दौलत की बीन बजती है ना तो,\nसांप के रूप में रिश्तेदार भी नाचते हुए घर आते हैं।"],
+["Respect is my first habit\nand change is my reply;\nif my tone changes,\nlook for the reason in your own behavior..!!","सम्मान मेरी पहली आदत है और बदलाव मेरा प्रतिउत्तर।\nअगर मेरा लहजा बदले,\nतो वजह अपने व्यवहार में तलाशिए..!!"],
+["The journey is long, people will change,\nstories will be made, but memories will always stay.","सफ़र लम्बा है, लोग बदलेंगे,\nकहानियां बनेंगी पर यादें हमेशा साथ रहेंगी।"],
+["Being brave is also necessary for you\nbecause the world fears\nthose who don't fear the world!","तुम्हारा बहादुर होना इसलिए भी ज़रूरी है,\nक्योंकि दुनिया डरती है उनसे\nजो दुनिया से नहीं डरते!"],
+["I never forget my insult;\nI've just taught the monster inside me patience...","मैं मेरा अपमान कभी नहीं भूलता,\nमैंने अपने अंदर बैठे दानव को बस धैर्य सिखा रखा है..."],
+["A plant that breaks through rocks\nis not dependent on a gardener's care!!","चट्टानों को चीरकर निकला पौधा,\nमाली की देखरेख का मोहताज नहीं होता!!"],
+["People look at faces in the world,\nand I have seen a whole world in one face!","लोग दुनिया में चेहरे देखते हैं\nऔर मैंने एक चेहरे में दुनिया देखी है!"],
+["You don't get everything in this life;\nsome things should be let go of with a smile!!","सब कुछ नहीं मिलता इस जिंदगी में,\nकुछ चीज़ें मुस्कुरा कर छोड़ देनी चाहिए!!"],
+["People look at faces in the world,\nand I have seen a whole world in one face!","लोग दुनिया में चेहरे देखते हैं\nऔर मैंने एक चेहरे में दुनिया देखी है!"],
+["You don't get everything in this life;\nsome things should be let go of with a smile!!","सब कुछ नहीं मिलता इस जिंदगी में,\nकुछ चीज़ें मुस्कुरा कर छोड़ देनी चाहिए!!"],
+["It will pass this way too,\nbut I wanted to live life.","गुज़र तो जायेगी इस तरह भी,\nमगर मुझे जिंदगी जीनी थी।"],
+["When people are busy finding flaws in you,\nunderstand that they can't tolerate your shine.","जब लोग आपके दाग ढूँढने में व्यस्त हों,\nतो समझ लेना कि आपकी चमक उनसे बर्दाश्त नहीं हो रही।"],
+["When people are busy finding flaws in you,\nunderstand that they can't tolerate your shine.","जब लोग आपके दाग ढूँढने में व्यस्त हों,\nतो समझ लेना कि आपकी चमक उनसे बर्दाश्त नहीं हो रही।"],
+["The person who cannot share the pain of their heart—\nits suffocation first steals the glow from their face.","जो इंसान मन की तकलीफें बता नहीं पाता,\nउसकी घुटन सबसे पहले उसके चेहरे का नूर छीन लेती है।"],
+["I will rebuild what I have lost;\nI have refined myself many times before.","फिर से बना लूंगा जो मैंने हारा है,\nमैंने पहले भी खुद को कई बार निखारा है।"],
+["Being brave is also necessary for you\nbecause the world fears\nthose who don't fear the world!","तुम्हारा बहादुर होना इसलिए भी ज़रूरी है,\nक्योंकि दुनिया डरती है उनसे\nजो दुनिया से नहीं डरते!"]
+];
+
+const card=document.querySelector("#card");
+const likedKey="rudravaax-liked-v1",historyKey="rudravaax-history-v1";
+const colors=["#8d2437","#174b7a","#17613b","#735b16","#842e62"];
+const params=new URLSearchParams(location.search);
+const sharedId=Number(params.get("thought"));
+let current;
+if(params.has("thought")&&Number.isInteger(sharedId)&&thoughts[sharedId]) current=sharedId;
+else{
+  const previous=Number(localStorage.getItem("rudravaax-last-thought"));
+  const options=thoughts.map((_,i)=>i).filter(i=>i!==previous);
+  current=options[Math.floor(Math.random()*options.length)];
+}
+localStorage.setItem("rudravaax-last-thought",current);
+const previousColor=Number(localStorage.getItem("rudravaax-last-color"));
+const colorOptions=colors.map((_,i)=>i).filter(i=>i!==previousColor);
+const colorIndex=colorOptions[Math.floor(Math.random()*colorOptions.length)];
+localStorage.setItem("rudravaax-last-color",colorIndex);
+card.style.background=`linear-gradient(145deg,${colors[colorIndex]},#111a2a)`;
+card.querySelector(".en").textContent=thoughts[current][0];
+card.querySelector(".hi").textContent=thoughts[current][1];
+
+const hour=new Date().getHours();
+if(hour<6||hour>=19)document.body.classList.add("night");
+function cleanHistory(){
+  const cutoff=Date.now()-7*24*60*60*1000;
+  let items=[];try{items=JSON.parse(localStorage.getItem(historyKey)||"[]")}catch{}
+  items=items.filter(x=>x.time>cutoff);
+  localStorage.setItem(historyKey,JSON.stringify(items));return items;
+}
+function addHistory(action){
+  const items=cleanHistory();
+  items.unshift({id:current,en:thoughts[current][0],hi:thoughts[current][1],action,time:Date.now()});
+  localStorage.setItem(historyKey,JSON.stringify(items));
+}
+function like(){
+  let items=[];try{items=JSON.parse(localStorage.getItem(likedKey)||"[]")}catch{}
+  if(!items.some(x=>x.id===current))
+    items.unshift({id:current,en:thoughts[current][0],hi:thoughts[current][1],time:Date.now()});
+  localStorage.setItem(likedKey,JSON.stringify(items));
+  addHistory("liked");
+  const heart=document.querySelector("#heart");
+  heart.classList.remove("pop");void heart.offsetWidth;heart.classList.add("pop");
+}
+let tapTimer;
+document.addEventListener("click",e=>{
+  if(e.target.closest("#share"))return;
+  clearTimeout(tapTimer);
+  tapTimer=setTimeout(()=>{addHistory("opened");location.href = "./index.html?skipThoughts=1"},300);
+});
+document.addEventListener("dblclick",e=>{
+  if(e.target.closest("#share"))return;
+  clearTimeout(tapTimer);like();
+});
+document.querySelector("#share").addEventListener("click",async e=>{
+  e.stopPropagation();
+  const url=new URL(location.href);url.searchParams.set("thought",current);
+  const t=thoughts[current];
+  try{
+    if(navigator.share)await navigator.share({title:"Thought — Rudravaax",text:t[0]+"\n\n"+t[1]+"\n\n~ Rudravaax",url:url.href});
+    else await navigator.clipboard.writeText(url.href);
+  }catch{}
+});
+card.addEventListener("pointermove",e=>{
+  const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  card.style.transform=`perspective(850px) rotateX(${-y*13}deg) rotateY(${x*13}deg) translateZ(8px)`;
+});
+card.addEventListener("pointerleave",()=>card.style.transform="perspective(850px) rotateX(0) rotateY(0)");
+card.addEventListener("pointerdown",()=>card.style.boxShadow="inset 0 9px 22px #0005,0 8px 18px #0003");
+card.addEventListener("pointerup",()=>card.style.boxShadow="0 25px 55px #0005");
+document.addEventListener("contextmenu",e=>e.preventDefault());
+</script>
+</body>
+</html>

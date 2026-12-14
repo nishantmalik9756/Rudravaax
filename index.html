@@ -1519,6 +1519,48 @@ body.is-ready .opening-shade {
         });
       });
     }
-  </script>
+  
+// ......
+  (() => {
+  const lastKey = "rudravaax-last-thought-time";
+  const activeKey = "rudravaax-thought-prompt-active";
+  const params = new URLSearchParams(location.search);
+
+  try {
+    // Thought page se skip karke aaye hain: index khol do aur 15-minute timer shuru karo.
+    if (params.get("skipThoughts") === "1") {
+      localStorage.setItem(lastKey, String(Date.now()));
+      localStorage.removeItem(activeKey);
+
+      params.delete("skipThoughts");
+      const query = params.toString();
+      history.replaceState(
+        null,
+        "",
+        location.pathname + (query ? "?" + query : "") + location.hash
+      );
+      return;
+    }
+
+    // Thought skip nahi hua: thoughts page par hi bhejte raho.
+    if (localStorage.getItem(activeKey) === "1") {
+      location.replace("./thoughts.html");
+      return;
+    }
+
+    const lastShown = Number(localStorage.getItem(lastKey) || 0);
+    const fifteenMinutes = 15 * 60 * 1000;
+
+    if (Date.now() - lastShown >= fifteenMinutes) {
+      localStorage.setItem(lastKey, String(Date.now()));
+      localStorage.setItem(activeKey, "1");
+      location.replace("./thoughts.html");
+    }
+  } catch (error) {
+    console.error("Thought page redirect could not be saved:", error);
+  }
+})();
+
+</script>
 </body>
 </html>
