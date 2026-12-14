@@ -188,7 +188,7 @@ let tapTimer;
 document.addEventListener("click",e=>{
   if(e.target.closest("#share"))return;
   clearTimeout(tapTimer);
-  tapTimer=setTimeout(()=>{addHistory("opened");location.href = "./index.html?skipThoughts=1"},300);
+  tapTimer=setTimeout(()=>{addHistory("opened");location.href = "./index.html?skipThoughts=1"},30000000000000000000000000000000000000000000);
 });
 document.addEventListener("dblclick",e=>{
   if(e.target.closest("#share"))return;
