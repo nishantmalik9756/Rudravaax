@@ -448,6 +448,16 @@ button { cursor: pointer; }
     letter-spacing: 1px;
 }
 
+.release-badge.upcoming {
+    background: var(--blue-soft);
+    color: var(--blue);
+}
+
+.release-badge.coming {
+    background: var(--red-soft);
+    color: var(--red);
+}
+
 .tracklist-title {
     margin: 28px 0 15px;
     display: flex;
@@ -497,36 +507,16 @@ button { cursor: pointer; }
 .track-name {
     flex: 1;
     min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
     color: var(--blue-dark);
     font-size: 13px;
     font-weight: 800;
+    overflow-wrap: anywhere;
 }
-
-.track-name::placeholder { color: var(--blue-light); }
 
 .track-state {
     color: var(--green);
     font-size: 11px;
     font-weight: 900;
-}
-
-.remove-track {
-    border: none;
-    background: var(--red-soft);
-    color: var(--red);
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
-    font-size: 17px;
-    transition: 0.3s;
-}
-
-.remove-track:hover {
-    background: var(--red);
-    color: var(--white);
 }
 
 .track-actions {
@@ -564,12 +554,6 @@ button { cursor: pointer; }
     border-color: var(--blue);
 }
 
-.action-button:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-    transform: none;
-}
-
 .episode-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -589,6 +573,8 @@ button { cursor: pointer; }
     transform: translateY(-5px);
     box-shadow: 0 15px 30px rgba(7, 91, 255, 0.08);
 }
+
+.episode-card.released { border-color: rgba(0, 185, 107, 0.4); }
 
 .episode-header {
     display: flex;
@@ -639,9 +625,6 @@ button { cursor: pointer; }
     display: block;
     animation: fadeUp 0.4s ease both;
 }
-
-.episode-details .track-row { padding: 10px; }
-.episode-details .track-name { font-size: 12px; }
 
 .episode-note {
     margin-top: 12px;
@@ -775,7 +758,7 @@ footer p {
     transform: translateY(0);
 }
 
-/* Add track popup */
+/* Suggestion popup */
 .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -1051,12 +1034,14 @@ footer p {
 ================================= */
 
 const MUSIC_URL =
-    "https://share.deepstorage.dev/c2_6034f60edff32a681f1f878a6d83568d/funny.mp4";
+    "";
 
 const MUSIC_FADE_DURATION = 1500;
 
 /* =================================
    DATA
+   Date format: YYYY-MM-DD
+   Blank date means no release date added yet.
 ================================= */
 
 const chapterOneTracks = [
@@ -1075,15 +1060,20 @@ const chapterOneTracks = [
 const defaultChapters = [];
 
 for (let i = 1; i <= 9; i++) {
-    const year = 2026 + i;
-
     defaultChapters.push({
         id: "chapter-" + i,
         number: i,
         title: "Chapter " + i,
-        released: i === 1,
-        year: i === 1 ? "Released" : year,
-        tracks: i === 1 ? [...chapterOneTracks] : []
+
+        // Chapter 1 is already released.
+        // Add dates to other chapters when you want to announce them.
+        releaseDate: i === 1 ? "2026-12-20" : "",
+
+        tracks: i === 1
+            ? [...chapterOneTracks]
+            : i === 2
+                ? [""]
+                : []
     });
 }
 
@@ -1094,59 +1084,88 @@ for (let i = 1; i <= 19; i++) {
         id: "episode-" + i,
         number: i,
         title: "Episode " + i,
+
+        // Sirf Episode 2 par date. Baaki episodes ki date khaali rahegi.
+        releaseDate: i === 1 ? "2027-02-15" : "In MAY",
+
         tracks: i === 1
-            ? ["Saara UttarPradesh", "Minor Cheers", ""]
-            : ["", "", ""],
-        release: i === 1
-            ? "Release begins 15 February 2027"
-            : "Release date to be announced"
+            ? ["For Once", "Uske Liye", "Nafrat", "Ek Tu"]
+            : i === 2
+                ? ["International","2 AM","Pyaar Waala Ishq"]
+                : i === 3
+                ? [""]
+                : []
     });
 }
 
+const chapters = defaultChapters;
+const episodes = defaultEpisodes;
+
 /* =================================
-   LOCAL STORAGE
+   RELEASE STATUS
 ================================= */
 
-let chapters;
-let episodes;
+function parseDateOnly(dateString) {
+    if (!dateString) return null;
 
-try {
-    const savedChapters = localStorage.getItem("signature_chapters");
-    const savedEpisodes = localStorage.getItem("signature_episodes");
+    const match = String(dateString).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return null;
 
-    chapters = savedChapters
-        ? JSON.parse(savedChapters)
-        : defaultChapters;
+    const year = Number(match[1]);
+    const month = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    const date = new Date(year, month, day);
 
-    episodes = savedEpisodes
-        ? JSON.parse(savedEpisodes)
-        : defaultEpisodes;
-
-    if (!savedEpisodes && episodes[0]) {
-        episodes[0].tracks = ["Saara UttarPradesh", "Minor Cheers", ""];
+    // Reject invalid dates, such as 2027-02-31.
+    if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month ||
+        date.getDate() !== day
+    ) {
+        return null;
     }
-} catch (error) {
-    chapters = defaultChapters;
-    episodes = defaultEpisodes;
+
+    return date;
 }
 
-function saveData() {
-    localStorage.setItem("signature_chapters", JSON.stringify(chapters));
-    localStorage.setItem("signature_episodes", JSON.stringify(episodes));
-    showSaveNotice();
+function getTodayDateOnly() {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
-let saveTimer;
+function getItemStatus(item) {
+    const releaseDate = parseDateOnly(item.releaseDate);
 
-function showSaveNotice() {
-    const notice = document.getElementById("saveNotice");
-    notice.classList.add("show");
+    if (releaseDate && releaseDate <= getTodayDateOnly()) {
+        return "released";
+    }
 
-    clearTimeout(saveTimer);
+    if (releaseDate) {
+        return "scheduled";
+    }
 
-    saveTimer = setTimeout(() => {
-        notice.classList.remove("show");
-    }, 1500);
+    const tracks = cleanTracks(item.tracks);
+    return tracks.length > 0 ? "upcoming" : "coming-soon";
+}
+
+function getStatusLabel(item) {
+    const status = getItemStatus(item);
+
+    if (status === "released") return "✓ RELEASED";
+    if (status === "scheduled") return "RELEASING ON " + formatReleaseDate(item.releaseDate);
+    if (status === "upcoming") return "UPCOMING";
+    return "COMING SOON";
+}
+
+function formatReleaseDate(dateString) {
+    const date = parseDateOnly(dateString);
+    if (!date) return "";
+
+    return new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    }).format(date);
 }
 
 /* =================================
@@ -1179,56 +1198,72 @@ document.addEventListener("keydown", event => {
 });
 
 /* =================================
-   TRACK LIMITS
+   TRACK DISPLAY
 ================================= */
 
-function addChapterTrack(index, event) {
-    openSuggestionModal(event);
+function cleanTracks(tracks) {
+    return (Array.isArray(tracks) ? tracks : [])
+        .map(track => String(track).trim())
+        .filter(Boolean);
 }
 
-function removeChapterTrack(chapterIndex, trackIndex) {
-    const chapter = chapters[chapterIndex];
-
-    if (chapter.released) return;
-
-    chapter.tracks.splice(trackIndex, 1);
-    saveData();
-    renderChapters();
-
-    document.getElementById("details-" + chapter.id).classList.add("active");
+function escapeHTML(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
 }
 
-function addEpisodeTrack(index, event) {
-    openSuggestionModal(event);
-}
+function renderTrackRows(tracks) {
+    const visibleTracks = cleanTracks(tracks);
 
-function removeEpisodeTrack(episodeIndex, trackIndex) {
-    const episode = episodes[episodeIndex];
-
-    if (episode.tracks.length <= 3) {
-        alert("An Episode must have at least 3 tracks.");
-        return;
+    if (visibleTracks.length === 0) {
+        return `<p class="episode-note">Tracklist will be announced soon.</p>`;
     }
 
-    episode.tracks.splice(trackIndex, 1);
-    saveData();
-    renderEpisodes();
-
-    document.getElementById("episode-" + episode.id).classList.add("open");
+    return visibleTracks.map((track, trackIndex) => `
+        <div class="track-row">
+            <span class="track-index">
+                ${String(trackIndex + 1).padStart(2, "0")}
+            </span>
+            <span class="track-name">${escapeHTML(track)}</span>
+        </div>
+    `).join("");
 }
 
-/* =================================
-   UPDATE TRACK NAME
-================================= */
+function renderDetailsPanel(item, type) {
+    const tracks = cleanTracks(item.tracks);
+    const status = getItemStatus(item);
+    const number = String(item.number).padStart(2, "0");
+    const typeLabel = type === "chapter" ? "CHAPTER" : "EP";
 
-function updateChapterTrack(chapterIndex, trackIndex, value) {
-    chapters[chapterIndex].tracks[trackIndex] = value;
-    saveData();
-}
+    let badgeClass = "upcoming";
+    if (status === "released") badgeClass = "released";
+    if (status === "scheduled") badgeClass = "coming";
 
-function updateEpisodeTrack(episodeIndex, trackIndex, value) {
-    episodes[episodeIndex].tracks[trackIndex] = value;
-    saveData();
+    return `
+        <div class="details-top">
+            <div>
+                <h3>${escapeHTML(item.title)}</h3>
+                <p>SIGNATURE — THE ERA / ${typeLabel} ${number}</p>
+            </div>
+
+            <div class="release-badge ${badgeClass}">
+                ${escapeHTML(getStatusLabel(item))}
+            </div>
+        </div>
+
+        <div class="tracklist-title">
+            <h4>TRACKLIST</h4>
+            <span class="track-count">
+                ${tracks.length} TRACK${tracks.length === 1 ? "" : "S"}
+            </span>
+        </div>
+
+        <div class="track-list">${renderTrackRows(tracks)}</div>
+    `;
 }
 
 /* =================================
@@ -1240,26 +1275,30 @@ function renderChapters() {
     list.innerHTML = "";
 
     chapters.forEach((chapter, index) => {
-        const isReleased = chapter.released;
-        const yearText = isReleased
-            ? "Available Now"
-            : "20–31 December " + chapter.year;
+        const status = getItemStatus(chapter);
+        const released = status === "released";
 
         const card = document.createElement("div");
-        card.className = "chapter-card " + (isReleased ? "released" : "");
+        card.className = "chapter-card " + (released ? "released" : "");
         card.id = "card-" + chapter.id;
 
         card.innerHTML = `
             <div class="chapter-number">
                 ${String(chapter.number).padStart(2, "0")}
             </div>
+
             <div class="chapter-info">
                 <h3>${escapeHTML(chapter.title)}</h3>
-                <p>${escapeHTML(yearText)}</p>
+                <p>${
+                    status === "released"
+                        ? "Available Now"
+                        : status === "scheduled"
+                            ? "Releasing on " + escapeHTML(formatReleaseDate(chapter.releaseDate))
+                            : escapeHTML(getStatusLabel(chapter))
+                }</p>
             </div>
-            <div class="chapter-status">
-                ${isReleased ? "✓ RELEASED" : "UPCOMING"}
-            </div>
+
+            <div class="chapter-status">${escapeHTML(getStatusLabel(chapter))}</div>
             <div class="chapter-arrow">→</div>
         `;
 
@@ -1270,115 +1309,14 @@ function renderChapters() {
         panel.className = "details-panel";
         panel.id = "details-" + chapter.id;
 
-        let tracksHTML = "";
-
-        if (chapter.tracks.length === 0) {
-            tracksHTML = `
-                <p class="episode-note">
-                    No tracks added yet. Use the button below
-                    to create your tracklist.
-                </p>
-            `;
-        }
-
-        chapter.tracks.forEach((track, trackIndex) => {
-            tracksHTML += `
-                <div class="track-row">
-                    <span class="track-index">
-                        ${String(trackIndex + 1).padStart(2, "0")}
-                    </span>
-
-                    <input
-                        class="track-name"
-                        type="text"
-                        placeholder="Enter track name..."
-                        value="${escapeHTML(track)}"
-                        ${isReleased ? "readonly" : ""}
-                        onchange="updateChapterTrack(
-                            ${index},
-                            ${trackIndex},
-                            this.value
-                        )"
-                    >
-
-                    ${
-                        isReleased
-                        ? `<span class="track-state">✓ RELEASED</span>`
-                        : `
-                            <button
-                                class="remove-track"
-                                onclick="removeChapterTrack(${index}, ${trackIndex})"
-                                title="Remove track"
-                            >×</button>
-                        `
-                    }
-                </div>
-            `;
-        });
-
         panel.innerHTML = `
-            <div class="details-top">
-                <div>
-                    <h3>${escapeHTML(chapter.title)}</h3>
-                    <p>
-                        SIGNATURE — THE ERA / CHAPTER
-                        ${String(chapter.number).padStart(2, "0")}
-                    </p>
-                </div>
+            ${renderDetailsPanel(chapter, "chapter")}
 
-                <div class="release-badge">
-                    ${isReleased ? "✓ RELEASED" : escapeHTML(yearText)}
-                </div>
+            <div class="track-actions">
+                <button class="action-button red" onclick="closeChapter(${index})">
+                    CLOSE
+                </button>
             </div>
-
-            <div class="tracklist-title">
-                <h4>TRACKLIST</h4>
-                <span class="track-count">
-                    ${chapter.tracks.length} TRACKS
-                </span>
-            </div>
-
-            <div class="track-list">${tracksHTML}</div>
-
-            ${
-                isReleased
-                ? `
-                    <p class="episode-note">
-                        This Chapter has been released.
-                    </p>
-                `
-                : `
-                    <div class="track-actions">
-                        <button
-                            class="action-button"
-                            onclick="addChapterTrack(${index}, event)"
-                        >
-                            + ADD TRACK
-                        </button>
-
-                        <button
-                            class="action-button red"
-                            onclick="closeChapter(${index})"
-                        >
-                            CLOSE
-                        </button>
-                    </div>
-                `
-            }
-
-            ${
-                isReleased
-                ? `
-                    <button
-                        class="action-button red"
-                        onclick="closeChapter(${index})"
-                        style="margin-top:20px;"
-                    >
-                        CLOSE
-                    </button>
-                `
-                : ""
-            }
         `;
 
         list.appendChild(panel);
@@ -1431,78 +1369,29 @@ function renderEpisodes() {
     grid.innerHTML = "";
 
     episodes.forEach((episode, index) => {
+        const status = getItemStatus(episode);
         const card = document.createElement("div");
-        card.className = "episode-card";
+
+        card.className = "episode-card " + (status === "released" ? "released" : "");
         card.id = "episode-" + episode.id;
 
-        let tracksHTML = "";
-
-        episode.tracks.forEach((track, trackIndex) => {
-            tracksHTML += `
-                <div class="track-row">
-                    <span class="track-index">
-                        ${String(trackIndex + 1).padStart(2, "0")}
-                    </span>
-
-                    <input
-                        class="track-name"
-                        type="text"
-                        placeholder="Enter track name..."
-                        value="${escapeHTML(track)}"
-                        onchange="updateEpisodeTrack(
-                            ${index},
-                            ${trackIndex},
-                            this.value
-                        )"
-                    >
-
-                    <button
-                        class="remove-track"
-                        onclick="removeEpisodeTrack(${index}, ${trackIndex})"
-                        title="Remove track"
-                    >×</button>
-                </div>
-            `;
-        });
-
         card.innerHTML = `
-            <div
-                class="episode-header"
-                onclick="toggleEpisode(${index})"
-            >
+            <div class="episode-header" onclick="toggleEpisode(${index})">
                 <div>
                     <div class="episode-number">
                         EPISODE ${String(episode.number).padStart(2, "0")}
                     </div>
+
                     <h3>${escapeHTML(episode.title)}</h3>
-                    <p>${escapeHTML(episode.release)}</p>
+
+                    <p>${escapeHTML(getStatusLabel(episode))}</p>
                 </div>
+
                 <div class="episode-open">+</div>
             </div>
 
             <div class="episode-details">
-                <div class="tracklist-title">
-                    <h4>EPISODE TRACKLIST</h4>
-                    <span class="track-count">
-                        ${episode.tracks.length} / 7 TRACKS
-                    </span>
-                </div>
-
-                <div class="track-list">${tracksHTML}</div>
-
-                <div class="track-actions">
-                    <button
-                        class="action-button"
-                        onclick="addEpisodeTrack(${index}, event)"
-                    >
-                        + ADD TRACK
-                    </button>
-                </div>
-
-                <p class="episode-note">
-                    Minimum 3 tracks · Maximum 7 tracks.
-                    Your tracklist changes are saved automatically.
-                </p>
+                ${renderDetailsPanel(episode, "episode")}
             </div>
         `;
 
@@ -1515,19 +1404,6 @@ function toggleEpisode(index) {
 
     document.getElementById("episode-" + episode.id)
         .classList.toggle("open");
-}
-
-/* =================================
-   HTML ESCAPE
-================================= */
-
-function escapeHTML(value) {
-    return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
 }
 
 /* =================================
@@ -1591,7 +1467,7 @@ function showWelcomeIfDue() {
 }
 
 /* =================================
-   MUSIC: WAV PLAYBACK AND FADE
+   MUSIC: PLAYBACK AND FADE
 ================================= */
 
 const music = document.getElementById("backgroundMusic");
@@ -1680,6 +1556,7 @@ renderEpisodes();
 showWelcomeIfDue();
 startBackgroundMusic();
 </script>
+
 
 </body>
 </html>
