@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050812">
+  <title>Suggest a Song | Rudravaax</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #48a7ff;
+      --green: #5bffad;
+      --red: #ff6878;
+      --ink: #050812;
+      --muted: #aab6cf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 28px 18px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(7, 91, 255, 0.23), transparent 42%),
+        radial-gradient(ellipse at 90% 90%, rgba(0, 185, 107, 0.15), transparent 38%),
+        var(--ink);
+      font-family: Inter, sans-serif;
+    }
+
+    .card {
+      width: min(100%, 650px);
+      padding: clamp(24px, 6vw, 48px);
+      border: 1px solid rgba(72, 167, 255, 0.32);
+      border-radius: 24px;
+      background: rgba(12, 19, 36, 0.9);
+      box-shadow: 0 24px 90px rgba(0, 0, 0, 0.38);
+    }
+
+    .brand {
+      color: var(--blue);
+      font: 900 13px Orbitron, sans-serif;
+      letter-spacing: 3px;
+    }
+
+    h1 {
+      margin-top: 22px;
+      color: #fff;
+      font: 900 clamp(30px, 7vw, 48px) Orbitron, sans-serif;
+      line-height: 1.15;
+    }
+
+    .intro {
+      max-width: 520px;
+      margin: 14px 0 28px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    form {
+      display: grid;
+      gap: 17px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      color: #e9f2ff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid rgba(170, 182, 207, 0.25);
+      border-radius: 10px;
+      outline: none;
+      color: #fff;
+      background: #0a1020;
+      font: 500 14px Inter, sans-serif;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(72, 167, 255, 0.13);
+    }
+
+    select:invalid {
+      color: #9aa7c0;
+    }
+
+    select option {
+      color: #fff;
+      background: #0a1020;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .submit {
+      min-height: 48px;
+      margin-top: 4px;
+      border: 0;
+      border-radius: 10px;
+      color: #04120c;
+      background: var(--green);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      transition: transform 0.2s, filter 0.2s;
+      cursor: pointer;
+    }
+
+    .submit:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .submit:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .status {
+      min-height: 22px;
+      color: var(--green);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .status.error {
+      color: var(--red);
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 22px;
+      color: #bfdcff;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .back:hover {
+      color: var(--green);
+    }
+
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <div class="brand">RUDRAVAAX.</div>
+
+    <h1>Suggest a Song</h1>
+
+    <p class="intro">
+      Share the kind of song you would love to hear. Your suggestion will be sent
+      to the team and may help shape the musical journey.
+    </p>
+
+    <form id="suggestionForm">
+      <!-- Replace this with your Web3Forms Access Key before publishing. -->
+      <input
+        type="hidden"
+        name="access_key"
+        value="PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE"
+      >
+
+      <input
+        type="hidden"
+        name="subject"
+        value="New song suggestion for Rudravaax"
+      >
+
+      <input
+        type="hidden"
+        name="from_name"
+        value="Rudravaax Song Suggestion Page"
+      >
+
+      <input
+        type="checkbox"
+        name="botcheck"
+        style="display:none"
+        tabindex="-1"
+        autocomplete="off"
+      >
+
+      <div class="field">
+        <label for="name">Your Name</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          placeholder="Enter your name"
+          maxlength="100"
+          required
+          autocomplete="name"
+        >
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="country">Country</label>
+          <input
+            id="country"
+            name="country"
+            type="text"
+            placeholder="Enter your country"
+            maxlength="100"
+            required
+            autocomplete="country-name"
+          >
+        </div>
+
+        <div class="field">
+          <label for="state">State / Region</label>
+          <input
+            id="state"
+            name="state"
+            type="text"
+            placeholder="Enter your state or region"
+            maxlength="100"
+            required
+            autocomplete="address-level1"
+          >
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="songType">Your Song Type</label>
+        <select id="songType" name="song_type" required>
+          <option value="" disabled selected>Select a song type</option>
+          <option>Rap / Hip-Hop</option>
+          <option>Love Song</option>
+          <option>Sad / Emotional</option>
+          <option>Party / Dance</option>
+          <option>Motivational</option>
+          <option>Romantic</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="suggestion">Your Suggestion</label>
+        <textarea
+          id="suggestion"
+          name="suggestion"
+          placeholder="Describe the song, its mood, story, sound, or anything you would like to hear..."
+          minlength="5"
+          maxlength="3000"
+          required
+        ></textarea>
+      </div>
+
+      <button class="submit" id="submitButton" type="submit">
+        SEND SUGGESTION
+      </button>
+
+      <p class="status" id="formStatus" role="status" aria-live="polite"></p>
+    </form>
+
+    <a class="back" href="upcomingproject.html">← Back to the project</a>
+  </main>
+
+  <script>
+    const form = document.getElementById("suggestionForm");
+    const statusText = document.getElementById("formStatus");
+    const submitButton = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      statusText.classList.remove("error");
+
+      const accessKey = form.elements.access_key.value.trim();
+
+      if (
+        !accessKey ||
+        accessKey === "PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE"
+      ) {
+        statusText.textContent =
+          "Please add your Web3Forms Access Key to this page before using the form.";
+        statusText.classList.add("error");
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "SENDING...";
+      statusText.textContent = "";
+
+      try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          body: new FormData(form)
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          statusText.textContent =
+            "Thanks! Your suggestion has been sent.";
+          form.reset();
+        } else {
+          throw new Error(
+            result.message || "The suggestion could not be sent."
+          );
+        }
+      } catch (error) {
+        statusText.textContent =
+          error.message || "Something went wrong. Please try again.";
+        statusText.classList.add("error");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "SEND SUGGESTION";
+      }
+    });
+  </script>
+</body>
+</html>

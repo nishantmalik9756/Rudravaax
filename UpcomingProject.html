@@ -1,846 +1,1430 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>RudraVX — Upcoming Projects</title>
+<title>SIGNATURE — THE ERA | Rudravaax</title>
 
- <link rel="stylesheet" href="main.css">
- <link rel="stylesheet" href="upcomingproject.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --white: #ffffff;
+    --blue: #075bff;
+    --blue-light: #48a7ff;
+    --blue-dark: #062d82;
+    --green: #00b96b;
+    --green-light: #5bffad;
+    --red: #ed263b;
+    --red-light: #ff6878;
+    --background: #ffffff;
+    --text: #062d82;
+    --blue-soft: rgba(7, 91, 255, 0.08);
+    --blue-border: rgba(7, 91, 255, 0.18);
+    --green-soft: rgba(0, 185, 107, 0.09);
+    --red-soft: rgba(237, 38, 59, 0.08);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: var(--white);
+    color: var(--blue-dark);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+button, input { font-family: inherit; }
+button { cursor: pointer; }
+
+.background-effects {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--white);
+}
+
+.orb {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.17;
+    animation: floatOrb 12s ease-in-out infinite alternate;
+}
+
+.orb-one { background: var(--blue); top: -120px; left: -100px; }
+.orb-two {
+    background: var(--green);
+    right: -120px;
+    top: 35%;
+    animation-delay: 2s;
+}
+.orb-three {
+    background: var(--red);
+    bottom: -150px;
+    left: 30%;
+    animation-delay: 4s;
+}
+
+@keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(80px, 50px) scale(1.2); }
+    100% { transform: translate(-40px, 90px) scale(0.9); }
+}
+
+.navbar {
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--blue-border);
+}
+
+.nav-inner {
+    max-width: 1250px;
+    margin: auto;
+    padding: 18px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--blue);
+    text-decoration: none;
+}
+
+.brand span { color: var(--green); }
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--blue-dark);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+.nav-links a:hover { color: var(--red); }
+
+.menu-button {
+    display: none;
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+}
+
+.hero {
+    min-height: 650px;
+    padding: 120px 20px 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border: 1px solid var(--blue-border);
+    border-radius: 50%;
+    animation: rotate 25s linear infinite;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    border: 1px solid rgba(0, 185, 107, 0.25);
+    border-radius: 50%;
+    animation: rotate 18s linear infinite reverse;
+}
+
+@keyframes rotate { to { transform: rotate(360deg); } }
+
+.hero-label {
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 7px;
+    margin-bottom: 25px;
+    animation: fadeUp 1s ease both;
+}
+
+.hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(42px, 8vw, 100px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -3px;
+    color: var(--blue);
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease 0.2s both;
+}
+
+.hero h1 span { color: var(--red); display: block; }
+
+.hero-description {
+    max-width: 600px;
+    margin-top: 30px;
+    color: var(--blue-dark);
+    font-size: 14px;
+    line-height: 1.9;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease 0.4s both;
+}
+
+.hero-tagline {
+    margin-top: 35px;
+    padding: 13px 25px;
+    border: 1px solid var(--green);
+    border-radius: 50px;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 2;
+    animation: pulse 3s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 185, 107, 0.1); }
+    50% { box-shadow: 0 0 25px 5px rgba(0, 185, 107, 0.18); }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(35px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.stats {
+    max-width: 1000px;
+    margin: -30px auto 100px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    position: relative;
+    z-index: 5;
+}
+
+.stat-card {
+    background: var(--white);
+    border: 1px solid var(--blue-border);
+    border-radius: 18px;
+    padding: 25px 15px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(7, 91, 255, 0.06);
+    transition: 0.4s;
+}
+
+.stat-card:hover { transform: translateY(-8px); border-color: var(--green); }
+
+.stat-number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 35px;
+    font-weight: 900;
+    color: var(--blue);
+}
+
+.stat-label {
+    margin-top: 10px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--green);
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 0 22px;
+}
+
+.section { margin-bottom: 110px; }
+
+.section-heading {
+    margin-bottom: 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+}
+
+.section-label {
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 4px;
+}
+
+.section-heading h2 {
+    margin-top: 12px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(27px, 5vw, 48px);
+    color: var(--blue);
+}
+
+.section-heading p {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--blue-dark);
+}
+
+.section-number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 50px;
+    font-weight: 900;
+    color: rgba(7, 91, 255, 0.12);
+}
+
+.chapter-list { display: grid; gap: 15px; }
+
+.chapter-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--blue-border);
+    border-radius: 16px;
+    padding: 23px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    cursor: pointer;
+    transition: 0.4s;
+    box-shadow: 0 8px 30px rgba(7, 91, 255, 0.04);
+}
+
+.chapter-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--blue);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: 0.4s;
+}
+
+.chapter-card:hover {
+    transform: translateX(8px);
+    border-color: var(--blue);
+    box-shadow: 0 15px 35px rgba(7, 91, 255, 0.1);
+}
+
+.chapter-card:hover::before { transform: scaleY(1); }
+.chapter-card.released { border-color: rgba(0, 185, 107, 0.4); }
+.chapter-card.released::before { background: var(--green); }
+
+.chapter-number {
+    min-width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.released .chapter-number { background: var(--green-soft); color: var(--green); }
+.chapter-info { flex: 1; }
+.chapter-info h3 { font-size: 18px; color: var(--blue-dark); font-weight: 900; }
+.chapter-info p { margin-top: 7px; font-size: 11px; color: var(--blue); }
+
+.chapter-status {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--red);
+    text-align: right;
+}
+
+.released .chapter-status { color: var(--green); }
+.chapter-arrow { font-size: 25px; color: var(--blue); transition: 0.3s; }
+.chapter-card.open .chapter-arrow { transform: rotate(90deg); color: var(--green); }
+
+.details-panel {
+    display: none;
+    margin: 0 0 20px;
+    padding: 30px;
+    border: 1px solid var(--blue-border);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.95);
+    animation: detailsOpen 0.5s ease both;
+}
+
+.details-panel.active { display: block; }
+
+@keyframes detailsOpen {
+    from { opacity: 0; transform: translateY(-15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.details-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--blue-border);
+}
+
+.details-top h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 25px;
+    color: var(--blue);
+}
+
+.details-top p { margin-top: 10px; font-size: 12px; color: var(--blue-dark); }
+
+.release-badge {
+    padding: 10px 14px;
+    border-radius: 30px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.tracklist-title {
+    margin: 28px 0 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.tracklist-title h4 { font-size: 12px; letter-spacing: 2px; color: var(--blue); }
+.track-count { color: var(--green); font-size: 11px; font-weight: 900; }
+.track-list { display: grid; gap: 9px; }
+
+.track-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 15px;
+    background: var(--blue-soft);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.track-row:hover { border-color: var(--blue); transform: translateX(5px); }
+.track-index {
+    min-width: 30px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--blue);
+}
+
+.track-name {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--blue-dark);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.track-name::placeholder { color: var(--blue-light); }
+
+.track-state {
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.remove-track {
+    border: none;
+    background: var(--red-soft);
+    color: var(--red);
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    font-size: 17px;
+    transition: 0.3s;
+}
+
+.remove-track:hover { background: var(--red); color: var(--white); }
+
+.track-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.action-button {
+    border: 1px solid var(--blue);
+    border-radius: 8px;
+    padding: 11px 16px;
+    background: var(--blue);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+.action-button:hover {
+    background: var(--green);
+    border-color: var(--green);
+    transform: translateY(-3px);
+}
+
+.action-button.red { background: var(--red); border-color: var(--red); }
+.action-button.red:hover { background: var(--blue); border-color: var(--blue); }
+.action-button:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+.episode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.episode-card {
+    padding: 22px;
+    border: 1px solid var(--blue-border);
+    border-radius: 15px;
+    background: var(--white);
+    transition: 0.4s;
+}
+
+.episode-card:hover {
+    border-color: var(--green);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(7, 91, 255, 0.08);
+}
+
+.episode-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.episode-number {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--blue);
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.episode-header h3 { font-size: 14px; color: var(--blue-dark); margin-top: 5px; }
+.episode-header p { font-size: 10px; color: var(--green); margin-top: 6px; }
+.episode-open { color: var(--blue); font-size: 22px; transition: 0.3s; }
+.episode-card.open .episode-open { transform: rotate(45deg); color: var(--red); }
+
+.episode-details {
+    display: none;
+    padding-top: 20px;
+    margin-top: 18px;
+    border-top: 1px solid var(--blue-border);
+}
+
+.episode-card.open .episode-details { display: block; animation: fadeUp 0.4s ease both; }
+.episode-details .track-row { padding: 10px; }
+.episode-details .track-name { font-size: 12px; }
+
+.episode-note {
+    margin-top: 12px;
+    font-size: 10px;
+    color: var(--blue);
+    line-height: 1.7;
+}
+
+.foreigner-card {
+    position: relative;
+    overflow: hidden;
+    padding: 55px 35px;
+    border: 1px solid var(--blue);
+    border-radius: 22px;
+    background: var(--white);
+    box-shadow: 0 20px 55px rgba(7, 91, 255, 0.08);
+}
+
+.foreigner-card::after {
+    content: "F";
+    position: absolute;
+    right: 30px;
+    top: -60px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 300px;
+    font-weight: 900;
+    color: rgba(7, 91, 255, 0.05);
+    pointer-events: none;
+}
+
+.foreigner-label { color: var(--red); font-size: 10px; font-weight: 900; letter-spacing: 4px; }
+
+.foreigner-card h2 {
+    position: relative;
+    z-index: 2;
+    margin-top: 20px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(35px, 7vw, 65px);
+    color: var(--blue);
+}
+
+.foreigner-card p {
+    position: relative;
+    z-index: 2;
+    max-width: 550px;
+    margin-top: 20px;
+    font-size: 13px;
+    line-height: 2;
+    color: var(--blue-dark);
+}
+
+.tour-badge {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 13px 20px;
+    border: 1px solid var(--green);
+    border-radius: 50px;
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.save-notice {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    z-index: 2000;
+    padding: 14px 20px;
+    background: var(--green);
+    color: var(--white);
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 900;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: 0.3s;
+}
+
+.save-notice.show { opacity: 1; transform: translateY(0); }
+
+footer {
+    margin-top: 100px;
+    padding: 65px 20px;
+    text-align: center;
+    border-top: 1px solid var(--blue-border);
+    background: var(--blue-soft);
+}
+
+.footer-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--blue);
+}
+
+.footer-logo span { color: var(--green); }
+footer p { margin-top: 15px; font-size: 11px; color: var(--blue-dark); }
+
+.footer-line {
+    width: 100px;
+    height: 3px;
+    margin: 25px auto;
+    background: var(--red);
+    border-radius: 10px;
+}
+
+.reveal { opacity: 0; transform: translateY(35px); transition: 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Popup for track suggestions */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 10, 30, 0.78);
+}
+
+.modal-backdrop.show { display: flex; }
+
+.suggestion-modal {
+    width: min(100%, 480px);
+    padding: 32px;
+    border: 1px solid var(--blue-border);
+    border-radius: 20px;
+    background: white;
+    text-align: center;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+    animation: fadeUp 0.3s ease both;
+}
+
+.suggestion-modal h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(22px, 5vw, 32px);
+    color: var(--blue);
+}
+
+.suggestion-modal p {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--blue-dark);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.modal-actions .action-button { min-width: 130px; }
+
+/* Welcome intro */
+.welcome-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 6000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #000;
+    color: #fff;
+    text-align: center;
+    opacity: 1;
+}
+
+.welcome-screen.show { display: flex; }
+
+.welcome-content {
+    max-width: 900px;
+    animation: welcomeFade 1.2s ease both;
+}
+
+.welcome-content h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(40px, 10vw, 100px);
+    letter-spacing: 3px;
+}
+
+.welcome-content p {
+    margin-top: 24px;
+    font-size: clamp(18px, 4vw, 32px);
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.welcome-screen.leaving { animation: screenOut 1s ease forwards; }
+
+@keyframes welcomeFade {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes screenOut { to { opacity: 0; visibility: hidden; } }
+
+@media(max-width: 750px) {
+    .nav-inner { padding: 15px 18px; }
+    .menu-button {
+        display: block;
+        background: var(--blue);
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 8px;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 65px;
+        left: 0;
+        width: 100%;
+        padding: 25px;
+        background: var(--white);
+        border-bottom: 1px solid var(--blue-border);
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .nav-links.show { display: flex; }
+    .hero { min-height: 550px; padding-top: 90px; }
+    .stats { grid-template-columns: 1fr; margin-bottom: 75px; }
+    .section-heading { align-items: flex-start; }
+    .section-number { font-size: 30px; }
+    .chapter-card { padding: 16px; gap: 12px; }
+    .chapter-number { min-width: 50px; height: 50px; font-size: 17px; }
+    .chapter-info h3 { font-size: 14px; }
+    .chapter-status { font-size: 8px; }
+    .details-panel { padding: 18px; }
+    .details-top { flex-direction: column; }
+    .episode-grid { grid-template-columns: 1fr; }
+    .foreigner-card { padding: 35px 22px; }
+}
+
+@media(max-width: 420px) {
+    .chapter-status { display: none; }
+    .track-row { gap: 8px; padding: 10px; }
+    .track-name { font-size: 11px; }
+    .track-state { font-size: 9px; }
+    .suggestion-modal { padding: 24px 18px; }
+}
+</style>
 </head>
 
-
 <body>
+<div class="background-effects">
+    <div class="orb orb-one"></div>
+    <div class="orb orb-two"></div>
+    <div class="orb orb-three"></div>
+</div>
 
+<header class="navbar">
+    <div class="nav-inner">
+        <a class="brand" href="#home">RUDRAVAAX<span>.</span></a>
+        <button class="menu-button" onclick="toggleMenu()">MENU</button>
+        <nav class="nav-links" id="navLinks">
+            <a href="#home">HOME</a>
+            <a href="#chapters">CHAPTERS</a>
+            <a href="#episodes">EPISODES</a>
+            <a href="#foreigner">THE FOREIGNER</a>
+        </nav>
+    </div>
+</header>
 
-    <!-- =========================
-         NAVBAR
-    ========================= -->
+<section class="hero" id="home">
+    <div class="hero-label">RUDRAVAAX PRESENTS</div>
+    <h1>SIGNATURE<span>THE ERA</span></h1>
+    <p class="hero-description">
+        More than an album series. A musical universe.
+        Nine Chapters, nineteen Episodes and an era
+        that evolves with every release.
+    </p>
+    <div class="hero-tagline">PRESENTING THE WORLD'S BIGGEST MUSIC SERIES</div>
+</section>
 
-    <!-- HEADER -->
-    <header class="site-header">
-        <div class="container navbar">
+<div class="stats reveal">
+    <div class="stat-card">
+        <div class="stat-number">09</div>
+        <div class="stat-label">CHAPTERS</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">19</div>
+        <div class="stat-label">EPISODES</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">01</div>
+        <div class="stat-label">MUSICAL ERA</div>
+    </div>
+</div>
 
-            <a href="main.html" class="brand">
-                <img src="images/logo0.jpeg" alt="RudraVX Logo" class="logo">
-                
-            </a>
-
-            <input type="checkbox" id="menu-toggle" class="menu-toggle">
-            <label for="menu-toggle" class="menu-icon" aria-label="Toggle navigation">
-                <span></span>
-                <span></span>
-                <span></span>
-            </label>
-
-            <nav class="nav-links">
-                <a href="main.html" class="active">Home</a>
-                <a href="latestrelease.html">Listen To The Rudravaax</a>
-                <a href="UpcomingProject.html">Upcoming Project</a>
-                <a href="#ecosystem">Our Services</a>
-                <a href="#team">Our Team</a>
-                <a href="contact.html" class="nav-contact">Contact</a>
-            </nav>
-
+<main class="container">
+<section class="section reveal" id="chapters">
+    <div class="section-heading">
+        <div>
+            <div class="section-label">THE MAIN COLLECTION</div>
+            <h2>THE CHAPTERS</h2>
+            <p>Nine albums. Nine different chapters. One continuous musical journey.</p>
         </div>
-    </header>
+        <div class="section-number">01 — 09</div>
+    </div>
+    <div class="chapter-list" id="chapterList"></div>
+</section>
 
-
-
-
-    <!-- =========================
-         HERO
-    ========================= -->
-
-    <section class="hero" id="upcoming">
-
-        <div class="hero-label">
-            RUDRAVAAX'S
+<section class="section reveal" id="episodes">
+    <div class="section-heading">
+        <div>
+            <div class="section-label">THE EXTENDED COLLECTION</div>
+            <h2>THE EPISODES</h2>
+            <p>Nineteen individual EPs, each with its own tracklist and musical identity.</p>
         </div>
-
-        <h1>
-            UPCOMING<br>
-            <span>PROJECTS</span>
-        </h1>
-
-        <p>
-            Explore upcoming music, albums and the Signature Series.
-        </p>
-
-    </section>
-
-
-
-    <!-- =========================
-         PROJECTS
-    ========================= -->
-
-    <main class="projects-container">
-
-
-        <!-- =========================
-             SIGNATURE SERIES
-        ========================= -->
-
-        <section class="project-section">
-
-            <div class="section-heading">
-
-                <div>
-
-                    <span class="project-label">
-                        Album 01
-                    </span>
-
-                    <h2>
-                        Signature Series
-                    </h2>
-
-                    <p>
-                        A nine-chapter musical journey by Rudravaax.
-                    </p>
-
-                </div>
-
-                <span class="status active-status">
-                    ACTIVE
-                </span>
-
-            </div>
-
-
-            <!-- CHAPTERS -->
-
-            <div class="chapters">
-
-
-                <!-- =========================
-                     CHAPTER 1 BUTTON
-                ========================= -->
-
-                <div
-                    class="chapter-card chapter-active"
-                    id="chapter1Button"
-                    onclick="toggleChapter()"
-                >
-
-                    <div class="chapter-number">
-                        01
-                    </div>
-
-                    <div class="chapter-info">
-
-                        <h3>
-                            Chapter 1
-                        </h3>
-
-                        <p>
-                            Open Chapter
-                        </p>
-
-                    </div>
-
-                    <div class="chapter-arrow">
-                        →
-                    </div>
-
-                </div>
-
-
-
-                <!-- =========================
-                     CHAPTER 1 DETAILS
-                ========================= -->
-
-                <div
-                    class="chapter-details"
-                    id="chapter1Details"
-                >
-
-                    <div class="chapter-details-header">
-
-                        <div>
-
-                            <span class="details-label">
-                                SIGNATURE SERIES / CHAPTER 01
-                            </span>
-
-                            <h2>
-                                Signature — Chapter 1
-                            </h2>
-
-                            <p>
-                                A Rudravaax Signature Series release.
-                            </p>
-
-                        </div>
-
-                        <div class="release-date">
-
-                            RELEASING ON<br>
-
-                            <strong>
-                                1 December
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- TRACKLIST -->
-
-                    <div class="tracklist">
-
-
-                        <!-- 01 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                01
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    Mohobbatein
-                                </h3>
-
-                                <p>
-                                    Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 02 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                02
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    Raat Mein
-                                </h3>
-
-                                <p>
-                                    feat. ANRX BEATS · Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 03 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                03
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    God Flow
-                                </h3>
-
-                                <p>
-                                    Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 04 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                04
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    Crazy Boy
-                                </h3>
-
-                                <p>
-                                    Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 05 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                05
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    Naaginn
-                                </h3>
-
-                                <p>
-                                    Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 06 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                06
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    Dynamite
-                                </h3>
-
-                                <p>
-                                    Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 07 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                07
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    Saara Uttar Pradesh
-                                </h3>
-
-                                <p>
-                                    Added In Chapter 2nd
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 08 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                08
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    C-O2
-                                </h3>
-
-                                <p>
-                                    Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 09 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                09
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    Ishq Bawaal
-                                </h3>
-
-                                <p>
-                                    Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 10 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                10
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    NGRRR
-                                </h3>
-
-                                <p>
-                                    Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 11 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                11
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    Fighter
-                                </h3>
-
-                                <p>
-                                   Added in Chapter 2nd
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- 12 -->
-
-                        <div class="track">
-
-                            <span class="track-number">
-                                12
-                            </span>
-
-                            <div>
-
-                                <h3>
-                                    Saari Rattiyaan
-                                </h3>
-
-                                <p>
-                                    Releasing On 1 December
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                    </div>
-
-
-                    <!-- CLOSE -->
-
-                    <button
-                        class="close-chapter"
-                        onclick="toggleChapter(event)"
-                    >
-                        CLOSE CHAPTER
-                    </button>
-
-                </div>
-
-
-
-                <!-- =========================
-                     CHAPTER 2
-                ========================= -->
-
-                <div class="chapter-card coming-soon">
-
-                    <div class="chapter-number">
-                        02
-                    </div>
-
-                    <div class="chapter-info">
-
-                        <h3>
-                            Chapter 2
-                        </h3>
-
-                        <p>
-                            Releasing Next Year
-                        </p>
-
-                    </div>
-
-                    <div class="chapter-status">
-                        Releasing On 1 December
-                    </div>
-
-                </div>
-
-
-
-                <!-- CHAPTER 3 -->
-
-                <div class="chapter-card coming-soon">
-
-                    <div class="chapter-number">
-                        03
-                    </div>
-
-                    <div class="chapter-info">
-
-                        <h3>
-                            Chapter 3
-                        </h3>
-
-                        <p>
-                            Coming In 2028
-                        </p>
-
-                    </div>
-
-                    <div class="chapter-status">
-                        COMING SOON
-                    </div>
-
-                </div>
-
-
-
-                <!-- CHAPTER 4 -->
-
-                <div class="chapter-card coming-soon">
-
-                    <div class="chapter-number">
-                        04
-                    </div>
-
-                    <div class="chapter-info">
-
-                        <h3>
-                            Chapter 4
-                        </h3>
-
-                        <p>
-                            Coming In 2029
-                        </p>
-
-                    </div>
-
-                    <div class="chapter-status">
-                        COMING SOON
-                    </div>
-
-                </div>
-
-
-
-                <!-- CHAPTER 5 -->
-
-                <div class="chapter-card coming-soon">
-
-                    <div class="chapter-number">
-                        05
-                    </div>
-
-                    <div class="chapter-info">
-
-                        <h3>
-                            Chapter 5
-                        </h3>
-
-                        <p>
-                            Coming 2030
-                        </p>
-
-                    </div>
-
-                    <div class="chapter-status">
-                        COMING SOON
-                    </div>
-
-                </div>
-
-
-
-                <!-- CHAPTER 6 -->
-
-                <div class="chapter-card coming-soon">
-
-                    <div class="chapter-number">
-                        06
-                    </div>
-
-                    <div class="chapter-info">
-
-                        <h3>
-                            Chapter 6
-                        </h3>
-
-                        <p>
-                            Coming In 2031
-                        </p>
-
-                    </div>
-
-                    <div class="chapter-status">
-                        COMING SOON
-                    </div>
-
-                </div>
-
-
-
-                <!-- CHAPTER 7 -->
-
-                <div class="chapter-card coming-soon">
-
-                    <div class="chapter-number">
-                        07
-                    </div>
-
-                    <div class="chapter-info">
-
-                        <h3>
-                            Chapter 7
-                        </h3>
-
-                        <p>
-                            Coming In 2032
-                        </p>
-
-                    </div>
-
-                    <div class="chapter-status">
-                        COMING SOON
-                    </div>
-
-                </div>
-
-
-
-                <!-- CHAPTER 8 -->
-
-                <div class="chapter-card coming-soon">
-
-                    <div class="chapter-number">
-                        08
-                    </div>
-
-                    <div class="chapter-info">
-
-                        <h3>
-                            Chapter 8
-                        </h3>
-
-                        <p>
-                            Coming In 2033
-                        </p>
-
-                    </div>
-
-                    <div class="chapter-status">
-                        COMING SOON
-                    </div>
-
-                </div>
-
-
-
-                <!-- CHAPTER 9 -->
-
-                <div class="chapter-card coming-soon">
-
-                    <div class="chapter-number">
-                        09
-                    </div>
-
-                    <div class="chapter-info">
-
-                        <h3>
-                            Chapter 9
-                        </h3>
-
-                        <p>
-                            Coming In 2034
-                        </p>
-
-                    </div>
-
-                    <div class="chapter-status">
-                        COMING SOON
-                    </div>
-
-                </div>
-
-
-            </div>
-
-        </section>
-
-
-
-        <!-- =========================
-             THE FOREIGNER
-        ========================= -->
-
-        <section class="project-section standalone">
-
-            <div class="section-heading">
-
-                <div>
-
-                    <span class="project-label">
-                        ALBUM 02
-                    </span>
-
-                    <h2>
-                        The Foreigner
-                    </h2>
-
-                    <p>
-                        Releasing In 2027
-                    </p>
-
-                </div>
-
-                <span class="status">
-                    COMING SOON
-                </span>
-
-            </div>
-
-
-            <div class="album-card">
-
-                <div class="album-symbol">
-                    F
-                </div>
-
-                <div>
-
-                    <h3>
-                        The Foreigner
-                    </h3>
-
-                    <p>
-                        Album
-                    </p>
-
-                </div>
-
-                <div class="album-status">
-                    COMING SOON
-                </div>
-
-            </div>
-
-        </section>
-
-
-    </main>
-
-
-
-    <!-- =========================
-         FOOTER
-    ========================= -->
-
-    <footer>
-
-        <div class="footer-logo">
-            RVX / RudraVX
+        <div class="section-number">19</div>
+    </div>
+    <div class="episode-grid" id="episodeGrid"></div>
+</section>
+
+<section class="section reveal" id="foreigner">
+    <div class="section-heading">
+        <div>
+            <div class="section-label">A SPECIAL ALBUM</div>
+            <h2>BEYOND THE ERA</h2>
+            <p>A special project connected to the first World Tour.</p>
         </div>
+    </div>
 
+    <div class="foreigner-card">
+        <div class="foreigner-label">A RUDRAVAAX ALBUM</div>
+        <h2>THE<br>FOREIGNER.</h2>
         <p>
-            © 2026 RudraVX. All Rights Reserved.
+            The Foreigner will be released when the first World Tour takes place.
+            The journey will be known as FOREIGNER TOUR.
+            No fixed release date. Its arrival will be connected to the beginning of the tour.
         </p>
+        <div class="tour-badge">RELEASED WITH THE FIRST WORLD TOUR</div>
+    </div>
+</section>
+</main>
 
-        <p>
-            Music by Rudravaax
-        </p>
+<footer>
+    <div class="footer-logo">SIGNATURE<span>.</span></div>
+    <div class="footer-line"></div>
+    <p>PRESENTING THE WORLD'S BIGGEST MUSIC SERIES.</p>
+    <p>A MUSICAL ERA BY RUDRAVAAX</p>
+    <p>© 2026 RUDRAVAAX. ALL RIGHTS RESERVED.</p>
+</footer>
 
-    </footer>
+<div class="save-notice" id="saveNotice">CHANGES SAVED</div>
 
+<div class="modal-backdrop" id="suggestionModal" role="dialog" aria-modal="true" aria-labelledby="suggestionTitle">
+    <div class="suggestion-modal">
+        <h2 id="suggestionTitle">ONLY ADMIN CAN ADD TRACKS</h2>
+        <p>You can suggest them to make a song like you want. It may help them move forward in their journey.</p>
+        <div class="modal-actions">
+            <button class="action-button" onclick="goToSuggestPage()">SUGGEST NOW</button>
+            <button class="action-button red" onclick="closeSuggestionModal()">LATER</button>
+        </div>
+    </div>
+</div>
 
+<div class="welcome-screen" id="welcomeScreen" aria-live="polite">
+    <div class="welcome-content">
+        <h1>Welcome</h1>
+        <p>World's Biggest Musical Series is here.</p>
+    </div>
+</div>
 
-    <!-- =========================
-         JAVASCRIPT
-    ========================= -->
+<audio id="backgroundMusic" preload="auto" loop></audio>
 
-    <script>
+<script>
+/* Add your audio URL below. */
+const MUSIC_URL = "PASTE_YOUR_SONG_LINK_HERE";
+const MUSIC_FADE_DURATION = 1500;
 
-        function toggleChapter(event) {
+/* =================================
+   DATA
+================================= */
 
-            if (event) {
-                event.stopPropagation();
-            }
+const chapterOneTracks = [
+    "Mohobbatein",
+    "Raat Mein (feat. ANRX BEATS)",
+    "God Flow",
+    "Crazy Boy",
+    "Naaginn",
+    "Dynamite",
+    "C-O2",
+    "Ishq Bawaal",
+    "NGRRR",
+    "Saari Rattiyaan"
+];
 
-            const details =
-                document.getElementById("chapter1Details");
+const defaultChapters = [];
 
-            const button =
-                document.getElementById("chapter1Button");
+for (let i = 1; i <= 9; i++) {
+    const year = 2026 + i;
+    defaultChapters.push({
+        id: "chapter-" + i,
+        number: i,
+        title: "Chapter " + i,
+        released: i === 1,
+        year: i === 1 ? "Released" : year,
+        tracks: i === 1 ? [...chapterOneTracks] : []
+    });
+}
 
-            details.classList.toggle("active");
+const defaultEpisodes = [];
 
-            button.classList.toggle("open");
+for (let i = 1; i <= 19; i++) {
+    defaultEpisodes.push({
+        id: "episode-" + i,
+        number: i,
+        title: "Episode " + i,
+        tracks: i === 1
+            ? ["Saara UttarPradesh", "Minor Cheers", ""]
+            : ["", "", ""],
+        release: i === 1
+            ? "Release begins 15 February 2027"
+            : "Release date to be announced"
+    });
+}
 
+/* =================================
+   LOCAL STORAGE
+================================= */
 
-            if (details.classList.contains("active")) {
+let chapters;
+let episodes;
 
-                setTimeout(function () {
+try {
+    const savedChapters = localStorage.getItem("signature_chapters");
+    const savedEpisodes = localStorage.getItem("signature_episodes");
 
-                    details.scrollIntoView({
-                        behavior: "smooth",
-                        block: "start"
-                    });
+    chapters = savedChapters ? JSON.parse(savedChapters) : defaultChapters;
+    episodes = savedEpisodes ? JSON.parse(savedEpisodes) : defaultEpisodes;
 
-                }, 100);
+    /* Ensure Episode 1 starts with the requested track list on existing browsers too. */
+    if (!localStorage.getItem("signature_episodes")) {
+        episodes[0].tracks = ["Saara UttarPradesh", "Minor Cheers", ""];
+    }
+} catch (error) {
+    chapters = defaultChapters;
+    episodes = defaultEpisodes;
+}
 
-            }
+function saveData() {
+    localStorage.setItem("signature_chapters", JSON.stringify(chapters));
+    localStorage.setItem("signature_episodes", JSON.stringify(episodes));
+    showSaveNotice();
+}
 
+let saveTimer;
+
+function showSaveNotice() {
+    const notice = document.getElementById("saveNotice");
+    notice.classList.add("show");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => notice.classList.remove("show"), 1500);
+}
+
+/* =================================
+   TRACK SUGGESTION POPUP
+================================= */
+
+function openSuggestionModal(event) {
+    if (event) event.stopPropagation();
+    document.getElementById("suggestionModal").classList.add("show");
+}
+
+function closeSuggestionModal() {
+    document.getElementById("suggestionModal").classList.remove("show");
+}
+
+function goToSuggestPage() {
+    window.location.href = "suggest.html";
+}
+
+document.getElementById("suggestionModal").addEventListener("click", event => {
+    if (event.target.id === "suggestionModal") closeSuggestionModal();
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeSuggestionModal();
+});
+
+/* =================================
+   TRACK LIMITS
+================================= */
+
+function addChapterTrack(index, event) {
+    openSuggestionModal(event);
+}
+
+function removeChapterTrack(chapterIndex, trackIndex) {
+    const chapter = chapters[chapterIndex];
+    if (chapter.released) return;
+    chapter.tracks.splice(trackIndex, 1);
+    saveData();
+    renderChapters();
+    document.getElementById("details-" + chapter.id).classList.add("active");
+}
+
+function addEpisodeTrack(index, event) {
+    openSuggestionModal(event);
+}
+
+function removeEpisodeTrack(episodeIndex, trackIndex) {
+    const episode = episodes[episodeIndex];
+
+    if (episode.tracks.length <= 3) {
+        alert("An Episode must have at least 3 tracks.");
+        return;
+    }
+
+    episode.tracks.splice(trackIndex, 1);
+    saveData();
+    renderEpisodes();
+    document.getElementById("episode-" + episode.id).classList.add("open");
+}
+
+/* =================================
+   UPDATE TRACK NAME
+================================= */
+
+function updateChapterTrack(chapterIndex, trackIndex, value) {
+    chapters[chapterIndex].tracks[trackIndex] = value;
+    saveData();
+}
+
+function updateEpisodeTrack(episodeIndex, trackIndex, value) {
+    episodes[episodeIndex].tracks[trackIndex] = value;
+    saveData();
+}
+
+/* =================================
+   CHAPTER RENDER
+================================= */
+
+function renderChapters() {
+    const list = document.getElementById("chapterList");
+    list.innerHTML = "";
+
+    chapters.forEach((chapter, index) => {
+        const isReleased = chapter.released;
+        const yearText = isReleased ? "Available Now" : "20–31 December " + chapter.year;
+        const card = document.createElement("div");
+
+        card.className = "chapter-card " + (isReleased ? "released" : "");
+        card.id = "card-" + chapter.id;
+        card.innerHTML = `
+            <div class="chapter-number">${String(chapter.number).padStart(2, "0")}</div>
+            <div class="chapter-info">
+                <h3>${escapeHTML(chapter.title)}</h3>
+                <p>${escapeHTML(yearText)}</p>
+            </div>
+            <div class="chapter-status">${isReleased ? "✓ RELEASED" : "UPCOMING"}</div>
+            <div class="chapter-arrow">→</div>
+        `;
+        card.onclick = () => toggleChapter(index);
+        list.appendChild(card);
+
+        const panel = document.createElement("div");
+        panel.className = "details-panel";
+        panel.id = "details-" + chapter.id;
+
+        let tracksHTML = "";
+
+        if (chapter.tracks.length === 0) {
+            tracksHTML = `<p class="episode-note">No tracks added yet. Use the button below to create your tracklist.</p>`;
         }
 
-    </script>
+        chapter.tracks.forEach((track, trackIndex) => {
+            tracksHTML += `
+                <div class="track-row">
+                    <span class="track-index">${String(trackIndex + 1).padStart(2, "0")}</span>
+                    <input class="track-name" type="text"
+                        placeholder="Enter track name..."
+                        value="${escapeHTML(track)}"
+                        ${isReleased ? "readonly" : ""}
+                        onchange="updateChapterTrack(${index}, ${trackIndex}, this.value)">
+                    ${
+                        isReleased
+                        ? `<span class="track-state">✓ RELEASED</span>`
+                        : `<button class="remove-track"
+                            onclick="removeChapterTrack(${index}, ${trackIndex})"
+                            title="Remove track">×</button>`
+                    }
+                </div>
+            `;
+        });
 
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"718c5c9313f8460087053f73c4e0134c","r":1,"spa":2}' crossorigin="anonymous"></script>
+        panel.innerHTML = `
+            <div class="details-top">
+                <div>
+                    <h3>${escapeHTML(chapter.title)}</h3>
+                    <p>SIGNATURE — THE ERA / CHAPTER ${String(chapter.number).padStart(2, "0")}</p>
+                </div>
+                <div class="release-badge">${isReleased ? "✓ RELEASED" : escapeHTML(yearText)}</div>
+            </div>
+            <div class="tracklist-title">
+                <h4>TRACKLIST</h4>
+                <span class="track-count">${chapter.tracks.length} TRACKS</span>
+            </div>
+            <div class="track-list">${tracksHTML}</div>
+            ${
+                isReleased
+                ? `<p class="episode-note">This Chapter has been released.</p>`
+                : `<div class="track-actions">
+                    <button class="action-button" onclick="addChapterTrack(${index}, event)">+ ADD TRACK</button>
+                    <button class="action-button red" onclick="closeChapter(${index})">CLOSE</button>
+                </div>`
+            }
+            ${isReleased ? `<button class="action-button red" onclick="closeChapter(${index})" style="margin-top:20px;">CLOSE</button>` : ""}
+        `;
+
+        list.appendChild(panel);
+    });
+}
+
+function toggleChapter(index) {
+    const chapter = chapters[index];
+    const panel = document.getElementById("details-" + chapter.id);
+    const card = document.getElementById("card-" + chapter.id);
+    const wasOpen = panel.classList.contains("active");
+
+    document.querySelectorAll(".details-panel").forEach(item => item.classList.remove("active"));
+    document.querySelectorAll(".chapter-card").forEach(item => item.classList.remove("open"));
+
+    if (!wasOpen) {
+        panel.classList.add("active");
+        card.classList.add("open");
+        setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
+    }
+}
+
+function closeChapter(index) {
+    const chapter = chapters[index];
+    document.getElementById("details-" + chapter.id).classList.remove("active");
+    document.getElementById("card-" + chapter.id).classList.remove("open");
+}
+
+/* =================================
+   EPISODE RENDER
+================================= */
+
+function renderEpisodes() {
+    const grid = document.getElementById("episodeGrid");
+    grid.innerHTML = "";
+
+    episodes.forEach((episode, index) => {
+        // Episode 1 ke pehle do tracks set hain; teesri jagah khaali hai.
+        if (episode.number === 1) {
+            episode.tracks = [
+                "Saara UttarPradesh",
+                "Minor Cheers",
+                ""
+            ];
+        }
+
+        const card = document.createElement("div");
+        card.className = "episode-card";
+        card.id = "episode-" + episode.id;
+
+        let tracksHTML = "";
+
+        episode.tracks.forEach((track, trackIndex) => {
+            tracksHTML += `
+                <div class="track-row">
+                    <span class="track-index">
+                        ${String(trackIndex + 1).padStart(2, "0")}
+                    </span>
+
+                    <input
+                        class="track-name"
+                        type="text"
+                        placeholder="Enter track name..."
+                        value="${escapeHTML(track)}"
+                        onchange="updateEpisodeTrack(${index}, ${trackIndex}, this.value)"
+                    >
+
+                    <button
+                        class="remove-track"
+                        onclick="removeEpisodeTrack(${index}, ${trackIndex})"
+                        title="Remove track"
+                    >×</button>
+                </div>
+            `;
+        });
+
+        card.innerHTML = `
+            <div class="episode-header" onclick="toggleEpisode(${index})">
+                <div>
+                    <div class="episode-number">
+                        EPISODE ${String(episode.number).padStart(2, "0")}
+                    </div>
+                    <h3>${escapeHTML(episode.title)}</h3>
+                    <p>${escapeHTML(episode.release)}</p>
+                </div>
+
+                <div class="episode-open">+</div>
+            </div>
+
+            <div class="episode-details">
+                <div class="tracklist-title">
+                    <h4>EPISODE TRACKLIST</h4>
+                    <span class="track-count">
+                        ${episode.tracks.length} / 7 TRACKS
+                    </span>
+                </div>
+
+                <div class="track-list">
+                    ${tracksHTML}
+                </div>
+
+                <div class="track-actions">
+                    <button
+                        class="action-button"
+                        onclick="addEpisodeTrack(${index}, event)"
+                    >+ ADD TRACK</button>
+                </div>
+
+                <p class="episode-note">
+                    Minimum 3 tracks · Maximum 7 tracks.
+                    Your tracklist changes are saved automatically.
+                </p>
+            </div>
+        `;
+
+        grid.appendChild(card);
+    });
+}
+
+
+function toggleEpisode(index) {
+    const episode = episodes[index];
+    document.getElementById("episode-" + episode.id).classList.toggle("open");
+}
+
+/* =================================
+   HELPERS AND PAGE BEHAVIOR
+================================= */
+
+function escapeHTML(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function toggleMenu() {
+    document.getElementById("navLinks").classList.toggle("show");
+}
+
+document.querySelectorAll(".nav-links a").forEach(link => {
+    link.addEventListener("click", () => {
+        document.getElementById("navLinks").classList.remove("show");
+    });
+});
+
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.12 });
+
+document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+
+/* Welcome once per 10 minutes on this browser */
+function showWelcomeIfDue() {
+    const key = "signature_last_welcome";
+    const lastShown = Number(localStorage.getItem(key) || 0);
+    const now = Date.now();
+
+    if (now - lastShown >= 10 * 60 * 1000) {
+        localStorage.setItem(key, String(now));
+        const screen = document.getElementById("welcomeScreen");
+        screen.classList.add("show");
+
+        setTimeout(() => {
+            screen.classList.add("leaving");
+            setTimeout(() => screen.classList.remove("show"), 1000);
+        }, 2600);
+    }
+}
+
+/* Fade music in on entry, keep playing here, fade out and stop on exit */
+const music = document.getElementById("backgroundMusic");
+let fadeTimer = null;
+
+function fadeMusicTo(targetVolume, onComplete) {
+    clearInterval(fadeTimer);
+    const startVolume = music.volume;
+    const steps = 30;
+    const stepDuration = MUSIC_FADE_DURATION / steps;
+    let step = 0;
+
+    fadeTimer = setInterval(() => {
+        step++;
+        music.volume = Math.max(0, Math.min(1,
+            startVolume + (targetVolume - startVolume) * (step / steps)
+        ));
+
+        if (step >= steps) {
+            clearInterval(fadeTimer);
+            fadeTimer = null;
+            if (onComplete) onComplete();
+        }
+    }, stepDuration);
+}
+
+function startBackgroundMusic() {
+    if (!MUSIC_URL || MUSIC_URL === "https://share.deepstorage.dev/c2_6c709d32ea52bce91ccfccf751365491/firstaudio.wav") return;
+
+    music.src = MUSIC_URL;
+    music.volume = 0;
+    music.play().then(() => fadeMusicTo(0.7)).catch(() => {
+        /* Some browsers require a user gesture before audio can play. */
+    });
+}
+
+function stopBackgroundMusic() {
+    if (music.paused) return;
+    fadeMusicTo(0, () => {
+        music.pause();
+        music.currentTime = 0;
+    });
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopBackgroundMusic();
+    else startBackgroundMusic();
+});
+
+window.addEventListener("pagehide", stopBackgroundMusic);
+window.addEventListener("beforeunload", stopBackgroundMusic);
+
+/* INITIALIZE */
+renderChapters();
+renderEpisodes();
+showWelcomeIfDue();
+startBackgroundMusic();
+</script>
+
 </body>
 </html>
