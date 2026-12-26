@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>XCUZE — Account</title>
+
+<style>
+:root {
+  --bg: #fff;
+  --page: #f3f3f3;
+  --surface: #fff;
+  --soft: #ededed;
+  --border: #e2e2e2;
+  --text: #171717;
+  --muted: #686868;
+  --sidebar: 210px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* APP */
+
+.app {
+  min-height: 100dvh;
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+.header {
+  padding: 16px 16px 12px;
+  background: var(--bg);
+}
+
+.brand {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1.7px;
+  line-height: 1.1;
+}
+
+h2, h3 {
+  letter-spacing: -.7px;
+}
+
+main {
+  max-width: 760px;
+  padding: 12px;
+}
+
+/* PROFILE */
+
+.group {
+  padding: 3px 10px;
+  margin-bottom: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.profile {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 2px;
+  text-align: left;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--text);
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.handle {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ACCOUNT OPTIONS */
+
+.row {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 2px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+.row > svg:first-child {
+  width: 17px;
+  height: 17px;
+}
+
+.row span {
+  flex: 1;
+}
+
+.row:hover,
+.profile:hover {
+  background: var(--soft);
+}
+
+.chevron {
+  width: 15px;
+  height: 15px;
+  color: #888;
+  margin-left: auto;
+}
+
+/* SIGN OUT */
+
+.signout {
+  width: 100%;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.signout:hover {
+  background: var(--soft);
+}
+
+.footer {
+  padding: 10px 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* DIALOG */
+
+dialog {
+  width: calc(100% - 28px);
+  max-width: 370px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: white;
+  color: var(--text);
+  box-shadow: 0 10px 35px #0002;
+}
+
+dialog::backdrop {
+  background: #0005;
+  backdrop-filter: blur(3px);
+}
+
+dialog h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+dialog p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.primary {
+  padding: 10px 14px;
+  background: var(--text);
+  color: white;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* NAVIGATION */
+
+.navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #fffffff5;
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 5px 3px calc(5px + env(safe-area-inset-bottom));
+}
+
+.nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 40px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nav-link.active {
+  color: var(--text);
+}
+
+.nav-link.active svg {
+  stroke-width: 2.5;
+}
+
+/* SIDEBAR */
+
+.sidebar-tab {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 45%;
+  width: 24px;
+  height: 48px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 11px 11px 0;
+}
+
+/* DESKTOP */
+
+@media (min-width: 900px) {
+  .app {
+    padding-bottom: 20px;
+    transition: padding-left .2s ease;
+  }
+
+  .header {
+    padding: 22px 30px 14px;
+  }
+
+  main {
+    padding: 16px 30px;
+  }
+
+  .navigation {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    width: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 66px 12px 16px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    background: #f7f7f7;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .2s ease;
+  }
+
+  .navigation::before {
+    content: "XCUZE";
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .nav-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 9px 11px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .nav-link.active,
+  .nav-link:hover {
+    background: #e7e7e7;
+  }
+
+  .sidebar-tab {
+    display: grid;
+    place-items: center;
+    transition: left .2s ease;
+  }
+
+  body.sidebar-open .navigation {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  body.sidebar-open .sidebar-tab {
+    left: var(--sidebar);
+  }
+
+  body.sidebar-open .app {
+    padding-left: var(--sidebar);
+  }
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR BUTTON -->
+
+<button type="button"
+        class="sidebar-tab"
+        id="sidebarTab"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+        aria-controls="navigation">
+
+  <svg viewBox="0 0 24 24">
+    <path id="tabArrow" d="m9 5 7 7-7 7"/>
+  </svg>
+
+</button>
+
+<div class="app">
+
+  <!-- HEADER -->
+
+  <header class="header">
+    <div class="brand">XCUZE</div>
+    <h1>Account</h1>
+  </header>
+
+  <main>
+
+    <!-- PROFILE -->
+
+    <section class="group">
+
+      <button type="button"
+              class="profile"
+              id="profileButton">
+
+        <div class="avatar" id="avatar">X</div>
+
+        <div class="profile-info">
+          <div class="profile-name" id="profileName">
+            Your Account
+          </div>
+
+          <div class="handle" id="profileHandle">
+            Artist profile
+          </div>
+        </div>
+
+        <svg class="chevron" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+
+      </button>
+
+    </section>
+
+    <!-- ACCOUNT OPTIONS -->
+
+    <section class="group" id="accountOptions"></section>
+
+    <!-- PREFERENCES -->
+
+    <section class="group" id="preferences"></section>
+
+    <!-- SUPPORT -->
+
+    <section class="group" id="support"></section>
+
+    <!-- LEGAL -->
+
+    <section class="group" id="legal"></section>
+
+    <!-- CACHE -->
+
+    <section class="group">
+
+      <button type="button"
+              class="row"
+              data-feature="Clear App Cache">
+
+        <span>Clear App Cache</span>
+
+        <svg class="chevron" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+
+      </button>
+
+    </section>
+
+    <p class="footer">
+      Temporary app data. Saved projects should remain on your device.
+    </p>
+
+    <!-- SIGN OUT -->
+
+    <button type="button"
+            class="signout"
+            id="signOutButton">
+      Sign Out
+    </button>
+
+    <div class="footer">
+      XCUZE · Version 1.0
+    </div>
+
+  </main>
+
+</div>
+
+<!-- NAVIGATION -->
+
+<nav class="navigation"
+     id="navigation"
+     aria-label="Main navigation">
+
+  <a href="index.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>
+    </svg>
+    Discover
+  </a>
+
+  <a href="projects.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="9" width="16" height="12" rx="3"/>
+      <path d="M6 5h12M9 2h6"/>
+    </svg>
+    Projects
+  </a>
+
+  <a href="create.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v10M7 12h10"/>
+    </svg>
+    Create
+  </a>
+
+  <a href="beats.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 10v4M7 6v12M12 3v18M17 6v12M21 10v4"/>
+    </svg>
+    RudraVX
+  </a>
+
+  <a href="accounts.html"
+     class="nav-link active"
+     aria-current="page">
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="4"/>
+      <path d="M4 21a8 8 0 0 1 16 0"/>
+    </svg>
+
+    Account
+
+  </a>
+
+</nav>
+
+<!-- OPTION DIALOG -->
+
+<dialog id="optionDialog">
+
+  <h2 id="dialogTitle">Account</h2>
+
+  <p id="dialogMessage"></p>
+
+  <div class="dialog-actions">
+
+    <button type="button"
+            class="primary"
+            id="closeDialog">
+      Got It
+    </button>
+
+  </div>
+
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* SIDEBAR */
+
+function setSidebar(open) {
+  document.body.classList.toggle("sidebar-open", open);
+
+  $("sidebarTab").setAttribute(
+    "aria-expanded",
+    String(open)
+  );
+
+  $("tabArrow").setAttribute(
+    "d",
+    open ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"
+  );
+}
+
+$("sidebarTab").onclick = () => {
+  setSidebar(
+    !document.body.classList.contains("sidebar-open")
+  );
+};
+
+document.addEventListener("click", event => {
+  if (
+    !$("navigation").contains(event.target) &&
+    !$("sidebarTab").contains(event.target)
+  ) {
+    setSidebar(false);
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    setSidebar(false);
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (innerWidth < 900) {
+    setSidebar(false);
+  }
+});
+
+/* ICONS */
+
+const icons = {
+  person: `
+    <circle cx="12" cy="7" r="4"/>
+    <path d="M4 21a8 8 0 0 1 16 0"/>
+  `,
+
+  key: `
+    <circle cx="8" cy="12" r="4"/>
+    <path d="M12 12h9m-4 0v4m4-4v3"/>
+  `,
+
+  link: `
+    <path d="m10 14 4-4"/>
+    <path d="M8 16l-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0"/>
+    <path d="m13 8 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/>
+  `,
+
+  heart: `
+    <path d="M12 21 3 12a5 5 0 0 1 9-7 5 5 0 0 1 9 7z"/>
+  `,
+
+  card: `
+    <rect x="2" y="5" width="20" height="14" rx="3"/>
+    <path d="M2 10h20"/>
+  `,
+
+  bell: `
+    <path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4z"/>
+    <path d="M10 20h4"/>
+  `,
+
+  lock: `
+    <rect x="5" y="10" width="14" height="11" rx="2"/>
+    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+  `,
+
+  shield: `
+    <path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6z"/>
+  `,
+
+  language: `
+    <path d="M3 6h12M9 3v3c0 5-3 8-6 10
+             m2-8c2 4 5 6 9 8
+             m1 5 4-11 4 11m-7-3h6"/>
+  `,
+
+  moon: `
+    <path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12z"/>
+  `,
+
+  help: `
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 4m0 3h.01"/>
+  `,
+
+  document: `
+    <path d="M6 2h9l5 5v15H6z"/>
+    <path d="M14 2v6h6M9 12h8m-8 4h6"/>
+  `
+};
+
+/* CREATE OPTION ROWS */
+
+function addRows(container, items) {
+  items.forEach(([name, icon]) => {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "row";
+    button.dataset.feature = name;
+
+    button.innerHTML = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        ${icons[icon]}
+      </svg>
+
+      <span></span>
+
+      <svg class="chevron" viewBox="0 0 24 24"
+           aria-hidden="true">
+        <path d="m9 6 6 6-6 6"/>
+      </svg>
+    `;
+
+    button.querySelector("span").textContent = name;
+
+    $(container).append(button);
+
+  });
+}
+
+/* ACCOUNT */
+
+addRows("accountOptions", [
+  ["Account Details", "person"],
+  ["Change Password", "key"],
+  ["Linked Accounts", "link"],
+  ["Liked Posts", "heart"]
+]);
+
+/* PREFERENCES */
+
+addRows("preferences", [
+  ["Payments", "card"],
+  ["Notifications", "bell"],
+  ["Privacy", "lock"],
+  ["Security", "shield"],
+  ["Account Status", "person"],
+  ["Language", "language"],
+  ["Appearance", "moon"]
+]);
+
+/* SUPPORT */
+
+addRows("support", [
+  ["Help Center", "help"],
+  ["Report a Problem", "help"]
+]);
+
+/* LEGAL */
+
+addRows("legal", [
+  ["Terms of Use", "document"],
+  ["Privacy Policy", "document"],
+  ["Open Source Licenses", "document"]
+]);
+
+/* OPTION DIALOG */
+
+function showOption(title, message) {
+  $("dialogTitle").textContent = title;
+  $("dialogMessage").textContent = message;
+  $("optionDialog").showModal();
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-feature]");
+
+  if (!button) return;
+
+  showOption(
+    button.dataset.feature,
+    "This feature will be available when the account system is connected."
+  );
+});
+
+/* PROFILE */
+
+$("profileButton").onclick = () => {
+  showOption(
+    "Artist Profile",
+    "Your profile details will appear after sign-in."
+  );
+};
+
+/* SIGN OUT */
+
+$("signOutButton").onclick = () => {
+  window.location.replace("login.html");
+};
+
+/* CLOSE DIALOG */
+
+$("closeDialog").onclick = () => {
+  $("optionDialog").close();
+};
+</script>
+
+</body>
+</html>

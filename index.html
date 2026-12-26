@@ -1,50 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rudravaax | RudraVX</title>
-  <meta name="description" content="Explore Rudravaax, his music, projects, team and the RudraVX music ecosystem.">
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#10141c">
-  <meta name="mobile-web-app-capable" content="yes">
-  <link rel="icon" href="./images/logo0.jpeg">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
- 
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
 
-  
-<style>:root {
-  color-scheme: light;
-  font-family: Arial, Helvetica, sans-serif;
-  --page: #fff;
-  --surface: #fff;
-  --text: #17263b;
-  --muted: #63748b;
-  --blue: #2563eb;
-  --blue-dark: #1d4ed8;
-  --blue-light: #e8f1ff;
-  --border: #dce6f0;
-  --shadow: 0 12px 32px rgba(35, 70, 120, .09);
+<title>XCUZE — Discover</title>
+
+<style>
+:root {
+  --bg: #fff;
+  --surface: #f3f3f3;
+  --border: #e2e2e2;
+  --text: #171717;
+  --muted: #686868;
+  --accent: #171717;
+  --accent-soft: #ededed;
+  --sidebar: 210px;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-  background: #fff;
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-body {
-  min-height: 100vh;
-  margin: 0;
-  overflow-x: hidden;
-  color: var(--text);
-  background: #fff;
-  font-family: Arial, Helvetica, sans-serif;
-  line-height: 1.65;
-  user-select: none;
+button, input, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
 }
 
 a {
@@ -52,1476 +48,1797 @@ a {
   text-decoration: none;
 }
 
-img {
-  display: block;
-  max-width: 100%;
+[hidden] {
+  display: none !important;
 }
 
-button,
-input {
-  font: inherit;
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
 }
 
-.container {
-  width: min(1160px, calc(100% - 40px));
-  margin-inline: auto;
+/* APP */
+
+.app {
+  min-height: 100dvh;
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
 }
 
-/* Header and navigation */
-.site-header {
-  position: sticky;
-  z-index: 50;
-  top: 0;
-  background: #fff;
-  border-bottom: 1px solid var(--border);
-}
-
-.navbar {
-  position: relative;
-  min-height: 76px;
+.header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  padding: 16px 16px 12px;
 }
 
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
   color: var(--text);
-  font-size: 1.1rem;
+  font-size: 10px;
   font-weight: 800;
+  letter-spacing: 2px;
 }
 
-.logo {
-  width: 46px;
-  height: 46px;
-  object-fit: cover;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.nav-links a {
-  padding: 10px 13px;
-  border-radius: 9px;
-  color: #46566a;
-  font-size: .84rem;
-  font-weight: 600;
-  transition: background .18s ease, color .18s ease;
-}
-
-.nav-links a:hover,
-.nav-links a.active {
-  color: var(--blue-dark);
-  background: var(--blue-light);
-}
-
-.nav-links .nav-contact {
-  color: #fff;
-  background: var(--blue);
-}
-
-.nav-links .nav-contact:hover {
-  color: #fff;
-  background: var(--blue-dark);
-}
-
-.menu-toggle,
-.menu-icon {
-  display: none;
-}
-
-/* VPlay and VX Tunes cards */
-.ecosystem-shortcuts {
-  padding: 24px 0 10px;
-  background: #fff;
-}
-
-.ecosystem-shortcuts-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.ecosystem-shortcut-card {
-  position: relative;
-  isolation: isolate;
-  min-height: 190px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: #fff;
-  color: var(--text);
-  animation:
-    card-enter .5s ease both,
-    card-float 7s ease-in-out .5s infinite;
-  transition: border-color .2s ease, box-shadow .2s ease;
-}
-
-.ecosystem-shortcut-card:nth-child(2) {
-  animation-delay: .12s, .62s;
-}
-
-.ecosystem-shortcut-card img {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ecosystem-shortcut-card::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  content: "";
-  background: linear-gradient(
-    0deg,
-    rgba(10, 18, 30, .82),
-    rgba(10, 18, 30, .03) 85%
-  );
-}
-
-.ecosystem-shortcut-card:hover {
-  border-color: #8bb4fa;
-  box-shadow: var(--shadow);
-}
-
-.ecosystem-shortcut-card:active {
-  scale: .98;
-}
-
-.ecosystem-shortcut-card:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 3px;
-}
-
-.ecosystem-shortcut-label {
-  margin-bottom: 5px;
-  color: rgba(255, 255, 255, .84);
-  font-size: .72rem;
+h1 {
+  font-size: 32px;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: -1.7px;
+  margin: 4px 0 0;
+  line-height: 1.1;
 }
 
-.ecosystem-shortcut-title {
-  margin: 0;
-  color: #fff;
-  font-size: clamp(1.35rem, 3vw, 2rem);
-  font-weight: 800;
-  letter-spacing: .5px;
+h2, h3 {
+  letter-spacing: -.7px;
 }
 
-.ecosystem-shortcut-arrow {
-  position: absolute;
-  top: 14px;
-  right: 16px;
+main {
+  padding: 0 16px;
+  max-width: 1050px;
+  margin: auto;
+}
+
+.circle-button {
   width: 36px;
   height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, .6);
   border-radius: 50%;
-  background: rgba(20, 30, 45, .4);
-  color: #fff;
-  font-size: 1.1rem;
+  background: var(--surface);
 }
 
-/* Opening blur and fade */
-.opening-shade {
-  position: fixed;
-  z-index: 9999;
-  inset: 0;
-  background: rgba(0, 0, 0, .62);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity .55s ease;
-}
+/* DISCOVER ACTIONS */
 
-body.is-opening > .site-header,
-body.is-opening > .ecosystem-shortcuts,
-body.is-opening > main,
-body.is-opening > .site-footer {
-  filter: blur(4px);
-  opacity: .7;
-  transition: filter .55s ease, opacity .55s ease;
-}
-
-body.is-ready > .site-header,
-body.is-ready > .ecosystem-shortcuts,
-body.is-ready > main,
-body.is-ready > .site-footer {
-  filter: none;
-  opacity: 1;
-}
-
-body.is-ready .opening-shade {
-  opacity: 0;
-}
-
-/* Hero */
-.hero {
-  position: relative;
-  overflow: hidden;
-  padding: 86px 0 76px;
-  background: #fff;
-}
-
-.hero-grid {
+.actions {
   display: grid;
-  grid-template-columns: 1.12fr .88fr;
-  align-items: center;
-  gap: 56px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 14px;
 }
 
-.eyebrow {
-  display: inline-block;
-  color: var(--blue);
-  font-size: .7rem;
-  font-weight: 800;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
-}
-
-.hero h1 {
-  max-width: 700px;
-  margin: 18px 0;
-  font-size: clamp(38px, 6vw, 68px);
-  line-height: 1.08;
-  letter-spacing: -2.5px;
-}
-
-.gradient-text,
-.accent {
-  color: var(--blue);
-}
-
-.hero-description,
-.section-heading > p,
-.about-copy p,
-.upcoming-content > p,
-.contact-panel p {
-  color: var(--muted);
-  line-height: 1.8;
-}
-
-.hero-description {
-  max-width: 620px;
-  font-size: 1rem;
-}
-
-.hero-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 27px;
-}
-
-.btn {
-  min-height: 48px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 0 20px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  font-size: .88rem;
-  font-weight: 700;
-  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
-}
-
-.btn:hover {
-  transform: translateY(-2px);
-}
-
-.btn-primary {
-  color: #fff;
-  background: var(--blue);
-  box-shadow: 0 8px 22px rgba(37, 99, 235, .19);
-}
-
-.btn-primary:hover {
-  background: var(--blue-dark);
-}
-
-.btn-secondary {
-  color: var(--blue-dark);
-  background: #fff;
-  border-color: var(--border);
-}
-
-.btn-secondary:hover {
-  background: #f7faff;
-  border-color: #a9c8f7;
-}
-
-.btn-light {
-  color: var(--blue-dark);
-  background: #fff;
-  border-color: var(--border);
-}
-
-.hero-highlights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  margin-top: 36px;
-}
-
-.hero-highlights div {
-  display: grid;
-  gap: 3px;
-}
-
-.hero-highlights strong {
-  font-size: .85rem;
-}
-
-.hero-highlights span,
-.small-label {
-  color: var(--muted);
-  font-size: .72rem;
-}
-
-/* Hero artist card */
-.hero-visual {
-  position: relative;
-  min-height: 390px;
-  display: grid;
-  place-items: center;
-}
-
-.hero-glow {
-  position: absolute;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  background: #fff;
-}
-
-.hero-card {
-  position: relative;
-  z-index: 1;
-  width: min(330px, 85%);
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 20px 55px rgba(43, 71, 99, .13);
-  transform: rotate(2deg);
-  animation: card-float 8s ease-in-out infinite;
-}
-
-.hero-card-top,
-.hero-card-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.hero-card-top {
-  color: var(--muted);
-  font-size: .65rem;
-  font-weight: 800;
-  letter-spacing: 1.4px;
-}
-
-.status-dot {
-  width: 9px;
-  height: 9px;
-  margin-right: auto;
-  border-radius: 50%;
-  background: #3b82f6;
-}
-
-.hero-logo {
-  width: 100%;
-  aspect-ratio: 1;
-  display: block;
-  margin: 17px 0;
-  object-fit: cover;
-  border-radius: 16px;
-  background: #fff;
-}
-
-.hero-card-bottom h2 {
-  margin: 5px 0 0;
-  color: var(--text);
-  font-size: 1.3rem;
-}
-
-.hero-symbol {
-  color: var(--blue);
-  font-size: 1rem;
-  font-weight: 900;
-}
-
-.floating-tag {
-  position: absolute;
-  z-index: 2;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--blue-dark);
-  box-shadow: var(--shadow);
-  font-size: .75rem;
-  font-weight: 700;
-}
-
-.tag-one {
-  top: 48px;
-  right: 0;
-}
-
-.tag-two {
-  bottom: 48px;
-  left: 0;
-}
-
-/* Shared sections */
-.section {
-  padding: 78px 0;
-  background: #fff;
-}
-
-.about-section,
-.ecosystem-section,
-.contact-section {
-  background: #fff;
-}
-
-.section-heading {
-  max-width: 690px;
-  margin: 0 auto 38px;
-  text-align: center;
-}
-
-.section-heading h2,
-.contact-panel h2 {
-  margin: 12px 0;
-  color: var(--text);
-  font-size: clamp(30px, 4vw, 43px);
-  line-height: 1.15;
-  letter-spacing: -1.3px;
-}
-
-.section-heading > p {
-  margin: 0;
-}
-
-/* About panel */
-.about-panel {
-  display: grid;
-  grid-template-columns: .72fr 1.28fr;
-  gap: 42px;
-  padding: clamp(24px, 5vw, 48px);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: var(--shadow);
-  animation: card-float 9s ease-in-out infinite;
-}
-
-.about-mark {
-  min-height: 250px;
+.action {
+  min-height: 68px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   border: 1px solid var(--border);
-  border-radius: 18px;
-  background: #fff;
-  color: var(--blue-dark);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 650;
 }
 
-.about-mark > span {
-  font-size: clamp(52px, 8vw, 84px);
-  font-weight: 900;
-  letter-spacing: -5px;
-}
-
-.about-mark-line {
-  width: 54px;
-  height: 3px;
-  margin: 9px 0;
-  border-radius: 5px;
-  background: var(--blue);
-}
-
-.about-mark small {
-  color: var(--muted);
-  font-size: .63rem;
-  font-weight: 800;
-  letter-spacing: 1.7px;
-}
-
-.about-copy h3 {
-  margin: 0 0 14px;
+.action svg {
+  width: 22px;
+  height: 22px;
   color: var(--text);
-  font-size: 1.5rem;
 }
 
-.about-copy p {
-  margin: 0 0 13px;
-  font-size: .88rem;
+.action:active {
+  transform: scale(.97);
 }
 
-.skill-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
+.section-title {
+  font-size: 21px;
+  margin: 16px 0 11px;
 }
 
-.skill-tags span {
-  padding: 8px 11px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--blue-dark);
-  font-size: .7rem;
-  font-weight: 700;
-}
+/* POSTS */
 
-/* Upcoming project */
-.upcoming-panel {
+.feed {
   display: grid;
-  grid-template-columns: 1fr .9fr;
-  align-items: center;
-  gap: 35px;
-  padding: clamp(28px, 5vw, 55px);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 25px;
-  background: #fff;
-  box-shadow: var(--shadow);
-  animation: card-float 10s ease-in-out infinite;
-}
-
-.upcoming-content h2 {
-  margin: 17px 0;
-  color: var(--text);
-  font-size: clamp(34px, 5vw, 56px);
-  line-height: 1;
-  letter-spacing: -2px;
-}
-
-.chapter-text {
-  display: block;
-  margin-top: 10px;
-  color: var(--blue);
-  font-size: .42em;
-  letter-spacing: 2px;
-}
-
-.release-date {
-  display: flex;
-  align-items: center;
   gap: 12px;
-  margin: 22px 0;
 }
 
-.release-icon {
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: #fff;
-  color: var(--blue);
-}
-
-.release-date div {
-  display: grid;
-  gap: 4px;
-}
-
-.release-date small {
-  color: var(--muted);
-  font-size: .63rem;
-}
-
-.release-date strong {
-  color: var(--blue-dark);
-  font-size: .75rem;
-}
-
-.upcoming-art {
-  position: relative;
-  min-height: 330px;
-  display: grid;
-  place-items: center;
-}
-
-.signature-art {
-  position: relative;
-  z-index: 1;
-  width: min(290px, 90%);
-  min-height: 290px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 7px solid #fff;
-  border-radius: 22px;
-  background: var(--blue);
-  box-shadow: 0 18px 40px rgba(37, 99, 235, .16);
-  color: #fff;
-  text-align: center;
-  transform: rotate(-3deg);
-}
-
-.art-small,
-.art-bottom {
-  color: #e8f1ff;
-  font-size: .58rem;
-  font-weight: 700;
-  letter-spacing: 1.8px;
-}
-
-.signature-art h3 {
-  margin: 18px 0 5px;
-  font-size: 2.25rem;
-}
-
-.art-chapter {
-  color: #e8f1ff;
-  font-size: .75rem;
-  letter-spacing: 2px;
-}
-
-.art-divider {
-  width: 42px;
-  height: 2px;
-  margin: 20px 0;
-  background: #fff;
-}
-
-.art-orbit {
-  position: absolute;
-  width: 270px;
-  height: 270px;
-  border: 1px solid #dce6f0;
-  border-radius: 50%;
-}
-
-.orbit-two {
-  width: 330px;
-  height: 330px;
-}
-
-/* Service cards */
-.service-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 17px;
-}
-
-.service-card {
-  position: relative;
-  min-height: 230px;
-  padding: 24px;
+.post {
   border: 1px solid var(--border);
   border-radius: 17px;
-  background: #fff;
-  color: var(--text);
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-  animation: card-float 8s ease-in-out infinite;
+  padding: 12px;
+  background: white;
+  box-shadow: 0 3px 10px #00000008;
+  min-width: 0;
 }
 
-.service-card:nth-child(3n + 2) { animation-delay: -2s; }
-.service-card:nth-child(3n) { animation-delay: -4s; }
-
-.service-card:hover {
-  transform: translateY(-4px);
-  border-color: #9bbcf4;
-  box-shadow: var(--shadow);
+.artist-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.service-icon {
-  width: 43px;
-  height: 43px;
+.artist-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 0;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: #fff;
-  color: var(--blue);
-  font-size: 1.2rem;
+  border-radius: 50%;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  filter: grayscale(1) brightness(.65);
 }
 
-.service-number {
-  position: absolute;
-  top: 27px;
-  right: 24px;
-  color: #8ba5c8;
-  font-size: .7rem;
+.artist-name {
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.follow {
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  background: var(--text);
+}
+
+.follow.following {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* ARTWORK */
+
+.artwork {
+  margin-top: 10px;
+  height: 125px;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #eeeeee, #bdbdbd);
+  filter: grayscale(1);
+}
+
+.vinyl {
+  width: 102px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: repeating-radial-gradient(
+    circle,
+    #171717 0px,
+    #353535 1px,
+    #171717 3px,
+    #292929 4px
+  );
+  box-shadow: 0 4px 12px #0004;
+}
+
+.vinyl-center {
+  width: 40%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eeeeee;
+  color: #171717;
+  font-size: 7px;
   font-weight: 800;
 }
 
-.service-card h3 {
-  margin: 18px 0 8px;
-  color: var(--text);
-  font-size: 1.05rem;
+.track-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.6px;
+  margin: 11px 0 3px;
 }
 
-.service-card p {
-  margin: 0 0 16px;
+audio {
+  width: 100%;
+  height: 36px;
+  margin-top: 9px;
+}
+
+/* SOCIAL ACTIONS */
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 9px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.post-action {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--muted);
-  font-size: .82rem;
-  line-height: 1.7;
+  font-size: 12px;
+  padding: 5px 3px;
 }
 
-.service-link {
-  color: var(--blue);
-  font-size: .75rem;
+.post-action svg {
+  width: 17px;
+  height: 17px;
+}
+
+.liked {
+  color: var(--text);
+}
+
+.liked svg {
+  fill: var(--text);
+}
+
+/* SEARCH */
+
+.search {
+  margin-bottom: 12px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* NOTICES */
+
+.notice {
+  padding: 13px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.notice h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+
+.notice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* DIALOGS */
+
+dialog {
+  width: calc(100% - 28px);
+  max-width: 390px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: white;
+  color: var(--text);
+  padding: 17px;
+  box-shadow: 0 12px 40px #0002;
+}
+
+dialog::backdrop {
+  background: #0005;
+  backdrop-filter: blur(3px);
+}
+
+dialog h2 {
+  font-size: 20px;
+}
+
+dialog p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+}
+
+.dialog-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 20px;
+}
+
+.primary {
+  background: var(--text);
+  color: white;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
   font-weight: 700;
 }
 
-/* Contact */
-.contact-section {
-  padding: 35px 0 80px;
-  background: #fff;
+/* SUBMISSION */
+
+.submit-links {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.contact-panel {
+.contact {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 25px;
-  padding: clamp(25px, 5vw, 45px);
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 21px;
-  background: #fff;
-  box-shadow: var(--shadow);
-  animation: card-float 10s ease-in-out infinite;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.contact-panel h2 {
-  margin: 10px 0;
-  font-size: clamp(24px, 4vw, 36px);
+.contact svg {
+  width: 19px;
+  height: 19px;
 }
 
-.contact-panel p {
-  max-width: 620px;
-  margin: 0;
-  color: var(--muted);
+.contact svg path {
+  stroke: var(--text);
 }
 
-/* Footer stays white */
-.site-footer {
-  border-top: 1px solid var(--border);
-  background: #fff;
-  color: var(--text);
+/* COMMENTS */
+
+.comment {
+  background: var(--surface);
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
 }
 
-.footer-main {
+.comment p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+/* NAVIGATION */
+
+.navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
   display: grid;
-  grid-template-columns: 1.3fr .8fr .8fr;
-  gap: 45px;
-  padding-top: 52px;
-  padding-bottom: 42px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #fffffff5;
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 5px 3px calc(5px + env(safe-area-inset-bottom));
 }
 
-.site-footer .brand,
-.site-footer .accent {
-  color: var(--blue-dark);
-}
-
-.footer-brand p {
-  max-width: 300px;
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: .82rem;
-  line-height: 1.7;
-}
-
-.footer-column {
+.nav-link {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 11px;
-}
-
-.footer-column h3 {
-  margin: 4px 0 8px;
-  color: var(--text);
-  font-size: .88rem;
-}
-
-.footer-column a,
-.footer-bottom a {
-  color: var(--muted);
-  font-size: .76rem;
-  transition: color .18s ease;
-}
-
-.footer-column a:hover,
-.footer-bottom a:hover {
-  color: var(--blue);
-}
-
-.footer-bottom {
-  border-top: 1px solid var(--border);
-  background: #fff;
-}
-
-.footer-bottom-inner {
-  min-height: 55px;
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-}
-
-.footer-bottom p {
+  justify-content: center;
+  gap: 3px;
+  min-height: 40px;
+  font-size: 9px;
+  font-weight: 600;
   color: var(--muted);
-  font-size: .7rem;
 }
 
-/* Card movement and page fade */
-@keyframes card-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.nav-link.active {
+  color: var(--text);
 }
 
-@keyframes card-float {
-  0%, 100% { translate: 0 0; }
-  25% { translate: 2px -3px; }
-  50% { translate: 0 -6px; }
-  75% { translate: -2px -2px; }
+.nav-link.active svg {
+  stroke-width: 2.4;
 }
 
-/* Tablet and mobile */
-@media (max-width: 900px) {
-  .container {
-    width: min(100% - 32px, 760px);
-  }
+.sidebar-tab {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 45%;
+  width: 24px;
+  height: 48px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 11px 11px 0;
+}
 
-  .menu-icon {
-    width: 42px;
-    height: 42px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: #fff;
-    cursor: pointer;
-  }
+/* TABLET */
 
-  .menu-icon span {
-    width: 18px;
-    height: 2px;
-    border-radius: 5px;
-    background: var(--text);
-  }
-
-  .nav-links {
-    position: absolute;
-    top: 76px;
-    left: 0;
-    right: 0;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 3px;
-    padding: 10px 16px 16px;
-    border: 1px solid var(--border);
-    border-top: 0;
-    background: #fff;
-  }
-
-  .menu-toggle:checked ~ .nav-links {
-    display: flex;
-  }
-
-  .hero-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 28px;
-  }
-
-  .about-panel {
-    grid-template-columns: .8fr 1.2fr;
-    gap: 25px;
-  }
-
-  .upcoming-panel {
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-
-  .service-grid {
+@media (min-width: 650px) {
+  .feed {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .actions {
+    grid-template-columns: repeat(2, 160px);
+  }
 }
 
-@media (max-width: 680px) {
-  .container {
-    width: min(100% - 30px, 560px);
+/* DESKTOP */
+
+@media (min-width: 900px) {
+  .app {
+    padding-bottom: 20px;
+    transition: padding-left .2s ease;
   }
 
-  .ecosystem-shortcuts {
-    padding: 17px 0 6px;
+  .header {
+    padding: 22px 30px 14px;
   }
 
-  .ecosystem-shortcuts-grid {
+  main {
+    padding: 0 30px;
+    margin: 0;
+  }
+
+  .navigation {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    width: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 66px 12px 16px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    background: #f7f7f7;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .2s ease;
+  }
+
+  .navigation::before {
+    content: "XCUZE";
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .nav-link {
+    flex-direction: row;
+    justify-content: flex-start;
     gap: 10px;
+    padding: 9px 11px;
+    font-size: 14px;
+    border-radius: 10px;
   }
 
-  .ecosystem-shortcut-card {
-    min-height: 145px;
-    padding: 12px;
-    border-radius: 14px;
+  .nav-link.active {
+    background: #e7e7e7;
   }
 
-  .ecosystem-shortcut-arrow {
-    top: 9px;
-    right: 10px;
-    width: 30px;
-    height: 30px;
+  .nav-link:hover {
+    background: #ededed;
   }
 
-  .hero {
-    padding: 58px 0 48px;
+  .sidebar-tab {
+    display: grid;
+    place-items: center;
+    transition: left .2s ease;
   }
 
-  .hero-grid,
-  .about-panel,
-  .upcoming-panel {
-    grid-template-columns: 1fr;
+  body.sidebar-open .navigation {
+    transform: translateX(0);
+    visibility: visible;
   }
 
-  .hero-content {
-    text-align: center;
+  body.sidebar-open .sidebar-tab {
+    left: var(--sidebar);
   }
 
-  .hero-description {
-    margin-inline: auto;
-  }
-
-  .hero-buttons,
-  .hero-highlights {
-    justify-content: center;
-  }
-
-  .hero-visual {
-    min-height: 340px;
-  }
-
-  .hero-card {
-    width: min(310px, 88%);
-  }
-
-  .hero-logo {
-    max-height: 250px;
-  }
-
-  .tag-one { right: 0; }
-  .tag-two { left: 0; }
-
-  .section {
-    padding: 60px 0;
-  }
-
-  .about-panel {
-    gap: 24px;
-  }
-
-  .about-mark {
-    min-height: 190px;
-  }
-
-  .upcoming-content {
-    text-align: center;
-  }
-
-  .upcoming-art {
-    min-height: 300px;
-  }
-
-  .service-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .service-card {
-    min-height: 210px;
-  }
-
-  .contact-panel {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .footer-main {
-    grid-template-columns: 1fr 1fr;
-    gap: 30px 20px;
-  }
-
-  .footer-brand {
-    grid-column: 1 / -1;
+  body.sidebar-open .app {
+    padding-left: var(--sidebar);
   }
 }
 
-@media (max-width: 420px) {
-  .hero h1 {
-    font-size: clamp(2.3rem, 11vw, 3.2rem);
-    letter-spacing: -1.5px;
-  }
-
-  .hero-highlights {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-
-  .footer-main {
-    grid-template-columns: 1fr;
-  }
-
-  .footer-brand {
-    grid-column: auto;
-  }
-
-  .footer-bottom-inner {
-    align-items: flex-start;
-    flex-direction: column;
-    justify-content: center;
-    padding-block: 12px;
-  }
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
+  * {
+    transition: none !important;
   }
-}</style>
- 
+}
+</style>
 </head>
 
-<body class="is-opening">
-  <div class="opening-shade" aria-hidden="true"></div>
+<body>
 
-  <!-- HEADER -->
-  <header class="site-header">
-    <div class="container navbar">
-      <a href="index.html" class="brand">
-        <img src="images/logo0.jpeg" alt="RudraVX Logo" class="logo">
-      </a>
+<!-- Desktop sidebar tab -->
 
-      <a href="suzu.html">Ask <b>SUZU</b></a>
+<button class="sidebar-tab"
+        id="sidebarTab"
+        aria-label="Toggle navigation"
+        aria-expanded="false">
 
-      <input type="checkbox" id="menu-toggle" class="menu-toggle">
-      
+  <svg viewBox="0 0 24 24">
+    <path id="tabArrow" d="m9 5 7 7-7 7"/>
+  </svg>
 
-      
+</button>
+
+
+<!-- Main application -->
+
+<div class="app">
+
+  <header class="header">
+
+    <div>
+      <div class="brand">XCUZE</div>
+      <h1>Discover</h1>
+    </div>
+
+    <button class="circle-button"
+            id="searchButton"
+            aria-label="Search artists">
+
+      <svg viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="m16 16 5 5"/>
+      </svg>
+
+    </button>
+
   </header>
 
-  <!-- VPLAY AND VX TUNES CARDS -->
-  <section class="ecosystem-shortcuts" aria-label="RudraVX apps">
-    <div class="container ecosystem-shortcuts-grid">
-      <a href="vplay.html" class="ecosystem-shortcut-card" aria-label="Open VPlay">
-        <img src="images/vplay-card.jpeg" alt="" loading="lazy" decoding="async">
-        <span class="ecosystem-shortcut-arrow" aria-hidden="true">↗</span>
-        <span class="ecosystem-shortcut-label">WATCH MOVIES, WEB-SERIES AND MORE ON</span>
-        <h2 class="ecosystem-shortcut-title">VX PLAY</h2>
-      </a>
-
-      <a href="play.html" class="ecosystem-shortcut-card" aria-label="Open VX Tunes">
-        <img src="images/vx-tunes-card.jpeg" alt="" loading="lazy" decoding="async">
-        <span class="ecosystem-shortcut-arrow" aria-hidden="true">↗</span>
-        <span class="ecosystem-shortcut-label">LISTEN RUDRAVAAX's NEW OUTS</span>
-        <h2 class="ecosystem-shortcut-title">VX TUNES</h2>
-      </a>
-    </div>
-  </section>
-
   <main>
-    <!-- HERO SECTION -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <span class="eyebrow">MUSIC • CREATIVITY • INNOVATION</span>
 
-          <h1>
-            Meet <span class="gradient-text">Rudravaax.</span>
-            <br>
-            Enter the RudraVX Universe.
-          </h1>
+    <input type="search"
+           id="searchInput"
+           class="search"
+           placeholder="Search artists, tracks or genres"
+           aria-label="Search artists, tracks or genres"
+           hidden>
 
-          <p class="hero-description">
-            An independent music artist, rapper, producer, lyricist
-            and composer building a creative universe through sound,
-            originality and vision.
-          </p>
 
-          <div class="hero-buttons">
-            <a href="latestrelease.html" class="btn btn-primary">
-              Explore Music <span>↗</span>
-            </a>
-            <a href="UpcomingProject.html" class="btn btn-secondary">
-              Upcoming Project
-            </a>
-          </div>
+    <!-- Discover actions -->
 
-          <div class="hero-highlights">
-            <div>
-              <strong>Independent</strong>
-              <span>Artist Identity</span>
-            </div>
-            <div>
-              <strong>RudraVX</strong>
-              <span>Creative Ecosystem</span>
-            </div>
-            <div>
-              <strong>Original</strong>
-              <span>Sound &amp; Vision</span>
-            </div>
-          </div>
-        </div>
+    <section class="actions">
 
-        <div class="hero-visual">
-          <div class="hero-glow"></div>
-          <div class="hero-card">
-            <div class="hero-card-top">
-              <span class="status-dot"></span>
-              <span>THE ARTIST</span>
-            </div>
+      <button class="action" id="newPost">
 
-            <img src="images/logo1.png" alt="Rudravaax" class="hero-logo">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3v18M3 12h18"/>
+        </svg>
 
-            <div class="hero-card-bottom">
-              <div>
-                <span class="small-label">ARTIST</span>
-                <h2>Rudravaax</h2>
-              </div>
-              <span class="hero-symbol">RVX</span>
-            </div>
-          </div>
+        New Post
 
-          <div class="floating-tag tag-one">Music Production</div>
-          <div class="floating-tag tag-two">Independent Vision</div>
-        </div>
-      </div>
+      </button>
+
+      <button class="action" id="openMic">
+
+        <svg viewBox="0 0 24 24">
+          <rect x="9" y="2"
+                width="6" height="13" rx="3"/>
+          <path d="M5 11a7 7 0 0 0 14 0"/>
+          <path d="M12 18v4m-4 0h8"/>
+        </svg>
+
+        Open Mic
+
+      </button>
+
     </section>
 
-    <!-- ABOUT RUDRAVAAX -->
-    <section class="section about-section" id="about">
-      <div class="container">
-        <div class="section-heading">
-          <span class="eyebrow">THE STORY BEHIND THE SOUND</span>
-          <h2>About <span class="accent">Rudravaax</span></h2>
-          <p>An artist's identity is more than a name. It is a sound, a vision and a journey.</p>
-        </div>
 
-        <div class="about-panel">
-          <div class="about-mark">
-            <span>RVX</span>
-            <div class="about-mark-line"></div>
-            <small>INDEPENDENT MUSIC</small>
-          </div>
+    <!-- Distribution announcement -->
 
-          <div class="about-copy">
-            <h3>Music without creative boundaries.</h3>
+   
 
-            <p>
-              Rudravaax, also known as Nishant Malik, is an independent
-              music artist working across rap, songwriting, music production,
-              composition and audio engineering.
-            </p>
 
-            <p>
-              His creative direction brings together elements of Hip-Hop,
-              Trap, Pop, Reggaeton and EDM. His approach focuses on building
-              energetic sounds, memorable hooks and a distinct musical identity.
-            </p>
+    <h2 class="section-title">Today's Hot</h2>
 
-            <p>
-              As a rapper, lyricist and producer, Rudravaax explores different
-              sounds while developing his own artistic style. The aim is to
-              create music that feels original, expressive and made to be experienced.
-            </p>
+    <section class="feed"
+             id="feed"
+             aria-label="Artist feed"></section>
 
-            <p>
-              RudraVX is the wider creative ecosystem built around this vision,
-              connecting music production, mixing and mastering, distribution,
-              collaboration and artist-focused services.
-            </p>
+    <p class="muted"
+       id="status"
+       role="status"></p>
 
-            <div class="skill-tags">
-              <span>Rapper</span>
-              <span>Lyricist</span>
-              <span>Music Producer</span>
-              <span>Composer</span>
-              <span>Mixing &amp; Mastering</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- UPCOMING PROJECT -->
-    <section class="section upcoming-section" id="upcoming">
-      <div class="container">
-        <div class="upcoming-panel">
-          <div class="upcoming-content">
-            <span class="eyebrow">An Exclusive Content</span>
-
-            <h2>
-              SIGNATURE
-              <span class="chapter-text">CHAPTER ONE</span>
-            </h2>
-
-            <p>
-              A new chapter in the Rudravaax journey. Discover the project,
-              explore updates and stay connected as the Signature era unfolds.
-            </p>
-
-            <div class="release-date">
-              <span class="release-icon">✦</span>
-              <div>
-                <small>NOW IT'S</small>
-                <strong>EXCLUSIVELY LIVE</strong>
-              </div>
-            </div>
-
-            <a href="index.html" class="btn btn-light">
-              Listen Now <span>↗</span>
-            </a>
-          </div>
-
-          <div class="upcoming-art">
-            <div class="art-orbit orbit-one"></div>
-            <div class="art-orbit orbit-two"></div>
-
-            <div class="signature-art">
-              <span class="art-small">RUDRAVAAX PRESENTS</span>
-              <h3>SIGNATURE</h3>
-              <span class="art-chapter">CHAPTER ONE</span>
-              <div class="art-divider"></div>
-              <span class="art-bottom">A NEW CHAPTER BEGINS</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- RUDRAVX ECOSYSTEM -->
-    <section class="section ecosystem-section" id="ecosystem">
-      <div class="container">
-        <div class="section-heading">
-          <span class="eyebrow">MORE THAN MUSIC</span>
-          <h2>The RudraVX <span class="accent">Ecosystem</span></h2>
-          <p>
-            Creative services and artist-focused support built around the
-            journey of making and releasing music.
-          </p>
-        </div>
-
-        <div class="service-grid">
-          <a href="musicproduction.html" class="service-card">
-            <div class="service-icon">♫</div>
-            <span class="service-number">01</span>
-            <h3>Music Production</h3>
-            <p>Build your sound with beats, arrangements and creative production.</p>
-            <span class="service-link">Explore service ↗</span>
-          </a>
-
-          <a href="mixingmastering.html" class="service-card">
-            <div class="service-icon">≋</div>
-            <span class="service-number">02</span>
-            <h3>Mixing &amp; Mastering</h3>
-            <p>Shape your tracks with audio mixing and mastering services.</p>
-            <span class="service-link">Explore service ↗</span>
-          </a>
-
-          <a href="audiodistribution.html" class="service-card">
-            <div class="service-icon">◉</div>
-            <span class="service-number">03</span>
-            <h3>Audio Distribution</h3>
-            <p>Prepare and distribute music to supported digital platforms.</p>
-            <span class="service-link">Explore service ↗</span>
-          </a>
-
-          <a href="videodistribution.html" class="service-card">
-            <div class="service-icon">▶</div>
-            <span class="service-number">04</span>
-            <h3>Video Distribution</h3>
-            <p>Get support for distributing eligible music video projects.</p>
-            <span class="service-link">Explore service ↗</span>
-          </a>
-
-          <a href="foundation.html" class="service-card">
-            <div class="service-icon">✦</div>
-            <span class="service-number">05</span>
-            <h3>Foundation</h3>
-            <p>Discover Foundation initiatives and artist development opportunities.</p>
-            <span class="service-link">Explore service ↗</span>
-          </a>
-
-          <a href="agreement.html" class="service-card">
-            <div class="service-icon">§</div>
-            <span class="service-number">06</span>
-            <h3>Label–Artist Partnership</h3>
-            <p>Explore partnership information, expectations and agreement details.</p>
-            <span class="service-link">Explore service ↗</span>
-          </a>
-
-          <a href="collaboration.html" class="service-card">
-            <div class="service-icon">⤳</div>
-            <span class="service-number">07</span>
-            <h3>Collaboration</h3>
-            <p>Connect around creative ideas and potential music projects.</p>
-            <span class="service-link">Explore service ↗</span>
-          </a>
-
-          <a href="advertising.html" class="service-card">
-            <div class="service-icon">↗</div>
-            <span class="service-number">08</span>
-            <h3>Advertising &amp; Marketing</h3>
-            <p>Explore promotional support for music and creative projects.</p>
-            <span class="service-link">Explore service ↗</span>
-          </a>
-
-          <a href="artist-license.html" class="service-card">
-            <div class="service-icon">♧</div>
-            <span class="service-number">09</span>
-            <h3>Artist Licence</h3>
-            <p>Read about artist licensing and the relevant terms before applying.</p>
-            <span class="service-link">Explore service ↗</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT CTA -->
-    <section class="contact-section">
-      <div class="container">
-        <div class="contact-panel">
-          <div>
-            <span class="eyebrow">LET'S CONNECT</span>
-            <h2>Have an idea? Let's create something.</h2>
-            <p>
-              For enquiries, collaborations and service-related questions,
-              get in touch with RudraVX.
-            </p>
-          </div>
-
-          <a href="contact.html" class="btn btn-light">
-            Contact RudraVX <span>↗</span>
-          </a>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container footer-main">
-      <div class="footer-brand">
-        <a href="index.html" class="brand">
-          <img src="images/logo.jpeg" alt="RudraVX Logo" class="logo">
-          <span>Rudra<span class="accent">VX</span></span>
-        </a>
-        <p>An independent creative ecosystem connecting music, artists and ideas.</p>
-      </div>
+</div>
 
-      <div class="footer-column">
-        <h3>Explore</h3>
-        <a href="index.html">Home</a>
-        <a href="latestrelease.html">Listen To The Rudravaax</a>
-        <a href="UpcomingProject.html">Upcoming Project</a>
-        <a href="#team">Our Team</a>
-        <a href="terms.html">Terms &amp; Conditions</a>
-      </div>
 
-      <div class="footer-column">
-        <h3>Connect</h3>
-        <a href="https://open.spotify.com/artist/3sgUsWlgqaJd4UVsHtQyso" target="_blank" rel="noopener noreferrer">Spotify</a>
-        <a href="https://www.youtube.com/@rudravaax" target="_blank" rel="noopener noreferrer">YouTube</a>
-        <a href="https://www.instagram.com/rudravvaax/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="mailto:rudravaax@gmail.com">Email Us</a>
-      </div>
-    </div>
+<!-- Navigation -->
 
-    <div class="footer-bottom">
-      <div class="container footer-bottom-inner">
-        <p>© <span id="current-year">2026</span> Rudravaax / RudraVX. All rights reserved.</p>
-        <a href="contact.html">Contact</a>
-      </div>
-    </div>
-  </footer>
+<nav class="navigation"
+     id="navigation"
+     aria-label="Main navigation">
 
-  <script>
-    document.getElementById("current-year").textContent =
-      new Date().getFullYear();
+  <a href="index.html"
+     class="nav-link active"
+     aria-current="page">
 
-    document.querySelectorAll(".nav-links a").forEach(link => {
-      link.addEventListener("click", () => {
-        document.getElementById("menu-toggle").checked = false;
-      });
+    <svg viewBox="0 0 24 24">
+      <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>
+    </svg>
+
+    Discover
+
+  </a>
+
+
+  <a href="projects.html" class="nav-link">
+
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="9" width="16" height="12" rx="3"/>
+      <path d="M6 5h12M9 2h6"/>
+    </svg>
+
+    Projects
+
+  </a>
+
+
+  <a href="create.html" class="nav-link">
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v10M7 12h10"/>
+    </svg>
+
+    Create
+
+  </a>
+
+
+  <a href="beats.html" class="nav-link">
+
+    <svg viewBox="0 0 24 24">
+      <path d="M3 10v4M7 6v12M12 3v18M17 6v12M21 10v4"/>
+    </svg>
+
+    RudraVX
+
+  </a>
+
+
+  <a href="account.html" class="nav-link">
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="4"/>
+      <path d="M4 21a8 8 0 0 1 16 0"/>
+    </svg>
+
+    Account
+
+  </a>
+
+</nav>
+
+
+<!-- New Post submission notice -->
+
+<dialog id="submissionDialog">
+
+  <div class="dialog-head">
+
+    <h2>Submit Your Music</h2>
+
+    <button class="dialog-close"
+            data-close="submissionDialog"
+            aria-label="Close">×</button>
+
+  </div>
+
+  <p>
+    Direct publishing is currently unavailable.
+    All submissions require approval from the XCUZE team.
+  </p>
+
+  <p class="muted">
+    Our team reviews submissions for music quality and
+    content suitability. Mature content may be published
+    with appropriate restrictions for adult listeners.
+  </p>
+
+  <div class="notice">
+
+    <h3>Required Audio Format</h3>
+
+    <p>
+      WAV · 16-bit or 24-bit compulsory.
+      Please include your artist name, track title,
+      genre and intended audience.
+    </p>
+
+  </div>
+
+  <h3>Submit your files through</h3>
+
+  <div class="submit-links">
+
+    <a class="contact"
+       id="gmailLink"
+       target="_blank"
+       rel="noopener">
+
+      <svg viewBox="0 0 24 24">
+        <path stroke="#ea4335"
+              stroke-width="2.5"
+              d="M3 19V6l9 7 9-7v13"/>
+        <path stroke="#4285f4"
+              d="M3 19h4V9M17 9v10h4"/>
+      </svg>
+
+      Submit through Gmail
+
+    </a>
+
+    <a class="contact"
+       id="whatsappLink"
+       target="_blank"
+       rel="noopener">
+
+      <svg viewBox="0 0 24 24">
+        <path stroke="#25d366"
+              d="M4 19l1.3-4A8.8 8.8 0 1 1 9 20z"/>
+        <path stroke="#25d366"
+              d="M9 8l-1 2c1 3 3 5 6 6l2-1-2-3-2 1-2-2 1-2z"/>
+      </svg>
+
+      Submit through WhatsApp
+
+    </a>
+
+  </div>
+
+</dialog>
+
+
+<!-- Open Mic notice -->
+
+<dialog id="micDialog">
+
+  <div class="dialog-head">
+
+    <h2>Open Mic</h2>
+
+    <button class="dialog-close"
+            data-close="micDialog"
+            aria-label="Close">×</button>
+
+  </div>
+
+  <p>
+    You have to complete your first 200 followers
+    to use Open Mic.
+  </p>
+
+  <p class="muted">
+    Keep sharing your music and growing your audience.
+   
+  </p>
+
+  <button class="primary"
+          data-close="micDialog">
+    Got It
+  </button>
+
+</dialog>
+
+
+<!-- Artist profile -->
+
+<dialog id="profileDialog">
+
+  <div class="dialog-head">
+
+    <h2>Artist Profile</h2>
+
+    <button class="dialog-close"
+            data-close="profileDialog"
+            aria-label="Close">×</button>
+
+  </div>
+
+  <div id="profileContent"></div>
+
+</dialog>
+
+
+<!-- Comments -->
+
+<dialog id="commentDialog">
+
+  <div class="dialog-head">
+
+    <h2>Comments</h2>
+
+    <button class="dialog-close"
+            data-close="commentDialog"
+            aria-label="Close">×</button>
+
+  </div>
+
+  <div id="commentList"></div>
+
+  <form id="commentForm">
+
+    <input id="commentName"
+           placeholder="Your display name"
+           maxlength="60"
+           required>
+
+    <textarea id="commentText"
+              placeholder="Write a comment"
+              maxlength="500"
+              rows="3"
+              required></textarea>
+
+    <button type="submit"
+            class="primary"
+            style="width:100%;margin-top:10px">
+      Post Comment
+    </button>
+
+  </form>
+
+</dialog>
+
+
+<script>
+/* =========================================
+   1. ARTISTS AND AUDIO
+   Add your real artist details here.
+========================================= */
+
+const ARTISTS = [
+
+  {
+    id: "artist-001",
+    name: "Yo Yo Honey Singh",
+    genre: "Classical/Hip-Hop",
+    track: "Mile High",
+    audio: "https://share.deepstorage.dev/c2_6034f60edff32a681f1f878a6d83568d/funny.mp4",
+    followers: 0,
+    likes: 0,
+    artwork: "",
+    color: "linear-gradient(135deg,#ffc3d3,#e36a9a)",
+    explicit: false,
+    approved: true
+  },
+
+  {
+    id: "artist-002",
+    name: "Badshah",
+    genre: "Hip-Hop",
+    track: "Saath",
+    audio: "https://share.deepstorage.dev/c2_6034f60edff32a681f1f878a6d83568d/funny.mp4",
+    followers: 0,
+    likes: 0,
+    artwork: "",
+    color: "linear-gradient(135deg,#b5d5ff,#8785e8)",
+    explicit: false,
+    approved: true
+  },
+
+  {
+    id: "artist-003",
+    name: "Shreya Goshal",
+    genre: "Pop",
+    track: "Shadi",
+    audio: "https://share.deepstorage.dev/c2_6034f60edff32a681f1f878a6d83568d/funny.mp4",
+    followers: 0,
+    likes: 0,
+    artwork: "",
+    color: "linear-gradient(135deg,#ffe1aa,#ec947b)",
+    explicit: false,
+    approved: true
+  }
+
+];
+
+
+/*
+Example of filling one artist:
+
+{
+  id: "artist-001",
+  name: "Your Artist Name",
+  genre: "Hip Hop",
+  track: "Track Name",
+  audio: "https://your-domain.com/audio/track.wav",
+  followers: 0,
+  likes: 0,
+  artwork: "",
+  color: "linear-gradient(135deg,#ffc3d3,#e36a9a)",
+  explicit: false,
+  approved: true
+}
+
+Use audio that you have permission to publish.
+*/
+
+
+/* =========================================
+   2. BASIC HELPERS
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+const STORAGE_KEY = "xcuze_discover_social_v1";
+
+let social = {
+  liked: {},
+  followed: {},
+  comments: {}
+};
+
+let activeCommentArtist = null;
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem(STORAGE_KEY) || "{}"
+  );
+
+  social = {
+    liked: saved.liked || {},
+    followed: saved.followed || {},
+    comments: saved.comments || {}
+  };
+
+} catch {
+  console.warn("Local storage unavailable.");
+}
+
+
+function saveSocial() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(social)
+    );
+
+    return true;
+
+  } catch {
+    $("status").textContent =
+      "Changes could not be saved on this device.";
+
+    return false;
+  }
+}
+
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+
+  if (className) {
+    node.className = className;
+  }
+
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+
+  return node;
+}
+
+
+function shuffle(items) {
+  const result = [...items];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [result[i], result[j]] =
+      [result[j], result[i]];
+  }
+
+  return result;
+}
+
+
+/* Only show configured, approved posts.
+   Explicit posts are excluded from this
+   mobile Discover feed until age-based
+   access is implemented on the server.
+*/
+
+const visibleArtists = shuffle(
+  ARTISTS.filter(artist =>
+    artist.approved &&
+    !artist.explicit &&
+    artist.name.trim() &&
+    artist.track.trim() &&
+    artist.audio.trim()
+  )
+);
+
+
+/* =========================================
+   3. CONTACT LINKS
+========================================= */
+
+$("gmailLink").href =
+  "https://mail.google.com/mail/?view=cm&fs=1" +
+  "&to=" + encodeURIComponent("rudravaax@gmail.com") +
+  "&su=" + encodeURIComponent("XCUZE Music Submission") +
+  "&body=" + encodeURIComponent(
+    "Artist Name:\nTrack Title:\nGenre:\n" +
+    "Audio Format: WAV 16-bit / 24-bit\n" +
+    "Content Details:\n\n" +
+    "Please attach your WAV file."
+  );
+
+
+$("whatsappLink").href =
+  "https://wa.me/917456018301?text=" +
+  encodeURIComponent(
+    "XCUZE Music Submission\n\n" +
+    "Artist Name:\nTrack Title:\nGenre:\n" +
+    "Audio Format: WAV 16-bit / 24-bit\n" +
+    "Content Details:\n\n" +
+    "Please find my WAV file attached."
+  );
+
+
+/* =========================================
+   4. SIDEBAR
+========================================= */
+
+function setSidebar(open) {
+  document.body.classList.toggle(
+    "sidebar-open",
+    open
+  );
+
+  $("sidebarTab").setAttribute(
+    "aria-expanded",
+    String(open)
+  );
+
+  $("tabArrow").setAttribute(
+    "d",
+    open
+      ? "m15 5-7 7 7 7"
+      : "m9 5 7 7-7 7"
+  );
+}
+
+
+$("sidebarTab").onclick = () => {
+  setSidebar(
+    !document.body.classList.contains("sidebar-open")
+  );
+};
+
+
+document.addEventListener("click", event => {
+  if (
+    document.body.classList.contains("sidebar-open") &&
+    !$("navigation").contains(event.target) &&
+    !$("sidebarTab").contains(event.target)
+  ) {
+    setSidebar(false);
+  }
+});
+
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    setSidebar(false);
+  }
+});
+
+
+/* =========================================
+   5. NEW POST AND OPEN MIC
+========================================= */
+
+$("newPost").onclick = () => {
+  $("submissionDialog").showModal();
+};
+
+
+$("openMic").onclick = () => {
+  $("micDialog").showModal();
+};
+
+
+document.querySelectorAll("[data-close]")
+  .forEach(button => {
+    button.onclick = () => {
+      $(button.dataset.close).close();
+    };
+  });
+
+
+/* =========================================
+   6. SOCIAL COUNTS
+========================================= */
+
+function followerCount(artist) {
+  return Number(artist.followers || 0) +
+    (social.followed[artist.id] ? 1 : 0);
+}
+
+
+function likeCount(artist) {
+  return Number(artist.likes || 0) +
+    (social.liked[artist.id] ? 1 : 0);
+}
+
+
+function toggleFollow(id) {
+  social.followed[id] = !social.followed[id];
+
+  saveSocial();
+  updateSocialUI(id);
+}
+
+
+function toggleLike(id) {
+  social.liked[id] = !social.liked[id];
+
+  saveSocial();
+  updateSocialUI(id);
+}
+
+
+/* Update buttons without restarting audio */
+
+function updateSocialUI(id) {
+  const artist = ARTISTS.find(a => a.id === id);
+
+  if (!artist) return;
+
+  document.querySelectorAll("[data-follow]")
+    .forEach(button => {
+      if (button.dataset.follow !== id) return;
+
+      const following = !!social.followed[id];
+
+      button.textContent =
+        following ? "Following" : "Follow";
+
+      button.classList.toggle(
+        "following",
+        following
+      );
+
+      button.setAttribute(
+        "aria-pressed",
+        String(following)
+      );
     });
 
-    // Reveal the page quickly, then remove the temporary blur layer.
-    requestAnimationFrame(() => {
-      document.body.classList.add("is-ready");
 
-      const shade = document.querySelector(".opening-shade");
-      if (shade) {
-        shade.addEventListener("transitionend", () => {
-          shade.remove();
-          document.body.classList.remove("is-opening", "is-ready");
-        }, { once: true });
+  document.querySelectorAll("[data-likes]")
+    .forEach(node => {
+      if (node.dataset.likes !== id) return;
 
-        setTimeout(() => {
-          shade.remove();
-          document.body.classList.remove("is-opening", "is-ready");
-        }, 850);
-      }
+      node.textContent = likeCount(artist);
     });
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(error => {
-          console.error("Service worker registration failed:", error);
-        });
-      });
+
+  document.querySelectorAll("[data-like-button]")
+    .forEach(button => {
+      if (button.dataset.likeButton !== id) return;
+
+      button.classList.toggle(
+        "liked",
+        !!social.liked[id]
+      );
+
+      button.setAttribute(
+        "aria-pressed",
+        String(!!social.liked[id])
+      );
+    });
+
+
+  document.querySelectorAll("[data-followers]")
+    .forEach(node => {
+      if (node.dataset.followers !== id) return;
+
+      node.textContent =
+        followerCount(artist) + " followers";
+    });
+
+
+  document.querySelectorAll("[data-comments]")
+    .forEach(node => {
+      if (node.dataset.comments !== id) return;
+
+      node.textContent =
+        (social.comments[id] || []).length;
+    });
+}
+
+
+/* =========================================
+   7. ICONS
+========================================= */
+
+const ICONS = {
+
+  heart: `
+    <svg viewBox="0 0 24 24">
+      <path d="M20.8 5.8a5.5 5.5 0 0 0-7.8 0L12 6.9
+      10.9 5.8a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.4
+      a5.5 5.5 0 0 0 0-7.8z"/>
+    </svg>`,
+
+  comment: `
+    <svg viewBox="0 0 24 24">
+      <path d="M21 11a8.5 8.5 0 0 1-8.5 8.5H8l-5 3
+      1.5-5.5A8.5 8.5 0 1 1 21 11z"/>
+    </svg>`,
+
+  share: `
+    <svg viewBox="0 0 24 24">
+      <path d="M12 16V3m-5 5 5-5 5 5"/>
+      <path d="M5 12v9h14v-9"/>
+    </svg>`
+
+};
+
+
+/* =========================================
+   8. ARTIST PROFILE
+========================================= */
+
+function createAvatar(artist) {
+  const avatar = el(
+    "div",
+    "avatar",
+    artist.name.charAt(0).toUpperCase()
+  );
+
+  avatar.style.background = artist.color;
+
+  return avatar;
+}
+
+
+function createFollowButton(artist) {
+  const button = el(
+    "button",
+    "follow",
+    social.followed[artist.id]
+      ? "Following"
+      : "Follow"
+  );
+
+  button.dataset.follow = artist.id;
+
+  button.classList.toggle(
+    "following",
+    !!social.followed[artist.id]
+  );
+
+  button.setAttribute(
+    "aria-pressed",
+    String(!!social.followed[artist.id])
+  );
+
+  button.onclick = () => {
+    toggleFollow(artist.id);
+  };
+
+  return button;
+}
+
+
+function openProfile(id) {
+  const artist = ARTISTS.find(a => a.id === id);
+
+  if (!artist) return;
+
+  const content = $("profileContent");
+
+  content.replaceChildren();
+
+  const head = el("div", "profile-head");
+  const details = el("div");
+
+  details.append(
+    el("h2", "", artist.name),
+    el("p", "muted", artist.genre)
+  );
+
+  const followers = el(
+    "p",
+    "muted",
+    followerCount(artist) + " followers"
+  );
+
+  followers.dataset.followers = artist.id;
+
+  details.append(followers);
+  head.append(createAvatar(artist), details);
+
+  content.append(
+    head,
+    createFollowButton(artist),
+    el("h3", "", "Track"),
+    el("p", "", artist.track)
+  );
+
+  $("profileDialog").showModal();
+}
+
+
+/* =========================================
+   9. SHARE
+========================================= */
+
+async function shareArtist(artist) {
+  const url = new URL(location.href);
+
+  url.hash = "artist-" + artist.id;
+
+  const data = {
+    title: artist.track + " · XCUZE",
+    text: artist.name + " — " + artist.track,
+    url: url.href
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(data);
+
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(url.href);
+
+      $("status").textContent =
+        "Post link copied.";
+
+    } else {
+      window.prompt("Copy this post link", url.href);
     }
-  
-// ......
- 
+
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      window.prompt("Copy this post link", url.href);
+    }
+  }
+}
+
+
+/* =========================================
+   10. COMMENTS
+========================================= */
+
+function openComments(id) {
+  activeCommentArtist = id;
+
+  renderComments();
+
+  $("commentDialog").showModal();
+}
+
+
+function renderComments() {
+  const list = $("commentList");
+
+  list.replaceChildren();
+
+  const comments =
+    social.comments[activeCommentArtist] || [];
+
+  if (!comments.length) {
+    list.append(
+      el("p", "muted", "No comments yet.")
+    );
+
+    return;
+  }
+
+  comments.forEach(comment => {
+    const item = el("div", "comment");
+
+    item.append(
+      el("strong", "", comment.name),
+      el("p", "", comment.text)
+    );
+
+    list.append(item);
+  });
+}
+
+
+$("commentForm").onsubmit = event => {
+  event.preventDefault();
+
+  if (!activeCommentArtist) return;
+
+  const name = $("commentName").value.trim();
+  const text = $("commentText").value.trim();
+
+  if (!name || !text) return;
+
+  if (!social.comments[activeCommentArtist]) {
+    social.comments[activeCommentArtist] = [];
+  }
+
+  social.comments[activeCommentArtist].push({
+    name,
+    text,
+    created: Date.now()
+  });
+
+  saveSocial();
+
+  updateSocialUI(activeCommentArtist);
+
+  $("commentText").value = "";
+
+  renderComments();
+};
+
+
+/* =========================================
+   11. CREATE POST CARD
+========================================= */
+
+function createPost(artist) {
+  const card = el("article", "post");
+
+  card.id = "artist-" + artist.id;
+
+  const row = el("div", "artist-row");
+
+  const profile = el(
+    "button",
+    "artist-button"
+  );
+
+  const details = el("div");
+
+  const followers = el(
+    "div",
+    "muted",
+    followerCount(artist) + " followers"
+  );
+
+  followers.dataset.followers = artist.id;
+
+  details.append(
+    el("div", "artist-name", artist.name),
+    followers
+  );
+
+  profile.append(
+    createAvatar(artist),
+    details
+  );
+
+  profile.onclick = () => {
+    openProfile(artist.id);
+  };
+
+  row.append(
+    profile,
+    createFollowButton(artist)
+  );
+
+
+  /* Artwork */
+
+  const artwork = el("div", "artwork");
+
+  artwork.style.background = artist.color;
+
+  if (artist.artwork) {
+    const image = document.createElement("img");
+
+    image.src = artist.artwork;
+    image.alt = artist.track + " artwork";
+
+    image.style.width = "100%";
+    image.style.height = "100%";
+    image.style.objectFit = "cover";
+
+    artwork.append(image);
+
+  } else {
+    const vinyl = el("div", "vinyl");
+
+    vinyl.append(
+      el("div", "vinyl-center", "XCUZE")
+    );
+
+    artwork.append(vinyl);
+  }
+
+
+  /* Audio player */
+
+  const audio = document.createElement("audio");
+
+  audio.controls = true;
+  audio.preload = "none";
+  audio.src = artist.audio;
+
+  audio.addEventListener("play", () => {
+    document.querySelectorAll("audio")
+      .forEach(other => {
+        if (other !== audio) {
+          other.pause();
+        }
+      });
+  });
+
+
+  /* Social actions */
+
+  const actions = el("div", "post-actions");
+
+  const like = el("button", "post-action");
+
+  like.innerHTML = ICONS.heart;
+
+  like.dataset.likeButton = artist.id;
+
+  like.classList.toggle(
+    "liked",
+    !!social.liked[artist.id]
+  );
+
+  like.setAttribute(
+    "aria-label",
+    "Like " + artist.track
+  );
+
+  const likes = el(
+    "span",
+    "",
+    likeCount(artist)
+  );
+
+  likes.dataset.likes = artist.id;
+
+  like.append(likes);
+
+  like.onclick = () => {
+    toggleLike(artist.id);
+  };
+
+
+  const comment = el(
+    "button",
+    "post-action"
+  );
+
+  comment.innerHTML = ICONS.comment;
+
+  const commentCount = el(
+    "span",
+    "",
+    (social.comments[artist.id] || []).length
+  );
+
+  commentCount.dataset.comments = artist.id;
+
+  comment.append(commentCount);
+
+  comment.setAttribute(
+    "aria-label",
+    "Comments"
+  );
+
+  comment.onclick = () => {
+    openComments(artist.id);
+  };
+
+
+  const share = el(
+    "button",
+    "post-action"
+  );
+
+  share.innerHTML = ICONS.share;
+
+  share.append(
+    el("span", "", "Share")
+  );
+
+  share.onclick = () => {
+    shareArtist(artist);
+  };
+
+
+  actions.append(
+    like,
+    comment,
+    share
+  );
+
+
+  card.append(
+    row,
+    artwork,
+    el("div", "track-title", artist.track),
+    el("div", "muted", artist.genre),
+    audio,
+    actions
+  );
+
+  return card;
+}
+
+
+/* =========================================
+   12. DISCOVER FEED
+========================================= */
+
+function renderFeed() {
+  const feed = $("feed");
+
+  const query = $("searchInput")
+    .value
+    .trim()
+    .toLowerCase();
+
+  feed.replaceChildren();
+
+  const results = visibleArtists.filter(artist => {
+    const text = [
+      artist.name,
+      artist.track,
+      artist.genre
+    ].join(" ").toLowerCase();
+
+    return text.includes(query);
+  });
+
+  if (!results.length) {
+    const message = el("div", "notice");
+
+    message.append(
+      el(
+        "h3",
+        "",
+        query ? "No Results" : "Artist Feed Coming Soon"
+      ),
+
+      el(
+        "p",
+        "",
+        query
+          ? "Try another artist, track or genre."
+          : "Approved artist tracks will appear here."
+      )
+    );
+
+    feed.append(message);
+
+    return;
+  }
+
+  results.forEach(artist => {
+    feed.append(
+      createPost(artist)
+    );
+  });
+}
+
+
+/* =========================================
+   13. SEARCH
+========================================= */
+
+$("searchButton").onclick = () => {
+  $("searchInput").hidden =
+    !$("searchInput").hidden;
+
+  if (!$("searchInput").hidden) {
+    $("searchInput").focus();
+
+  } else {
+    $("searchInput").value = "";
+    renderFeed();
+  }
+};
+
+
+$("searchInput").oninput = renderFeed;
+
+
+/* =========================================
+   14. INITIAL LOAD
+   Feed order changes on every refresh.
+========================================= */
+
+renderFeed();
+
+if (location.hash) {
+  const target = document.getElementById(
+    location.hash.slice(1)
+  );
+
+  if (target) {
+    target.scrollIntoView();
+  }
+}
+
 </script>
+
 </body>
 </html>

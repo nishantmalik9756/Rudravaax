@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+
+<title>XCUZE — Create</title>
+
+<style>
+:root {
+  --bg: #fff;
+  --page: #f3f3f3;
+  --surface: #fff;
+  --soft: #ededed;
+  --border: #e2e2e2;
+  --text: #171717;
+  --muted: #686868;
+  --black: #171717;
+  --white: #fff;
+  --sidebar: 210px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input { font: inherit; }
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+[hidden] { display: none !important; }
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* APP */
+
+.app {
+  min-height: 100dvh;
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 12px;
+  background: var(--bg);
+}
+
+.brand {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1.7px;
+  line-height: 1.1;
+}
+
+h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -.7px;
+}
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 10px 12px;
+}
+
+/* PANELS */
+
+.panel {
+  padding: 14px;
+  margin-bottom: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.panel-title {
+  margin-bottom: 12px;
+}
+
+.muted, .status {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* START PROJECT */
+
+.start-project {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 90px;
+  width: 100%;
+  padding: 12px;
+  gap: 6px;
+  border-radius: 13px;
+  background: var(--black);
+  color: var(--white);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.start-project svg {
+  width: 25px;
+  height: 25px;
+}
+
+/* IMPORT AND RECORD */
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 78px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.action-card svg {
+  width: 23px;
+  height: 23px;
+}
+
+.start-project:active,
+.action-card:active,
+.tool-card:active,
+.recent-card:active {
+  transform: scale(.97);
+}
+
+/* RECENT PROJECTS */
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.text-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.recent-list {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 0 5px;
+  scrollbar-width: thin;
+}
+
+.recent-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+  max-width: 220px;
+  padding: 4px 0;
+  flex-shrink: 0;
+}
+
+.recent-art {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--black);
+  color: white;
+}
+
+.recent-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+
+.recent-info { min-width: 0; }
+
+.recent-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-date {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.empty-recent {
+  width: 100%;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 11px;
+  background: var(--page);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* TOOL FILTERS */
+
+.tool-filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 14px;
+}
+
+.tool-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.filter {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.filter.active {
+  background: var(--black);
+  color: var(--white);
+}
+
+/* TOOL GRID */
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px 6px;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  min-width: 0;
+}
+
+.tool-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 54px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--black);
+}
+
+.tool-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.tool-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tool-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--black);
+  color: white;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+/* NAVIGATION */
+
+.navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #fffffff5;
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 5px 3px calc(5px + env(safe-area-inset-bottom));
+}
+
+.nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 40px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nav-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 26px;
+}
+
+.nav-link.active {
+  color: var(--text);
+}
+
+.nav-link.active .nav-icon {
+  background: var(--soft);
+  border-radius: 10px;
+}
+
+.nav-link.active svg {
+  stroke-width: 2.4;
+}
+
+/* SIDEBAR */
+
+.sidebar-tab {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 45%;
+  width: 24px;
+  height: 48px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 11px 11px 0;
+}
+
+/* TABLET */
+
+@media (min-width: 650px) {
+  .tool-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+
+  main { padding: 12px 20px; }
+}
+
+/* DESKTOP */
+
+@media (min-width: 900px) {
+  .app {
+    padding-bottom: 20px;
+    transition: padding-left .2s ease;
+  }
+
+  .header {
+    padding: 22px 30px 14px;
+  }
+
+  main {
+    margin: 0;
+    padding: 12px 30px;
+  }
+
+  .panel { padding: 18px; }
+
+  .navigation {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    width: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 66px 12px 16px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    background: #f7f7f7;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .2s ease;
+  }
+
+  .navigation::before {
+    content: "XCUZE";
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .nav-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 8px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .nav-link.active,
+  .nav-link:hover {
+    background: #e7e7e7;
+  }
+
+  .sidebar-tab {
+    display: grid;
+    place-items: center;
+    transition: left .2s ease;
+  }
+
+  body.sidebar-open .navigation {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  body.sidebar-open .sidebar-tab {
+    left: var(--sidebar);
+  }
+
+  body.sidebar-open .app {
+    padding-left: var(--sidebar);
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .panel { padding: 11px; }
+  .tool-grid { gap: 12px 4px; }
+  .tool-name { font-size: 11px; }
+  .filter { padding: 7px 9px; }
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- DESKTOP SIDEBAR -->
+
+<button class="sidebar-tab"
+        id="sidebarTab"
+        type="button"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+        aria-controls="navigation">
+
+  <svg viewBox="0 0 24 24">
+    <path id="tabArrow" d="m9 5 7 7-7 7"/>
+  </svg>
+
+</button>
+
+<div class="app">
+
+  <header class="header">
+    <div>
+      <div class="brand">XCUZE</div>
+      <h1>Create</h1>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- CREATE ACTIONS -->
+
+    <section class="panel"
+             aria-label="Create a project">
+
+      <a class="start-project"
+         href="studio.html?new=1">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M3 5h18M3 12h7m4 0h7M3 19h18"/>
+        </svg>
+
+        Start New Project
+
+      </a>
+
+      <div class="action-grid">
+
+        <button class="action-card"
+                id="importButton"
+                type="button">
+
+          <svg viewBox="0 0 24 24">
+            <path d="M13 17V5l8-2v11"/>
+            <ellipse cx="10" cy="17" rx="3" ry="2.5"/>
+            <ellipse cx="18" cy="14" rx="3" ry="2.5"/>
+            <path d="M5 4v7M1.5 7.5h7"/>
+          </svg>
+
+          Import File
+
+        </button>
+
+        <a class="action-card"
+           href="studio.html?new=1&amp;mode=record">
+
+          <svg viewBox="0 0 24 24">
+            <rect x="9" y="2" width="6" height="13" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <path d="M12 18v4m-4 0h8"/>
+          </svg>
+
+          Record Audio
+
+        </a>
+
+      </div>
+
+      <input type="file"
+             id="audioInput"
+             accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg"
+             hidden>
+
+    </section>
+
+    <!-- RECENT PROJECTS -->
+
+    <section class="panel">
+
+      <div class="section-head">
+
+        <h2>Recent Projects</h2>
+
+        <a href="myproject.html"
+           class="text-link">
+          See All →
+        </a>
+
+      </div>
+
+      <div class="recent-list"
+           id="recentList">
+
+        <div class="empty-recent">
+          Loading recent projects...
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TOOLS -->
+
+    <section class="panel">
+
+      <h2 class="panel-title">Tools</h2>
+
+      <div class="tool-filters"
+           aria-label="Tool categories">
+
+        <button class="filter active"
+                data-category="all"
+                aria-pressed="true">
+          All
+        </button>
+
+        <button class="filter"
+                data-category="practice"
+                aria-pressed="false">
+          Practice
+        </button>
+
+        <button class="filter"
+                data-category="compose"
+                aria-pressed="false">
+          Compose
+        </button>
+
+        <button class="filter"
+                data-category="production"
+                aria-pressed="false">
+          Production
+        </button>
+
+      </div>
+
+      <div class="tool-grid" id="toolGrid"></div>
+
+    </section>
+
+    <p class="status"
+       id="status"
+       role="status"></p>
+
+  </main>
+
+</div>
+
+<!-- MAIN NAVIGATION -->
+
+<nav class="navigation"
+     id="navigation"
+     aria-label="Main navigation">
+
+  <a href="index.html" class="nav-link">
+
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>
+      </svg>
+    </span>
+
+    Discover
+
+  </a>
+
+  <a href="projects.html" class="nav-link">
+
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24">
+        <rect x="4" y="9" width="16" height="12" rx="3"/>
+        <path d="M6 5h12M9 2h6"/>
+      </svg>
+    </span>
+
+    Projects
+
+  </a>
+
+  <a href="create.html"
+     class="nav-link active"
+     aria-current="page">
+
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" fill="currentColor"/>
+        <path d="M12 7v10M7 12h10"
+              stroke="white"
+              stroke-width="2"/>
+      </svg>
+    </span>
+
+    Create
+
+  </a>
+
+  <a href="beats.html" class="nav-link">
+
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 10v4M7 6v12M12 3v18M17 6v12M21 10v4"/>
+      </svg>
+    </span>
+
+    RudraVX
+
+  </a>
+
+  <a href="account.html" class="nav-link">
+
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="7" r="4"/>
+        <path d="M4 21a8 8 0 0 1 16 0"/>
+      </svg>
+    </span>
+
+    Account
+
+  </a>
+
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* SIDEBAR */
+
+function setSidebar(open) {
+  document.body.classList.toggle("sidebar-open", open);
+
+  $("sidebarTab").setAttribute(
+    "aria-expanded",
+    String(open)
+  );
+
+  $("tabArrow").setAttribute(
+    "d",
+    open ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"
+  );
+}
+
+$("sidebarTab").onclick = () => {
+  setSidebar(
+    !document.body.classList.contains("sidebar-open")
+  );
+};
+
+document.addEventListener("click", event => {
+  if (
+    !$("navigation").contains(event.target) &&
+    !$("sidebarTab").contains(event.target)
+  ) {
+    setSidebar(false);
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    setSidebar(false);
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (innerWidth < 900) setSidebar(false);
+});
+
+/* TOOL DEFINITIONS
+   Each tool opens its own HTML file.
+*/
+
+const tools = [
+  {
+    name: "Mastering",
+    category: "production",
+    file: "mastering.html",
+    badge: "AI",
+    icon: `<path d="M5 3v8m0 5v5
+                    M12 3v3m0 5v10
+                    M19 3v12m0 5v1"/>
+           <rect x="2" y="11" width="6" height="5" rx="2"/>
+           <rect x="9" y="6" width="6" height="5" rx="2"/>
+           <rect x="16" y="15" width="6" height="5" rx="2"/>`
+  },
+
+  {
+    name: "Mixing",
+    category: "production",
+    file: "mixing.html",
+    icon: `<path d="M3 10v4M7 6v12M12 3v18
+                    M17 6v12M21 10v4"/>`
+  },
+
+  {
+    name: "Splitter",
+    category: "production",
+    file: "splitter.html",
+    badge: "AI",
+    icon: `<path d="M12 21v-8
+                    M12 13 4 5
+                    M12 13 20 5
+                    M4 11V5h6
+                    M14 5h6v6"/>`
+  },
+
+  {
+    name: "Audio Stretch",
+    category: "production",
+    file: "audiostretch.html",
+    icon: `<path d="M8 3v7c0 5-5 6-5 11
+                    M12 3v18
+                    M16 3v7c0 5 5 6 5 11"/>`
+  },
+
+  {
+    name: "Palette",
+    category: "compose",
+    file: "palette.html",
+    icon: `<circle cx="12" cy="12" r="9"/>
+           <path d="M8 8v8M12 5v14M16 8v8"/>`
+  },
+
+  {
+    name: "Song Starter",
+    category: "compose",
+    file: "songstarter.html",
+    badge: "AI",
+    icon: `<rect x="3" y="3" width="18" height="18" rx="3"/>
+           <circle cx="8" cy="16" r="1"/>
+           <circle cx="12" cy="12" r="1"/>
+           <circle cx="16" cy="8" r="1"/>`
+  },
+
+  {
+    name: "Tuner",
+    category: "practice",
+    file: "tuner.html",
+    icon: `<path d="m6 3 6 6 6-6
+                    M12 9v7
+                    M8 21l4-5 4 5"/>`
+  },
+
+  {
+    name: "Metronome",
+    category: "practice",
+    file: "metronome.html",
+    icon: `<path d="M8 3h8l5 18H3z"/>
+           <path d="m12 17 6-12"/>
+           <circle cx="12" cy="17" r="1.5"/>`
+  },
+
+  {
+    name: "Voice Trainer",
+    category: "practice",
+    file: "voicetrainer.html",
+    icon: `<rect x="9" y="2" width="6" height="13" rx="3"/>
+           <path d="M5 11a7 7 0 0 0 14 0
+                    M12 18v4m-4 0h8"/>`
+  },
+
+  {
+    name: "Video Mix",
+    category: "production",
+    file: "videomix.html",
+    icon: `<rect x="2" y="5" width="15" height="14" rx="3"/>
+           <path d="m17 9 5-3v12l-5-3z"/>`
+  },
+
+  {
+    name: "AI Video",
+    category: "compose",
+    file: "aivideo.html",
+    badge: "AI",
+    icon: `<rect x="2" y="5" width="20" height="15" rx="3"/>
+           <path d="m10 9 6 4-6 4z"/>`
+  },
+
+  {
+    name: "Music Quiz",
+    category: "practice",
+    file: "musicquiz.html",
+    icon: `<path d="M7 7h10c3 0 4 4 5 9
+                    1 5-3 5-6 1H8
+                    c-3 4-7 4-6-1 1-5 2-9 5-9z"/>
+           <path d="M7 10v5m-2.5-2.5h5"/>
+           <circle cx="17" cy="11" r="1"/>`
+  }
+];
+
+/* RENDER TOOL CARDS */
+
+function renderTools(category = "all") {
+  const grid = $("toolGrid");
+
+  grid.replaceChildren();
+
+  const filtered = tools.filter(tool =>
+    category === "all" || tool.category === category
+  );
+
+  filtered.forEach(tool => {
+    const card = document.createElement("a");
+
+    card.className = "tool-card";
+    card.href = tool.file;
+
+    const icon = document.createElement("span");
+    icon.className = "tool-icon";
+
+    icon.innerHTML =
+      `<svg viewBox="0 0 24 24"
+            aria-hidden="true">${tool.icon}</svg>`;
+
+    if (tool.badge) {
+      const badge = document.createElement("span");
+      badge.className = "tool-badge";
+      badge.textContent = tool.badge;
+      icon.append(badge);
+    }
+
+    const name = document.createElement("span");
+    name.className = "tool-name";
+    name.textContent = tool.name;
+
+    card.append(icon, name);
+    grid.append(card);
+  });
+}
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll(".filter").forEach(other => {
+      const active = other === button;
+
+      other.classList.toggle("active", active);
+      other.setAttribute("aria-pressed", String(active));
+    });
+
+    renderTools(button.dataset.category);
+  };
+});
+
+/* LOCAL DATABASE
+   Same database as myproject.html and version.html
+*/
+
+const DB_NAME = "XCUZE_Studio";
+const STORE = "projects";
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+
+      if (!db.objectStoreNames.contains(STORE)) {
+        db.createObjectStore(STORE, {
+          keyPath: "id"
+        });
+      }
+    };
+
+    request.onsuccess = () => {
+      const db = request.result;
+
+      db.onversionchange = () => db.close();
+
+      resolve(db);
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function getProjects(db) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readonly");
+    const request = tx.objectStore(STORE).getAll();
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+/* RECENT PROJECTS */
+
+let artworkURLs = [];
+
+function clearArtworkURLs() {
+  artworkURLs.forEach(url => URL.revokeObjectURL(url));
+  artworkURLs = [];
+}
+
+function formatDate(time) {
+  if (!time) return "";
+
+  const date = new Date(time);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function recentCard(project) {
+  const card = document.createElement("a");
+
+  card.className = "recent-card";
+
+  card.href =
+    "version.html?id=" + encodeURIComponent(project.id);
+
+  const art = document.createElement("span");
+  art.className = "recent-art";
+
+  if (project.image instanceof Blob) {
+    const img = document.createElement("img");
+    const url = URL.createObjectURL(project.image);
+
+    artworkURLs.push(url);
+
+    img.src = url;
+    img.alt = "";
+    art.append(img);
+
+  } else {
+    art.innerHTML = `
+      <svg viewBox="0 0 24 24">
+        <path d="M9 18V5l12-3v13"/>
+        <ellipse cx="6" cy="18" rx="3" ry="2.5"/>
+        <ellipse cx="18" cy="15" rx="3" ry="2.5"/>
+      </svg>
+    `;
+  }
+
+  const info = document.createElement("span");
+  info.className = "recent-info";
+
+  const name = document.createElement("span");
+  name.className = "recent-name";
+  name.textContent = project.name || "Untitled";
+
+  const date = document.createElement("span");
+  date.className = "recent-date";
+  date.textContent = formatDate(
+    project.lastActivity || project.createdAt
+  );
+
+  info.append(name, date);
+  card.append(art, info);
+
+  return card;
+}
+
+async function loadRecentProjects() {
+  const list = $("recentList");
+
+  try {
+    const db = await openDatabase();
+
+    let projects;
+
+    try {
+      projects = await getProjects(db);
+    } finally {
+      db.close();
+    }
+
+    const recent = projects
+      .filter(project =>
+        !project.deleted &&
+        !project.deletedAt &&
+        Array.isArray(project.versions) &&
+        project.versions.length > 0
+      )
+      .sort((a, b) =>
+        Number(b.lastActivity || b.createdAt || 0) -
+        Number(a.lastActivity || a.createdAt || 0)
+      )
+      .slice(0, 10);
+
+    clearArtworkURLs();
+    list.replaceChildren();
+
+    if (!recent.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-recent";
+
+      empty.textContent =
+        "No recent projects yet. Save your first version " +
+        "from Studio to see it here.";
+
+      list.append(empty);
+      return;
+    }
+
+    recent.forEach(project => {
+      list.append(recentCard(project));
+    });
+
+  } catch (error) {
+    list.replaceChildren();
+
+    const message = document.createElement("div");
+    message.className = "empty-recent";
+    message.textContent = "Local projects could not be loaded.";
+
+    list.append(message);
+  }
+}
+
+/* IMPORT AUDIO
+   Store the selected file temporarily so Studio can read it.
+   No project is created until a version is saved.
+*/
+
+function storePendingImport(file) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("XCUZE_Import", 1);
+
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains("files")) {
+        request.result.createObjectStore("files");
+      }
+    };
+
+    request.onerror = () => reject(request.error);
+
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("files", "readwrite");
+
+      tx.objectStore("files").put(file, "pending");
+
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+
+      tx.onabort = () => {
+        db.close();
+        reject(tx.error || new Error("Import failed."));
+      };
+    };
+  });
+}
+
+$("importButton").onclick = () => {
+  $("audioInput").click();
+};
+
+$("audioInput").onchange = async () => {
+  const file = $("audioInput").files[0];
+
+  if (!file) return;
+
+  const valid =
+    file.type.startsWith("audio/") ||
+    /\.(wav|mp3|m4a|flac|ogg|aac|webm)$/i.test(file.name);
+
+  if (!valid) {
+    $("status").textContent = "Select an audio file.";
+    $("audioInput").value = "";
+    return;
+  }
+
+  $("importButton").disabled = true;
+
+  try {
+    $("status").textContent = "Preparing audio...";
+
+    await storePendingImport(file);
+
+    location.href = "studio.html?new=1&mode=import";
+
+  } catch (error) {
+    $("status").textContent =
+      "Unable to import audio. Check available device storage.";
+
+    $("importButton").disabled = false;
+    $("audioInput").value = "";
+  }
+};
+
+/* INITIAL LOAD */
+
+renderTools();
+loadRecentProjects();
+
+window.addEventListener("pagehide", clearArtworkURLs);
+
+window.addEventListener("pageshow", event => {
+  if (event.persisted) loadRecentProjects();
+});
+
+window.addEventListener("focus", loadRecentProjects);
+</script>
+
+</body>
+</html>

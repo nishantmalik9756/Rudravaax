@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+
+<title>XCUZE — Project Versions</title>
+
+<style>
+:root {
+  --bg: #fff;
+  --surface: #f5f5f7;
+  --border: #e5e5ea;
+  --text: #1d1d1f;
+  --muted: #73737c;
+  --accent: #fa2d55;
+  --accent-soft: #fff0f3;
+  --sidebar: 240px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.app {
+  min-height: 100dvh;
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+
+.header {
+  padding: 24px 20px 18px;
+}
+
+.brand {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: clamp(36px, 5vw, 54px);
+  font-weight: 700;
+  letter-spacing: -2.5px;
+  line-height: 1.1;
+}
+
+h2, h3 {
+  letter-spacing: -1px;
+}
+
+main {
+  max-width: 1100px;
+  padding: 0 20px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.back-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+.primary, .secondary, .danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 17px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.primary {
+  background: var(--accent);
+  color: white;
+}
+
+.secondary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.danger {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* PROJECT HEADER */
+
+.project-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 23px;
+  background: var(--surface);
+}
+
+.project-art {
+  width: 105px;
+  height: 105px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffc3d3, #8785e8);
+  color: white;
+  font-size: 44px;
+  font-weight: 700;
+}
+
+.project-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-info {
+  min-width: 0;
+}
+
+.project-info h2 {
+  font-size: clamp(22px, 4vw, 32px);
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.project-info p {
+  margin: 3px 0;
+}
+
+#openProject {
+  margin-top: 12px;
+}
+
+/* VERSIONS */
+
+.section-title {
+  margin: 26px 0 8px;
+  font-size: 25px;
+}
+
+.version-list {
+  display: grid;
+  gap: 14px;
+}
+
+.version-card {
+  position: relative;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 5px 18px #00000008;
+}
+
+.version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.version-name {
+  margin: 0 0 5px;
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  display: inline-flex;
+  margin-bottom: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.version-art {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ffc3d3, #8785e8);
+  color: white;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.version-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.version-info {
+  flex: 1;
+  min-width: 0;
+}
+
+audio {
+  width: 100%;
+  margin-top: 15px;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 25px;
+}
+
+.menu-panel {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  z-index: 20;
+  width: 215px;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: white;
+  box-shadow: 0 10px 35px #0002;
+}
+
+.menu-panel button {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.menu-panel button:hover {
+  background: var(--surface);
+}
+
+.menu-panel .delete-option {
+  color: var(--accent);
+}
+
+.menu-panel button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+  padding: 35px 20px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #f5f5f7, #fff0f3);
+}
+
+.empty-state h2 {
+  margin: 0 0 10px;
+}
+
+.empty-state p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* DIALOG */
+
+dialog {
+  width: calc(100% - 30px);
+  max-width: 430px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  color: var(--text);
+  background: white;
+  box-shadow: 0 20px 60px #0002;
+}
+
+dialog::backdrop {
+  background: #18182055;
+  backdrop-filter: blur(4px);
+}
+
+dialog h2 {
+  margin: 0 0 10px;
+}
+
+dialog p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* NAVIGATION */
+
+.navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #fffffff2;
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+}
+
+.nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nav-link.active {
+  color: var(--accent);
+}
+
+.sidebar-tab {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 45%;
+  width: 28px;
+  height: 62px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 14px 14px 0;
+}
+
+@media (min-width: 900px) {
+  .app {
+    padding-bottom: 30px;
+    transition: padding-left .25s ease;
+  }
+
+  .header {
+    padding: 36px 45px 20px;
+  }
+
+  main {
+    padding: 0 45px;
+  }
+
+  .navigation {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    width: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 80px 14px 20px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    background: #f8f8fa;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .25s ease;
+  }
+
+  .navigation::before {
+    content: "XCUZE";
+    position: absolute;
+    top: 25px;
+    left: 24px;
+    color: var(--accent);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .nav-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 12px 15px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  .nav-link.active {
+    background: var(--accent-soft);
+  }
+
+  .sidebar-tab {
+    display: grid;
+    place-items: center;
+    transition: left .25s ease;
+  }
+
+  body.sidebar-open .navigation {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  body.sidebar-open .sidebar-tab {
+    left: var(--sidebar);
+  }
+
+  body.sidebar-open .app {
+    padding-left: var(--sidebar);
+  }
+}
+
+@media (max-width: 400px) {
+  .project-art {
+    width: 78px;
+    height: 78px;
+  }
+
+  .project-header {
+    gap: 12px;
+    padding: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<button class="sidebar-tab"
+        id="sidebarTab"
+        type="button"
+        aria-label="Toggle navigation"
+        aria-expanded="false">
+  <svg viewBox="0 0 24 24">
+    <path id="tabArrow" d="m9 5 7 7-7 7"/>
+  </svg>
+</button>
+
+<div class="app">
+
+  <header class="header">
+    <div class="brand">XCUZE</div>
+    <h1>Versions</h1>
+  </header>
+
+  <main>
+
+    <a class="back-link" href="myproject.html">
+      <svg viewBox="0 0 24 24">
+        <path d="m15 5-7 7 7 7"/>
+      </svg>
+      My Projects
+    </a>
+
+    <!-- PROJECT DETAILS -->
+
+    <section class="project-header" id="projectHeader" hidden>
+
+      <div class="project-art" id="projectArt">♫</div>
+
+      <div class="project-info">
+        <h2 id="projectName"></h2>
+        <p class="muted" id="projectGenre"></p>
+        <p class="muted" id="versionCount"></p>
+
+        <button class="secondary" id="openProject">
+          Open in Studio
+        </button>
+      </div>
+
+    </section>
+
+    <h2 class="section-title">Saved Versions</h2>
+
+    <p class="muted">
+      Manually saved versions appear here.
+      The latest version is shown first.
+    </p>
+
+    <p class="muted" id="loading">Loading versions...</p>
+
+    <!-- VERSION LIST -->
+
+    <section class="version-list"
+             id="versionList"
+             aria-label="Saved versions"></section>
+
+    <!-- EMPTY STATE -->
+
+    <section class="empty-state" id="emptyState" hidden>
+      <h2 id="emptyTitle">No Versions Yet</h2>
+
+      <p id="emptyMessage">
+        Save a version from Studio to see it here.
+      </p>
+
+      <a class="secondary" href="myproject.html">
+        My Projects
+      </a>
+    </section>
+
+    <p class="muted" id="status" role="status"></p>
+
+  </main>
+
+</div>
+
+<!-- NAVIGATION -->
+
+<nav class="navigation"
+     id="navigation"
+     aria-label="Main navigation">
+
+  <a href="index.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>
+    </svg>
+    Discover
+  </a>
+
+  <a href="projects.html" class="nav-link active">
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="9" width="16" height="12" rx="3"/>
+      <path d="M6 5h12M9 2h6"/>
+    </svg>
+    Projects
+  </a>
+
+  <a href="create.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v10M7 12h10"/>
+    </svg>
+    Create
+  </a>
+
+  <a href="beats.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 10v4M7 6v12M12 3v18M17 6v12M21 10v4"/>
+    </svg>
+    Beats
+  </a>
+
+  <a href="account.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="4"/>
+      <path d="M4 21a8 8 0 0 1 16 0"/>
+    </svg>
+    Account
+  </a>
+
+</nav>
+
+<!-- DOWNLOAD FORMAT -->
+
+<dialog id="downloadDialog">
+
+  <h2>Download Version</h2>
+
+  <p>Choose an audio format.</p>
+
+  <div class="toolbar">
+
+    <button class="secondary" id="downloadWav">
+      WAV
+    </button>
+
+    <button class="secondary" id="downloadMp3">
+      MP3
+    </button>
+
+    <button class="secondary" id="cancelDownload">
+      Cancel
+    </button>
+
+  </div>
+
+  <p class="muted" id="downloadNote"></p>
+
+</dialog>
+
+<!-- DELETE VERSION -->
+
+<dialog id="deleteDialog">
+
+  <h2>Delete Version?</h2>
+
+  <p id="deleteMessage"></p>
+
+  <div class="toolbar">
+
+    <button class="danger" id="confirmDelete">
+      Delete Version
+    </button>
+
+    <button class="secondary" id="cancelDelete">
+      Cancel
+    </button>
+
+  </div>
+
+</dialog>
+
+<!-- COMING SOON -->
+
+<dialog id="soonDialog">
+
+  <h2 id="soonTitle">Coming Soon</h2>
+
+  <p id="soonMessage"></p>
+
+  <button class="primary" id="closeSoon">
+    Got It
+  </button>
+
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const DB_NAME = "XCUZE_Studio";
+const STORE = "projects";
+
+const projectId = new URLSearchParams(location.search).get("id");
+
+let db = null;
+let project = null;
+let selectedVersion = null;
+let urls = [];
+
+/* SIDEBAR */
+
+function setSidebar(open) {
+  document.body.classList.toggle("sidebar-open", open);
+
+  $("sidebarTab").setAttribute("aria-expanded", String(open));
+
+  $("tabArrow").setAttribute(
+    "d",
+    open ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"
+  );
+}
+
+$("sidebarTab").onclick = () => {
+  setSidebar(!document.body.classList.contains("sidebar-open"));
+};
+
+document.addEventListener("click", event => {
+  if (!$("navigation").contains(event.target) &&
+      !$("sidebarTab").contains(event.target)) {
+    setSidebar(false);
+  }
+
+  if (!event.target.closest(".menu")) {
+    closeMenus();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    setSidebar(false);
+    closeMenus();
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (innerWidth < 900) setSidebar(false);
+});
+
+/* HELPERS */
+
+function el(tag, className = "", text = "") {
+  const node = document.createElement(tag);
+
+  if (className) node.className = className;
+  if (text !== "") node.textContent = text;
+
+  return node;
+}
+
+function notify(message) {
+  $("status").textContent = message;
+}
+
+function formatDate(time) {
+  if (!time) return "Unknown date";
+
+  const date = new Date(time);
+
+  return Number.isNaN(date.getTime())
+    ? "Unknown date"
+    : date.toLocaleString();
+}
+
+function makeURL(blob) {
+  const url = URL.createObjectURL(blob);
+  urls.push(url);
+  return url;
+}
+
+function clearURLs() {
+  urls.forEach(url => URL.revokeObjectURL(url));
+  urls = [];
+}
+
+function versionName(version, index) {
+  return version.name || "Version " + (index + 1);
+}
+
+function safeName(name) {
+  return String(name || "XCUZE")
+    .replace(/[\\/:*?"<>|]/g, "_")
+    .trim() || "XCUZE";
+}
+
+function closeMenus() {
+  document.querySelectorAll(".menu-panel").forEach(panel => {
+    panel.hidden = true;
+  });
+
+  document.querySelectorAll(".menu-button").forEach(button => {
+    button.setAttribute("aria-expanded", "false");
+  });
+}
+
+/* DATABASE */
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(STORE)) {
+        request.result.createObjectStore(STORE, {
+          keyPath: "id"
+        });
+      }
+    };
+
+    request.onsuccess = () => {
+      db = request.result;
+
+      db.onversionchange = () => {
+        db.close();
+        db = null;
+        notify("Storage changed. Refresh this page.");
+      };
+
+      resolve();
+    };
+
+    request.onerror = () => reject(request.error);
+
+    request.onblocked = () => {
+      reject(new Error("Close other XCUZE tabs and refresh."));
+    };
+  });
+}
+
+function getProject(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readonly");
+    const request = tx.objectStore(STORE).get(id);
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+/* STUDIO CONNECTION */
+
+function openStudio(versionId = "") {
+  if (!project) return;
+
+  const params = new URLSearchParams({
+    project: project.id
+  });
+
+  if (versionId) {
+    params.set("version", versionId);
+  }
+
+  location.href = "studio.html?" + params.toString();
+}
+
+$("openProject").onclick = () => openStudio();
+
+/* PROJECT ARTWORK */
+
+function showArtwork(container, artwork) {
+  container.replaceChildren();
+
+  if (artwork instanceof Blob) {
+    const img = el("img");
+
+    img.src = makeURL(artwork);
+    img.alt = (project?.name || "Project") + " artwork";
+
+    container.append(img);
+  } else {
+    container.textContent = "♫";
+  }
+}
+
+/* AUDIO FILES
+
+   Studio may store:
+   version.audio     = rendered audio Blob
+   version.audioWav  = WAV Blob
+   version.audioMp3  = MP3 Blob
+*/
+
+function getWavBlob(version) {
+  if (version.audioWav instanceof Blob) {
+    return version.audioWav;
+  }
+
+  const audio = version.audio;
+
+  if (audio instanceof Blob &&
+      /wav|wave/i.test(audio.type)) {
+    return audio;
+  }
+
+  return null;
+}
+
+function getMp3Blob(version) {
+  if (version.audioMp3 instanceof Blob) {
+    return version.audioMp3;
+  }
+
+  const audio = version.audio;
+
+  if (audio instanceof Blob &&
+      /mpeg|mp3/i.test(audio.type)) {
+    return audio;
+  }
+
+  return null;
+}
+
+function getPreviewBlob(version) {
+  if (version.audio instanceof Blob) {
+    return version.audio;
+  }
+
+  return getWavBlob(version) || getMp3Blob(version);
+}
+
+/* WAV CONVERSION */
+
+async function convertToWav(blob) {
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) {
+    throw new Error("Audio conversion is unavailable.");
+  }
+
+  const context = new AudioContextClass();
+
+  try {
+    const buffer = await context.decodeAudioData(
+      await blob.arrayBuffer()
+    );
+
+    const channels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const frames = buffer.length;
+    const dataSize = frames * channels * 2;
+
+    if (dataSize > 0xffffffff - 36) {
+      throw new Error("Audio is too large for standard WAV.");
+    }
+
+    const output = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(output);
+
+    function writeText(offset, text) {
+      for (let i = 0; i < text.length; i++) {
+        view.setUint8(offset + i, text.charCodeAt(i));
+      }
+    }
+
+    writeText(0, "RIFF");
+    view.setUint32(4, 36 + dataSize, true);
+    writeText(8, "WAVE");
+    writeText(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, channels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * channels * 2, true);
+    view.setUint16(32, channels * 2, true);
+    view.setUint16(34, 16, true);
+    writeText(36, "data");
+    view.setUint32(40, dataSize, true);
+
+    const samples = [];
+
+    for (let c = 0; c < channels; c++) {
+      samples.push(buffer.getChannelData(c));
+    }
+
+    let offset = 44;
+
+    for (let i = 0; i < frames; i++) {
+      for (let c = 0; c < channels; c++) {
+        const sample = Math.max(-1, Math.min(1, samples[c][i]));
+
+        view.setInt16(
+          offset,
+          sample < 0 ? sample * 32768 : sample * 32767,
+          true
+        );
+
+        offset += 2;
+      }
+    }
+
+    return new Blob([output], { type: "audio/wav" });
+
+  } finally {
+    await context.close();
+  }
+}
+
+/* DOWNLOAD */
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = el("a");
+
+  link.href = url;
+  link.download = filename;
+
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function showDownload(version) {
+  selectedVersion = version;
+
+  const audio = getPreviewBlob(version);
+
+  $("downloadWav").disabled = !audio;
+  $("downloadMp3").disabled = !getMp3Blob(version);
+
+  $("downloadNote").textContent = getMp3Blob(version)
+    ? "WAV and MP3 downloads are available."
+    : "WAV can be generated from the audio. MP3 requires an MP3 export from Studio.";
+
+  $("downloadDialog").showModal();
+}
+
+$("cancelDownload").onclick = () => $("downloadDialog").close();
+
+$("downloadWav").onclick = async () => {
+  const version = selectedVersion;
+  if (!version) return;
+
+  $("downloadWav").disabled = true;
+
+  try {
+    let wav = getWavBlob(version);
+
+    if (!wav) {
+      const audio = getPreviewBlob(version);
+
+      if (!audio) throw new Error("Audio unavailable.");
+
+      wav = await convertToWav(audio);
+    }
+
+    downloadBlob(
+      wav,
+      safeName(project.name) + "-" + safeName(version.id) + ".wav"
+    );
+
+    $("downloadDialog").close();
+    notify("WAV download requested.");
+
+  } catch (error) {
+    $("downloadNote").textContent = error.message;
+
+  } finally {
+    $("downloadWav").disabled = false;
+  }
+};
+
+$("downloadMp3").onclick = () => {
+  if (!selectedVersion) return;
+
+  const mp3 = getMp3Blob(selectedVersion);
+
+  if (!mp3) {
+    $("downloadNote").textContent = "MP3 export is unavailable.";
+    return;
+  }
+
+  downloadBlob(
+    mp3,
+    safeName(project.name) + "-" +
+    safeName(selectedVersion.id) + ".mp3"
+  );
+
+  $("downloadDialog").close();
+  notify("MP3 download requested.");
+};
+
+/* SHARE VERSION */
+
+async function shareVersion(version) {
+  const audio = getPreviewBlob(version);
+
+  if (!audio) {
+    notify("No audio available to share.");
+    return;
+  }
+
+  const extension = getMp3Blob(version) ? "mp3" :
+    getWavBlob(version) ? "wav" :
+    /webm/i.test(audio.type) ? "webm" :
+    /mp4/i.test(audio.type) ? "m4a" :
+    /ogg/i.test(audio.type) ? "ogg" : "bin";
+
+  const blob = extension === "mp3" ? getMp3Blob(version) :
+    extension === "wav" ? getWavBlob(version) : audio;
+
+  const filename =
+    safeName(project.name) + "-" + safeName(version.id) + "." + extension;
+
+  const file = new File([blob], filename, { type: blob.type });
+
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({
+        title: project.name,
+        files: [file]
+      });
+    } else {
+      downloadBlob(blob, filename);
+      notify("File download requested. You can share the downloaded audio.");
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      notify("Sharing unavailable. Use Download to save the audio.");
+    }
+  }
+}
+
+/* COMING SOON */
+
+function showSoon(name) {
+  $("soonTitle").textContent = name;
+  $("soonMessage").textContent =
+    name + " is coming soon to XCUZE.";
+
+  $("soonDialog").showModal();
+}
+
+$("closeSoon").onclick = () => $("soonDialog").close();
+
+/* DELETE VERSION */
+
+function requestDelete(version) {
+  selectedVersion = version;
+
+  $("deleteMessage").textContent =
+    project.versions.length === 1
+      ? "This is the last saved version. Deleting it will move the entire project to Deleted Projects."
+      : "Delete this saved version? This cannot be undone.";
+
+  $("deleteDialog").showModal();
+}
+
+$("cancelDelete").onclick = () => {
+  $("deleteDialog").close();
+  selectedVersion = null;
+};
+
+function deleteVersionFromDatabase(projectKey, versionKey) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    const store = tx.objectStore(STORE);
+    const request = store.get(projectKey);
+
+    let failure = null;
+    let movedToTrash = false;
+
+    request.onsuccess = () => {
+      const record = request.result;
+
+      if (!record || record.deleted || record.deletedAt ||
+          !Array.isArray(record.versions)) {
+        failure = new Error("Project unavailable.");
+        tx.abort();
+        return;
+      }
+
+      const exists = record.versions.some(v => v.id === versionKey);
+
+      if (!exists) {
+        failure = new Error("Version not found.");
+        tx.abort();
+        return;
+      }
+
+      if (record.versions.length === 1) {
+        record.deleted = true;
+        record.deletedAt = Date.now();
+        movedToTrash = true;
+      } else {
+        record.versions = record.versions.filter(v => v.id !== versionKey);
+      }
+
+      store.put(record);
+    };
+
+    tx.oncomplete = () => resolve(movedToTrash);
+    tx.onabort = () => reject(
+      failure || tx.error || new Error("Delete failed.")
+    );
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+$("confirmDelete").onclick = async () => {
+  if (!selectedVersion || !project) return;
+
+  $("confirmDelete").disabled = true;
+
+  try {
+    const moved = await deleteVersionFromDatabase(
+      project.id,
+      selectedVersion.id
+    );
+
+    $("deleteDialog").close();
+    selectedVersion = null;
+
+    if (moved) {
+      location.href = "deleted.html";
+      return;
+    }
+
+    await loadProject();
+    notify("Version deleted.");
+
+  } catch (error) {
+    notify(error.message || "Delete failed.");
+    $("deleteDialog").close();
+
+  } finally {
+    $("confirmDelete").disabled = false;
+  }
+};
+
+/* VERSION MENU */
+
+function menuAction(panel, name, action, className = "") {
+  const button = el("button", className, name);
+  button.type = "button";
+
+  button.onclick = async () => {
+    closeMenus();
+
+    try {
+      await action();
+    } catch (error) {
+      notify(error.message || "Action failed.");
+    }
+  };
+
+  panel.append(button);
+}
+
+function createVersionCard(version, index, total) {
+  const card = el("article", "version-card");
+
+  if (index === 0) {
+    card.append(el("span", "badge", "Latest Version"));
+  }
+
+  const row = el("div", "version-row");
+
+  const art = el("div", "version-art");
+  showArtwork(art, project.image);
+
+  const info = el("div", "version-info");
+
+  info.append(
+    el("h3", "version-name", versionName(version, total - index - 1)),
+    el("div", "muted", formatDate(version.createdAt))
+  );
+
+  const menu = el("div", "menu");
+  const trigger = el("button", "menu-button", "⋯");
+
+  trigger.setAttribute("aria-label", "Version options");
+  trigger.setAttribute("aria-expanded", "false");
+
+  const panel = el("div", "menu-panel");
+  panel.hidden = true;
+
+  trigger.onclick = () => {
+    const opening = panel.hidden;
+
+    closeMenus();
+
+    panel.hidden = !opening;
+    trigger.setAttribute("aria-expanded", String(opening));
+  };
+
+  menuAction(panel, "Open in Studio", () => {
+    openStudio(version.id);
+  });
+
+  menuAction(panel, "AI Mastering · Coming Soon", () => {
+    showSoon("AI Mastering");
+  });
+
+  menuAction(panel, "AI Mixing · Coming Soon", () => {
+    showSoon("AI Mixing");
+  });
+
+  menuAction(panel, "Share Version", () => {
+    return shareVersion(version);
+  });
+
+  menuAction(panel, "Download MP3 / WAV", () => {
+    showDownload(version);
+  });
+
+  menuAction(panel, "Delete Version", () => {
+    requestDelete(version);
+  }, "delete-option");
+
+  menu.append(trigger, panel);
+  row.append(art, info, menu);
+  card.append(row);
+
+  const audioBlob = getPreviewBlob(version);
+
+  if (audioBlob) {
+    const audio = el("audio");
+
+    audio.controls = true;
+    audio.preload = "none";
+    audio.src = makeURL(audioBlob);
+
+    audio.addEventListener("play", () => {
+      document.querySelectorAll("audio").forEach(other => {
+        if (other !== audio) other.pause();
+      });
+    });
+
+    card.append(audio);
+
+  } else {
+    card.append(
+      el("p", "muted", "Audio preview unavailable.")
+    );
+  }
+
+  return card;
+}
+
+/* RENDER PROJECT */
+
+function showEmpty(title, message) {
+  $("emptyTitle").textContent = title;
+  $("emptyMessage").textContent = message;
+
+  $("emptyState").hidden = false;
+}
+
+function renderProject() {
+  clearURLs();
+
+  $("versionList").replaceChildren();
+  $("loading").hidden = true;
+  $("emptyState").hidden = true;
+  $("projectHeader").hidden = true;
+
+  if (!project || project.deleted || project.deletedAt) {
+    showEmpty(
+      "Project Not Found",
+      "Open a saved project from My Projects."
+    );
+
+    return;
+  }
+
+  $("projectHeader").hidden = false;
+
+  $("projectName").textContent = project.name || "Untitled";
+  $("projectGenre").textContent = project.genre || "Unspecified";
+
+  showArtwork($("projectArt"), project.image);
+
+  const versions = Array.isArray(project.versions)
+    ? [...project.versions]
+    : [];
+
+  versions.sort((a, b) =>
+    Number(b.createdAt || 0) - Number(a.createdAt || 0)
+  );
+
+  $("versionCount").textContent =
+    versions.length +
+    (versions.length === 1 ? " Saved Version" : " Saved Versions");
+
+  if (!versions.length) {
+    showEmpty(
+      "No Versions Yet",
+      "Save a version from Studio."
+    );
+
+    return;
+  }
+
+  versions.forEach((version, index) => {
+    $("versionList").append(
+      createVersionCard(version, index, versions.length)
+    );
+  });
+}
+
+/* LOAD */
+
+async function loadProject() {
+  if (!projectId) {
+    $("loading").hidden = true;
+
+    showEmpty(
+      "Select a Project",
+      "Open a project from My Projects to view its versions."
+    );
+
+    return;
+  }
+
+  project = await getProject(projectId);
+  renderProject();
+}
+
+async function init() {
+  try {
+    await openDatabase();
+    await loadProject();
+
+  } catch (error) {
+    $("loading").hidden = true;
+
+    notify(
+      "Unable to load versions. " + (error.message || "")
+    );
+  }
+}
+
+window.addEventListener("pagehide", clearURLs);
+
+window.addEventListener("pageshow", event => {
+  if (event.persisted && db) {
+    loadProject().catch(error => notify(error.message));
+  }
+});
+
+window.addEventListener("focus", () => {
+  if (db) {
+    loadProject().catch(error => notify(error.message));
+  }
+});
+
+init();
+</script>
+
+</body>
+</html>

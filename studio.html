@@ -1,0 +1,5357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XCUZE Studio</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+:root{
+  color-scheme:dark;
+  --bg:#080909;
+  --panel:#151719;
+  --panel2:#202326;
+  --panel3:#292d31;
+  --text:#f6f6f7;
+  --muted:#929eaf;
+  --line:#30343a;
+  --red:#f52d20;
+  --blue:#3198ff;
+  --purple:#b500ff;
+  --green:#00c58b;
+  --header:62px;
+  --transport:70px;
+  --trackhead:122px;
+}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+
+button,input,select,textarea{
+  font:inherit;
+}
+
+button{
+  color:inherit;
+  background:none;
+  border:0;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+button:disabled{
+  opacity:.35;
+  cursor:default;
+}
+
+button:focus-visible,a:focus-visible,input:focus-visible{
+  outline:2px solid var(--blue);
+  outline-offset:2px;
+}
+
+svg{
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex-shrink:0;
+}
+
+#app{
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+}
+
+.top{
+  height:var(--header);
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 14px;
+  gap:8px;
+  background:var(--bg);
+}
+
+.icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  border-radius:13px;
+  flex-shrink:0;
+}
+
+.icon:hover,.pill:hover,.small:hover{
+  background:var(--panel3);
+}
+
+.tabs{
+  display:flex;
+  background:var(--panel);
+  border-radius:40px;
+  padding:3px;
+  gap:2px;
+}
+
+.tab{
+  width:46px;
+  height:38px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:30px;
+}
+
+.tab.active{
+  background:white;
+  color:#080909;
+}
+
+.top .cloud{
+  background:var(--panel);
+}
+
+.status{
+  position:absolute;
+  top:5px;
+  right:12px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#4ade80;
+}
+
+.rulerbar{
+  flex-shrink:0;
+  display:flex;
+  height:44px;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+  background:var(--bg);
+  overflow:hidden;
+}
+
+.time{
+  width:var(--trackhead);
+  flex-shrink:0;
+  padding:0 9px;
+  font-variant-numeric:tabular-nums;
+  font-size:16px;
+  letter-spacing:-.5px;
+}
+
+.rulerViewport{
+  position:relative;
+  overflow:hidden;
+  flex:1;
+  height:100%;
+}
+
+.ruler{
+  height:100%;
+  position:relative;
+  cursor:crosshair;
+  background-image:repeating-linear-gradient(
+    to right,transparent 0,transparent calc(var(--beatpx,20px) - 1px),
+    #566171 calc(var(--beatpx,20px) - 1px),#566171 var(--beatpx,20px)
+  );
+  background-size:auto 13px;
+  background-repeat:repeat-x;
+  background-position:left bottom;
+}
+
+.barlabel{
+  position:absolute;
+  top:3px;
+  color:var(--muted);
+  border-left:1px solid #748092;
+  padding-left:4px;
+  height:100%;
+  font-size:11px;
+  pointer-events:none;
+}
+
+.snap{
+  background:var(--panel2);
+  border-radius:30px;
+  padding:5px 10px;
+  margin:0 8px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.snap.on{color:white;}
+
+#workspace{
+  flex:1;
+  min-height:0;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+#timeline{
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  position:relative;
+  overscroll-behavior:contain;
+}
+
+#stage{
+  position:relative;
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+}
+
+.trackrow{
+  height:100px;
+  display:flex;
+  flex-shrink:0;
+  border-bottom:1px solid #25282c;
+}
+
+.trackhead{
+  width:var(--trackhead);
+  flex-shrink:0;
+  position:sticky;
+  left:0;
+  z-index:4;
+  padding:9px 8px;
+  background:#151719;
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+}
+
+.trackhead.selected{
+  background:color-mix(in srgb,var(--tc) 19%,#101010);
+  box-shadow:inset 3px 0 var(--tc);
+}
+
+.trackname{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  font-weight:650;
+  cursor:pointer;
+}
+
+.trackname span{
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.trackname svg{
+  color:var(--tc);
+  width:18px;
+  height:18px;
+}
+
+.trackbuttons{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+.mini{
+  padding:4px 7px;
+  background:var(--panel3);
+  border-radius:7px;
+  font-size:11px;
+  font-weight:650;
+}
+
+.mini.active{
+  color:#080909;
+  background:white;
+}
+
+.lane{
+  position:relative;
+  flex-shrink:0;
+  background-color:#0b0c0d;
+  background-image:linear-gradient(to right,#202328 1px,transparent 1px);
+  background-size:var(--barpx,80px) 100%;
+  cursor:crosshair;
+}
+
+.clip{
+  position:absolute;
+  top:12px;
+  height:75px;
+  border-radius:7px;
+  border:1px solid var(--tc);
+  background:color-mix(in srgb,var(--tc) 25%,#111);
+  color:white;
+  overflow:hidden;
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+  min-width:14px;
+}
+
+.clip.selected{
+  outline:1px solid white;
+}
+
+.cliptitle{
+  position:absolute;
+  top:4px;
+  left:6px;
+  right:4px;
+  font-size:10px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  z-index:1;
+}
+
+.clip canvas{
+  position:absolute;
+  width:100%;
+  height:48px;
+  bottom:1px;
+  left:0;
+  pointer-events:none;
+}
+
+#playhead{
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:2px;
+  background:#fff;
+  z-index:3;
+  pointer-events:none;
+}
+
+#playhead:before,#playhead:after{
+  content:"";
+  position:absolute;
+  width:9px;
+  height:9px;
+  background:white;
+  border-radius:50%;
+  left:-3.5px;
+}
+
+#playhead:before{top:0;}
+#playhead:after{bottom:0;}
+
+.addrow{
+  position:sticky;
+  left:0;
+  width:var(--trackhead);
+  padding:8px;
+  z-index:4;
+}
+
+.addtrack{
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:var(--panel2);
+  display:grid;
+  place-items:center;
+}
+
+.addfloat{
+  position:absolute;
+  right:17px;
+  bottom:16px;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  background:var(--panel2);
+  z-index:5;
+  display:grid;
+  place-items:center;
+  box-shadow:0 4px 14px #0007;
+}
+
+.empty{
+  position:absolute;
+  top:66px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(280px,70%);
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+  text-align:center;
+  pointer-events:none;
+}
+
+#subview{
+  flex:1;
+  overflow:auto;
+  padding:16px;
+}
+
+[hidden]{display:none!important;}
+
+.transport{
+  height:var(--transport);
+  padding:5px 10px max(5px,env(safe-area-inset-bottom));
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  gap:3px;
+  background:var(--bg);
+  border-top:1px solid #202225;
+  flex-shrink:0;
+}
+
+.transport .icon{
+  width:clamp(29px,10vw,42px);
+  height:38px;
+}
+
+.record{
+  width:49px;
+  height:49px;
+  border-radius:50%;
+  background:var(--red);
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+}
+
+.record.recording{
+  animation:pulse 1s infinite alternate;
+}
+
+.record.recording:after{
+  content:"";
+  width:19px;
+  height:19px;
+  border-radius:4px;
+  background:white;
+}
+
+@keyframes pulse{
+  to{box-shadow:0 0 0 7px #f52d2033;}
+}
+
+.on{
+  color:var(--blue);
+}
+
+.fxbar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 10px;
+  overflow-x:auto;
+  flex-shrink:0;
+  background:var(--bg);
+}
+
+.pill,.small{
+  background:var(--panel2);
+  border-radius:30px;
+  padding:8px 12px;
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:600;
+}
+
+.pill.on,.small.on{
+  background:#183351;
+  color:#83c5ff;
+}
+
+h1,h2,h3,p{margin:0;}
+h2{font-size:21px;}
+h3{font-size:15px;}
+p{line-height:1.5;}
+
+.card{
+  background:var(--panel);
+  border:1px solid #272a2e;
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:10px;
+}
+
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.muted{
+  color:var(--muted);
+  font-size:12px;
+}
+
+label{
+  display:block;
+  font-size:13px;
+  color:var(--muted);
+  margin:12px 0 5px;
+}
+
+input:not([type=range]):not([type=checkbox]),select,textarea{
+  width:100%;
+  background:var(--panel2);
+  color:white;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px;
+}
+
+input[type=range]{
+  width:100%;
+  accent-color:var(--blue);
+}
+
+input[type=checkbox]{
+  accent-color:var(--blue);
+  width:18px;
+  height:18px;
+}
+
+textarea{
+  resize:vertical;
+}
+
+.sheetback{
+  position:fixed;
+  inset:0;
+  background:#0009;
+  z-index:20;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+}
+
+.sheet{
+  width:min(100%,480px);
+  max-height:88dvh;
+  overflow:auto;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:23px 23px 0 0;
+  padding:15px 17px max(18px,env(safe-area-inset-bottom));
+  box-shadow:0 -10px 50px #0005;
+}
+
+.handle{
+  width:36px;
+  height:4px;
+  background:#454a50;
+  border-radius:9px;
+  margin:0 auto 14px;
+}
+
+.sheethead{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+
+.option{
+  display:flex;
+  align-items:center;
+  text-align:left;
+  width:100%;
+  gap:12px;
+  padding:10px 3px;
+  border-bottom:1px solid #25282c;
+}
+
+.option:last-child{border-bottom:0;}
+
+.option:hover{background:#ffffff08;}
+
+.opticon{
+  width:39px;
+  height:39px;
+  border-radius:50%;
+  background:var(--tc,var(--panel3));
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+
+.option strong{
+  font-size:14px;
+  display:block;
+  margin-bottom:2px;
+}
+
+.primary{
+  width:100%;
+  border-radius:25px;
+  background:#f5f5f5;
+  color:#080909;
+  font-weight:700;
+  padding:11px 14px;
+  margin-top:14px;
+}
+
+.danger{color:#ff6459;}
+
+.grid2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:85px;
+  transform:translateX(-50%);
+  z-index:40;
+  background:#30343a;
+  color:white;
+  border:1px solid #464c55;
+  border-radius:14px;
+  padding:10px 15px;
+  font-size:13px;
+  width:max-content;
+  max-width:90%;
+  box-shadow:0 5px 25px #0008;
+  pointer-events:none;
+}
+
+.lyrics{
+  min-height:55%;
+  background:transparent;
+  border:0;
+  outline:0;
+  font-size:19px;
+  line-height:1.7;
+}
+
+@media(min-width:700px){
+  :root{
+    --header:68px;
+    --trackhead:170px;
+    --transport:70px;
+  }
+  .top{padding:8px 24px;}
+  .transport{
+    justify-content:center;
+    gap:18px;
+  }
+  .sheetback{align-items:center;}
+  .sheet{border-radius:20px;}
+  .trackrow{height:112px;}
+  .clip{height:85px;}
+}
+
+@media(max-width:390px){
+  :root{--trackhead:104px;}
+  .trackhead{padding:6px;}
+  .tab{width:38px;}
+  .time{font-size:14px;}
+  .top{padding:6px 9px;}
+}
+
+/* Fixed center playhead */
+#centerHead {
+  position:absolute;
+  left:50%;
+  top:0;
+  bottom:0;
+  width:2px;
+  background:#fff;
+  transform:translateX(-50%);
+  pointer-events:none;
+  z-index:6;
+}
+
+#centerHead::before,
+#centerHead::after {
+  content:"";
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#fff;
+}
+
+#centerHead::before {top:0;}
+#centerHead::after {bottom:0;}
+
+#stage #playhead {
+  display:none;
+}
+
+#timeline {
+  scroll-behavior:auto;
+  overflow-anchor:none;
+}
+
+#ruler {
+  will-change:transform;
+}
+
+#timeline::-webkit-scrollbar {
+  height:4px;
+  width:4px;
+}
+
+#timeline::-webkit-scrollbar-thumb {
+  background:#393d43;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Reusable icons -->
+<svg xmlns="http://www.w3.org/2000/svg"
+     style="position:absolute;width:0;height:0;overflow:hidden"
+     aria-hidden="true">
+
+<symbol id="i-back" viewBox="0 0 24 24">
+  <path d="M12 3a9 9 0 1 1-7 15M9 7l-5 5 5 5M4 12h12"/>
+</symbol>
+
+<symbol id="i-wave" viewBox="0 0 24 24">
+  <path d="M2 10v4M6 7v10M10 4v16M14 6v12M18 8v8M22 10v4"/>
+</symbol>
+
+<symbol id="i-pen" viewBox="0 0 24 24">
+  <path d="M4 20l6-13c3-5 8-5 12-4-2 7-6 13-15 14M4 20L16 8"/>
+</symbol>
+
+<symbol id="i-settings" viewBox="0 0 24 24">
+  <path d="m12 2 9 5v10l-9 5-9-5V7z"/>
+  <circle cx="12" cy="12" r="3"/>
+</symbol>
+
+<symbol id="i-cloud" viewBox="0 0 24 24">
+  <path d="M7 18H5a4 4 0 0 1 0-8 7 7 0 0 1 13-2 5 5 0 0 1 1 10h-2M12 21V11m-4 4 4-4 4 4"/>
+</symbol>
+
+<symbol id="i-plus" viewBox="0 0 24 24">
+  <path d="M12 4v16M4 12h16"/>
+</symbol>
+
+<symbol id="i-mic" viewBox="0 0 24 24">
+  <rect x="9" y="2" width="6" height="13" rx="3"/>
+  <path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/>
+</symbol>
+
+<symbol id="i-mix" viewBox="0 0 24 24">
+  <path d="M3 5h18M3 12h18M3 19h18"/>
+  <circle cx="8" cy="5" r="2" fill="currentColor"/>
+  <circle cx="16" cy="12" r="2" fill="currentColor"/>
+  <circle cx="10" cy="19" r="2" fill="currentColor"/>
+</symbol>
+
+<symbol id="i-play" viewBox="0 0 24 24">
+  <path d="m7 3 14 9-14 9z" fill="currentColor" stroke="none"/>
+</symbol>
+
+<symbol id="i-stop" viewBox="0 0 24 24">
+  <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>
+</symbol>
+
+<symbol id="i-start" viewBox="0 0 24 24">
+  <path d="M4 4v16M20 4 7 12l13 8z" fill="currentColor"/>
+</symbol>
+
+<symbol id="i-metro" viewBox="0 0 24 24">
+  <path d="m10 3-8 16q-1 3 3 3h14q4 0 3-3L14 3q-2-3-4 0zM12 16l6-9"/>
+  <circle cx="12" cy="17" r="2"/>
+</symbol>
+
+<symbol id="i-head" viewBox="0 0 24 24">
+  <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
+  <rect x="3" y="12" width="4" height="9" rx="2"/>
+  <rect x="17" y="12" width="4" height="9" rx="2"/>
+</symbol>
+
+<symbol id="i-note" viewBox="0 0 24 24">
+  <path d="M10 18V5l11-2v13M10 8l11-2"/>
+  <ellipse cx="7" cy="19" rx="3" ry="2"/>
+  <ellipse cx="18" cy="17" rx="3" ry="2"/>
+</symbol>
+
+<symbol id="i-close" viewBox="0 0 24 24">
+  <path d="m5 5 14 14M19 5 5 19"/>
+</symbol>
+
+<symbol id="i-undo" viewBox="0 0 24 24">
+  <path d="m9 4-6 6 6 6M3 10h10a7 7 0 0 1 7 7v3"/>
+</symbol>
+
+<symbol id="i-file" viewBox="0 0 24 24">
+  <path d="M5 2h9l5 5v15H5zM14 2v6h5"/>
+</symbol>
+
+</svg>
+
+<div id="app">
+
+<header class="top">
+  <button class="icon" id="backBtn" aria-label="Back">
+    <svg><use href="#i-back"/></svg>
+  </button>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tracks" aria-label="Tracks">
+      <svg><use href="#i-wave"/></svg>
+    </button>
+    <button class="tab" data-tab="lyrics" aria-label="Lyrics">
+      <svg><use href="#i-pen"/></svg>
+    </button>
+    <button class="tab" data-tab="settings" aria-label="Settings">
+      <svg><use href="#i-settings"/></svg>
+    </button>
+  </div>
+
+  <button class="icon cloud" id="saveMenuBtn" aria-label="Project actions">
+    <svg><use href="#i-cloud"/></svg>
+  </button>
+</header>
+
+<div class="status" id="statusDot"></div>
+
+<div class="rulerbar">
+  <div class="time" id="time">00:00.0</div>
+  <div class="rulerViewport" id="rulerViewport">
+    <div class="ruler" id="ruler"></div>
+  </div>
+  <button class="snap on" id="snapBtn" title="Snap to beat">Snap ON</button>
+</div>
+
+<main id="workspace">
+   <div id="centerHead" aria-hidden="true"></div>
+
+  <div id="timeline">
+    <div id="stage"></div>
+  </div>
+
+  <button class="addfloat" id="addFloat" aria-label="New track">
+    <svg><use href="#i-plus"/></svg>
+  </button>
+
+  <section id="subview" hidden></section>
+
+</main>
+
+<div class="fxbar" id="fxbar">
+  <button class="pill" id="trackFxBtn">+ FX</button>
+  <button class="pill" id="pitchBtn">AutoPitch</button>
+  <button class="pill" id="keyBtn">Key: Auto</button>
+  <button class="pill" id="monitorBtn">🎧 Monitor</button>
+</div>
+
+<footer class="transport">
+  <button class="icon" id="mixerBtn" title="Mixer">
+    <svg><use href="#i-mix"/></svg>
+  </button>
+
+  <button class="icon" id="undoBtn" title="Undo move" disabled>
+    <svg><use href="#i-undo"/></svg>
+  </button>
+
+  <button class="icon" id="startBtn" title="Go to start">
+    <svg><use href="#i-start"/></svg>
+  </button>
+
+  <button class="record" id="recordBtn" aria-label="Record"></button>
+
+  <button class="icon" id="playBtn" aria-label="Play">
+    <svg><use href="#i-play"/></svg>
+  </button>
+
+  <button class="icon" id="metroBtn" title="Metronome">
+    <svg><use href="#i-metro"/></svg>
+  </button>
+</footer>
+
+</div>
+
+<div class="sheetback" id="sheetback" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="handle"></div>
+    <div class="sheethead">
+      <h2 id="sheetTitle"></h2>
+      <button class="icon" id="closeSheet" aria-label="Close">
+        <svg><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div id="sheetBody"></div>
+  </section>
+</div>
+
+<div id="toast" hidden></div>
+<input type="file" id="fileInput" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" multiple hidden>
+
+<script>"use strict";
+
+const $ = id => document.getElementById(id);
+
+const MAX_SECONDS = 15 * 60;
+const PX_PER_SECOND = 72;
+
+const NOTES = [
+  "C","C♯","D","D♯","E","F",
+  "F♯","G","G♯","A","A♯","B"
+];
+
+const COLORS = [
+  "#f52d20","#00bfc5","#3198ff","#ffad13",
+  "#00c58b","#b500ff","#ff42b2","#ff7214"
+];
+
+const uid = () =>
+  globalThis.crypto?.randomUUID?.() ||
+  Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+
+const icon = name =>
+  `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+let ctx = null;
+let tracks = [];
+let selected = null;
+let selectedClip = null;
+
+let projectId = null;
+let versionId = null;
+let meta = {
+  name:"",
+  genre:"",
+  category:"",
+  bio:""
+};
+
+let bpm = 120;
+let beatsPerBar = 4;
+let key = "Auto";
+let scale = "Major";
+let lyrics = "";
+
+let snap = true;
+let metro = false;
+let monitoring = false;
+let playing = false;
+let recording = false;
+let recordingStarting = false;
+let recordingFinishing = false;
+
+let tab = "tracks";
+let position = 0;
+let playStart = 0;
+let startPosition = 0;
+
+let sources = [];
+let metroSources = [];
+let metroTimer = null;
+let nextClick = 0;
+let clickCount = 0;
+let raf = 0;
+
+let stream = null;
+let recorder = null;
+let recordTrack = null;
+let recordStart = 0;
+let monitorNode = null;
+let monitorGain = null;
+
+let timelineLead = 0;
+let viewWidth = 0;
+let lastUndo = null;
+let fileTarget = null;
+let toastTimer = null;
+
+let dbPromise = null;
+let writeChain = Promise.resolve();
+let draftTimer = null;
+let initialized = false;
+let saving = false;
+let playbackStarting = false;
+
+function clampTime(t) {
+  return Math.max(0, Math.min(MAX_SECONDS, Number(t) || 0));
+}
+
+function headWidth() {
+  return parseFloat(
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--trackhead")
+  ) || 122;
+}
+
+function beat() {
+  return 60 / bpm;
+}
+
+function snapTime(t) {
+  const p = clampTime(t);
+
+  return clampTime(
+    snap ? Math.round(p / beat()) * beat() : p
+  );
+}
+
+function clipMaxStart(buffer) {
+  return Math.max(0, MAX_SECONDS - buffer.duration);
+}
+
+function fmt(t) {
+  const value = clampTime(t);
+  const tenths = Math.floor(value * 10 + 0.000001);
+
+  const m = Math.floor(tenths / 600);
+  const s = Math.floor(tenths / 10) % 60;
+  const d = tenths % 10;
+
+  return (
+    String(m).padStart(2,"0") + ":" +
+    String(s).padStart(2,"0") + "." + d
+  );
+}
+
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    $("toast").hidden = true;
+  }, 2800);
+}
+
+function audio() {
+  if (!ctx) {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+      throw new Error("Web Audio is unavailable");
+    }
+
+    ctx = new AudioContextClass();
+  }
+
+  return ctx;
+}
+
+async function ready() {
+  const c = audio();
+
+  if (c.state === "suspended") {
+    await c.resume();
+  }
+
+  return c;
+}
+
+function current() {
+  if (!playing || !ctx) return position;
+
+  return clampTime(
+    startPosition + Math.max(0, ctx.currentTime - playStart)
+  );
+}
+
+function activeTrack() {
+  return tracks.find(t => t.id === selected);
+}
+
+function trackById(id) {
+  return tracks.find(t => t.id === id);
+}
+
+function allDuration() {
+  let end = 0;
+
+  tracks.forEach(t => {
+    t.clips.forEach(c => {
+      end = Math.max(end, c.start + c.buffer.duration);
+    });
+  });
+
+  return Math.min(MAX_SECONDS, end);
+}
+
+/* ==========================================
+   FIXED CENTER PLAYHEAD
+   CSS automatically added by JavaScript
+========================================== */
+
+function installCenterPlayhead() {
+  if (!$("centerHead")) {
+    const head = document.createElement("div");
+
+    head.id = "centerHead";
+    head.setAttribute("aria-hidden","true");
+
+    $("workspace").appendChild(head);
+  }
+
+  if (!$("centerPlayheadCSS")) {
+    const style = document.createElement("style");
+
+    style.id = "centerPlayheadCSS";
+
+    style.textContent = `
+      #centerHead {
+        position:absolute;
+        left:50%;
+        top:0;
+        bottom:0;
+        width:2px;
+        background:#fff;
+        transform:translateX(-50%);
+        pointer-events:none;
+        z-index:6;
+      }
+
+      #centerHead::before,
+      #centerHead::after {
+        content:"";
+        position:absolute;
+        left:50%;
+        width:9px;
+        height:9px;
+        border-radius:50%;
+        background:#fff;
+        transform:translateX(-50%);
+      }
+
+      #centerHead::before {
+        top:0;
+      }
+
+      #centerHead::after {
+        bottom:0;
+      }
+
+      #stage #playhead {
+        display:none !important;
+      }
+
+      #timeline {
+        scroll-behavior:auto !important;
+        overflow-anchor:none;
+      }
+
+      #ruler {
+        will-change:transform;
+        transform-origin:left center;
+      }
+
+      #time {
+        font-variant-numeric:tabular-nums;
+      }
+
+      #timeline::-webkit-scrollbar {
+        width:4px;
+        height:4px;
+      }
+
+      #timeline::-webkit-scrollbar-thumb {
+        background:#393d43;
+        border-radius:10px;
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+}
+
+/* ==========================================
+   SHEETS
+========================================== */
+
+function openSheet(title, html) {
+  $("sheetTitle").textContent = title;
+  $("sheetBody").innerHTML = html;
+  $("sheetback").hidden = false;
+}
+
+function closeSheet() {
+  $("sheetback").hidden = true;
+}
+
+$("closeSheet").onclick = closeSheet;
+
+$("sheetback").onclick = e => {
+  if (e.target === $("sheetback")) {
+    closeSheet();
+  }
+};
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeSheet();
+
+  if (
+    e.code === "Space" &&
+    $("sheetback").hidden &&
+    !["INPUT","TEXTAREA","SELECT","BUTTON"].includes(
+      document.activeElement?.tagName
+    )
+  ) {
+    e.preventDefault();
+    togglePlay();
+  }
+});
+
+function opt(name, desc, ico, color, action) {
+  return `
+    <button class="option" data-action="${action}">
+      <span class="opticon" style="--tc:${color}">
+        ${icon(ico)}
+      </span>
+
+      <span>
+        <strong>${name}</strong>
+        <span class="muted">${desc}</span>
+      </span>
+    </button>
+  `;
+}
+
+function bindActions(actions) {
+  $("sheetBody").querySelectorAll("[data-action]").forEach(btn => {
+    btn.onclick = () => actions[btn.dataset.action]?.();
+  });
+}
+
+/* ==========================================
+   TRACKS
+========================================== */
+
+function makeTrack(type, name) {
+  const track = {
+    id:uid(),
+    type,
+    name:name || type,
+    color:COLORS[tracks.length % COLORS.length],
+
+    volume:1,
+    mute:false,
+    solo:false,
+    gain:0,
+    tone:0,
+
+    clips:[]
+  };
+
+  tracks.push(track);
+
+  selected = track.id;
+  selectedClip = null;
+
+  render();
+  queueDraft();
+
+  return track;
+}
+
+function newTrackMenu() {
+  openSheet(
+    "New Track",
+
+    opt(
+      "Voice/Audio",
+      "Record microphone audio",
+      "mic",COLORS[0],"voice"
+    ) +
+
+    opt(
+      "Guitar",
+      "Record or import guitar",
+      "note",COLORS[1],"guitar"
+    ) +
+
+    opt(
+      "Bass",
+      "Record or import bass",
+      "note",COLORS[2],"bass"
+    ) +
+
+    opt(
+      "Looper",
+      "Import an audio loop",
+      "wave",COLORS[3],"loop"
+    ) +
+
+    opt(
+      "Virtual Instrument",
+      "Import instrument audio",
+      "note",COLORS[4],"instrument"
+    ) +
+
+    opt(
+      "Sampler",
+      "Import an audio sample",
+      "wave",COLORS[5],"sample"
+    ) +
+
+    opt(
+      "Drum Track",
+      "Import drum audio",
+      "mix",COLORS[7],"drums"
+    ) +
+
+    `
+      <div class="grid2" style="margin-top:12px">
+        <button class="pill" data-action="import">
+          ${icon("file")} Import
+        </button>
+
+        <button class="pill" data-action="beats">
+          ${icon("wave")} Beats
+        </button>
+      </div>
+    `
+  );
+
+  function add(type, importFile = false) {
+    closeSheet();
+
+    const track = makeTrack(type, type);
+
+    if (importFile) {
+      chooseFiles(track.id);
+    } else {
+      toast(type + " added");
+    }
+  }
+
+  bindActions({
+    voice:() => add("Voice/Audio"),
+    guitar:() => add("Guitar"),
+    bass:() => add("Bass"),
+
+    loop:() => add("Looper",true),
+    instrument:() => add("Virtual Instrument",true),
+    sample:() => add("Sampler",true),
+    drums:() => add("Drum Track",true),
+
+    import:() => {
+      closeSheet();
+      chooseFiles(null);
+    },
+
+    beats:() => {
+      closeSheet();
+
+      if (recording || recordingFinishing) {
+        toast("Stop recording first");
+        return;
+      }
+
+      location.href = "beats.html";
+    }
+  });
+}
+
+$("addFloat").onclick = newTrackMenu;
+
+/* ==========================================
+   MULTITRACK TIMELINE
+   Total duration maximum 15 minutes
+========================================== */
+
+function render() {
+  const timeline = $("timeline");
+  const stage = $("stage");
+
+  const savedScroll = timeline.scrollLeft;
+
+  viewWidth =
+    timeline.clientWidth ||
+    window.innerWidth;
+
+  timelineLead = Math.max(
+    0,
+    viewWidth / 2 - headWidth()
+  );
+
+  const px = PX_PER_SECOND;
+
+  const barPx = px * beat() * beatsPerBar;
+
+  const laneWidth = Math.ceil(
+    timelineLead +
+    MAX_SECONDS * px +
+    viewWidth / 2
+  );
+
+  document.documentElement.style.setProperty(
+    "--barpx",
+    barPx + "px"
+  );
+
+  document.documentElement.style.setProperty(
+    "--beatpx",
+    px * beat() + "px"
+  );
+
+  /* Ruler */
+
+  const ruler = $("ruler");
+
+  ruler.style.width = laneWidth + "px";
+  ruler.innerHTML = "";
+
+  const labelCount = Math.ceil(
+    MAX_SECONDS / (beat() * beatsPerBar)
+  );
+
+  const fragment = document.createDocumentFragment();
+
+  for (let i = 0; i < labelCount; i++) {
+    const label = document.createElement("span");
+
+    label.className = "barlabel";
+    label.style.left = i * barPx + "px";
+    label.textContent = i + 1;
+
+    fragment.appendChild(label);
+  }
+
+  ruler.appendChild(fragment);
+
+  /* Tracks */
+
+  stage.innerHTML = "";
+
+  stage.style.width =
+    headWidth() + laneWidth + "px";
+
+  tracks.forEach(track => {
+    const row = document.createElement("div");
+
+    row.className = "trackrow";
+    row.style.setProperty("--tc",track.color);
+
+    /* Track header */
+
+    const head = document.createElement("div");
+
+    head.className =
+      "trackhead" +
+      (selected === track.id ? " selected" : "");
+
+    const title = document.createElement("button");
+
+    title.className = "trackname";
+
+    title.innerHTML =
+      icon(track.type === "Voice/Audio" ? "mic" : "note") +
+      "<span></span>";
+
+    title.querySelector("span").textContent = track.name;
+
+    title.onclick = () => {
+      selected = track.id;
+      selectedClip = null;
+
+      render();
+      trackMenu(track);
+    };
+
+    const controls = document.createElement("div");
+
+    controls.className = "trackbuttons";
+
+    ["M","S","FX"].forEach((label,index) => {
+      const button = document.createElement("button");
+
+      button.className =
+        "mini" +
+        (
+          (index === 0 && track.mute) ||
+          (index === 1 && track.solo)
+            ? " active"
+            : ""
+        );
+
+      button.textContent = label;
+
+      button.title = [
+        "Mute",
+        "Solo",
+        "Track effects"
+      ][index];
+
+      button.onclick = () => {
+        selected = track.id;
+
+        if (index === 2) {
+          trackFX();
+          return;
+        }
+
+        if (index === 0) {
+          track.mute = !track.mute;
+        }
+
+        if (index === 1) {
+          track.solo = !track.solo;
+        }
+
+        updateAudio();
+        render();
+        queueDraft();
+      };
+
+      controls.appendChild(button);
+    });
+
+    head.append(title,controls);
+
+    /* Track lane */
+
+    const lane = document.createElement("div");
+
+    lane.className = "lane";
+    lane.style.width = laneWidth + "px";
+
+    lane.style.backgroundPosition =
+      timelineLead + "px 0";
+
+    lane.onclick = e => {
+      if (e.target !== lane) return;
+
+      const x =
+        e.clientX - lane.getBoundingClientRect().left;
+
+      const time =
+        (x - timelineLead) / PX_PER_SECOND;
+
+      selected = track.id;
+      selectedClip = null;
+
+      seek(snapTime(time));
+      render();
+    };
+
+    /* Audio clips */
+
+    track.clips.forEach(clip => {
+      const element = document.createElement("div");
+
+      element.className =
+        "clip" +
+        (selectedClip === clip.id ? " selected" : "");
+
+      element.style.left =
+        timelineLead +
+        clip.start * PX_PER_SECOND +
+        "px";
+
+      element.style.width =
+        Math.max(
+          14,
+          clip.buffer.duration * PX_PER_SECOND
+        ) + "px";
+
+      element.style.setProperty("--tc",track.color);
+
+      const label = document.createElement("div");
+
+      label.className = "cliptitle";
+      label.textContent = clip.name;
+
+      const canvas = document.createElement("canvas");
+
+      element.append(label,canvas);
+      lane.appendChild(element);
+
+      drawWave(canvas,clip.buffer,track.color);
+
+      attachDrag(element,track,clip);
+    });
+
+    row.append(head,lane);
+    stage.appendChild(row);
+  });
+
+  /* Add track button */
+
+  const add = document.createElement("div");
+
+  add.className = "addrow";
+
+  add.innerHTML = `
+    <button class="addtrack" aria-label="New track">
+      ${icon("plus")}
+    </button>
+  `;
+
+  add.onclick = newTrackMenu;
+
+  stage.appendChild(add);
+
+  timeline.scrollLeft = savedScroll;
+
+  updateHead();
+  updateButtons();
+}
+
+/* ==========================================
+   REAL AUDIO WAVEFORM
+========================================== */
+
+function drawWave(canvas, buffer, color) {
+  const width = Math.max(
+    20,
+    Math.min(
+      4096,
+      Math.ceil(buffer.duration * PX_PER_SECOND)
+    )
+  );
+
+  canvas.width = width;
+  canvas.height = 96;
+
+  const g = canvas.getContext("2d");
+
+  const data = buffer.getChannelData(0);
+
+  const step = Math.max(
+    1,
+    Math.floor(data.length / width)
+  );
+
+  g.strokeStyle = color;
+  g.lineWidth = 1;
+
+  g.beginPath();
+
+  for (let x = 0; x < width; x++) {
+    let min = 0;
+    let max = 0;
+
+    const start = x * step;
+    const end = Math.min(data.length,start + step);
+
+    const stride = Math.max(
+      1,
+      Math.floor(step / 100)
+    );
+
+    for (let i = start; i < end; i += stride) {
+      min = Math.min(min,data[i]);
+      max = Math.max(max,data[i]);
+    }
+
+    g.moveTo(x,48 + min * 43);
+    g.lineTo(x,48 + max * 43);
+  }
+
+  g.stroke();
+}
+
+/* ==========================================
+   DRAG AUDIO CLIPS
+========================================== */
+
+function attachDrag(element,track,clip) {
+  let down = null;
+
+  element.onpointerdown = e => {
+    if (playing || recording) return;
+
+    e.stopPropagation();
+
+    down = {
+      x:e.clientX,
+      start:clip.start,
+      moved:false
+    };
+
+    element.setPointerCapture(e.pointerId);
+  };
+
+  element.onpointermove = e => {
+    if (!down) return;
+
+    const dx = e.clientX - down.x;
+
+    if (Math.abs(dx) > 4) {
+      down.moved = true;
+    }
+
+    if (!down.moved) return;
+
+    const next = Math.min(
+      clipMaxStart(clip.buffer),
+      snapTime(
+        down.start + dx / PX_PER_SECOND
+      )
+    );
+
+    element.style.left =
+      timelineLead +
+      next * PX_PER_SECOND +
+      "px";
+  };
+
+  element.onpointerup = e => {
+    if (!down) return;
+
+    const old = down;
+    down = null;
+
+    selected = track.id;
+    selectedClip = clip.id;
+
+    if (old.moved) {
+      lastUndo = {
+        clip,
+        old:clip.start
+      };
+
+      clip.start = Math.min(
+        clipMaxStart(clip.buffer),
+        snapTime(
+          old.start +
+          (e.clientX - old.x) / PX_PER_SECOND
+        )
+      );
+
+      render();
+      queueDraft();
+
+    } else {
+      render();
+      clipMenu(track,clip);
+    }
+  };
+
+  element.onpointercancel = () => {
+    down = null;
+    render();
+  };
+}
+
+/* ==========================================
+   CENTER LINE + SMOOTH RULER
+========================================== */
+
+function updateHead() {
+  const p = clampTime(current());
+
+  $("time").textContent = fmt(p);
+
+  const timeline = $("timeline");
+
+  if (tab !== "tracks") return;
+
+  const targetScroll =
+    p * PX_PER_SECOND;
+
+  /*
+    White line stays at screen center.
+    Only timeline and ruler move.
+  */
+
+  if (
+    Math.abs(timeline.scrollLeft - targetScroll) > 0.5
+  ) {
+    timeline.scrollLeft = targetScroll;
+  }
+
+  syncRuler();
+}
+
+function syncRuler() {
+  const left = $("timeline").scrollLeft;
+
+  $("ruler").style.transform =
+    `translate3d(${timelineLead - left}px,0,0)`;
+}
+
+$("timeline").onscroll = () => {
+  syncRuler();
+
+  if (tab !== "tracks") return;
+
+  /*
+    Manual scrolling while paused
+    changes the playback position.
+  */
+
+  if (!playing && !recording) {
+    position = clampTime(
+      $("timeline").scrollLeft / PX_PER_SECOND
+    );
+
+    $("time").textContent = fmt(position);
+  }
+};
+
+$("ruler").onclick = e => {
+  const x =
+    e.clientX -
+    $("ruler").getBoundingClientRect().left;
+
+  seek(
+    snapTime(x / PX_PER_SECOND)
+  );
+};
+
+function seek(p) {
+  if (recording || recordingFinishing) {
+    toast("Stop recording first");
+    return;
+  }
+
+  const wasPlaying = playing;
+
+  if (wasPlaying) {
+    stopPlayback(false);
+  }
+
+  position = clampTime(p);
+
+  updateHead();
+
+  if (wasPlaying && position < MAX_SECONDS) {
+    startPlayback();
+  }
+}
+
+/* ==========================================
+   BUTTON STATES
+========================================== */
+
+function updateButtons() {
+  $("playBtn").innerHTML =
+    icon(playing ? "stop" : "play");
+
+  $("playBtn").setAttribute(
+    "aria-label",
+    playing ? "Stop" : "Play"
+  );
+
+  $("recordBtn").classList.toggle(
+    "recording",
+    recording
+  );
+
+  $("metroBtn").classList.toggle(
+    "on",
+    metro
+  );
+
+  $("monitorBtn").classList.toggle(
+    "on",
+    monitoring
+  );
+
+  $("snapBtn").textContent =
+    "Snap " + (snap ? "ON" : "OFF");
+
+  $("snapBtn").classList.toggle(
+    "on",
+    snap
+  );
+
+  $("undoBtn").disabled =
+    !lastUndo || playing || recording;
+}
+
+$("snapBtn").onclick = () => {
+  snap = !snap;
+
+  updateButtons();
+};
+
+/* ==========================================
+   MULTITRACK AUDIO ENGINE
+========================================== */
+
+function trackGain(track) {
+  const anySolo = tracks.some(t => t.solo);
+
+  if (track.mute) return 0;
+
+  if (anySolo && !track.solo) return 0;
+
+  return (
+    track.volume *
+    Math.pow(10,track.gain / 20)
+  );
+}
+
+function updateAudio() {
+  if (!ctx) return;
+
+  sources.forEach(s => {
+    s.gain.gain.setTargetAtTime(
+      trackGain(s.track),
+      ctx.currentTime,
+      0.015
+    );
+
+    s.filter.gain.setTargetAtTime(
+      s.track.tone,
+      ctx.currentTime,
+      0.015
+    );
+  });
+}
+
+async function startPlayback() {
+  if (playing || playbackStarting) return;
+
+  if (position >= MAX_SECONDS) {
+    if (recording) return;
+
+    position = 0;
+  }
+
+  if (
+    !tracks.some(t => t.clips.length) &&
+    !recording &&
+    !metro
+  ) {
+    toast("Add or record audio first");
+    return;
+  }
+
+  playbackStarting = true;
+
+  try {
+    const c = await ready();
+
+    if (
+      position >= allDuration() &&
+      !recording &&
+      !metro &&
+      allDuration() > 0
+    ) {
+      position = 0;
+    }
+
+    playing = true;
+
+    startPosition = position;
+
+    playStart = c.currentTime + 0.045;
+
+    sources = [];
+
+    tracks.forEach(track => {
+      track.clips.forEach(clip => {
+        const offset = Math.max(
+          0,
+          position - clip.start
+        );
+
+        if (offset >= clip.buffer.duration) return;
+
+        const src = c.createBufferSource();
+
+        const gain = c.createGain();
+
+        const filter = c.createBiquadFilter();
+
+        src.buffer = clip.buffer;
+
+        gain.gain.value = trackGain(track);
+
+        filter.type = "highshelf";
+        filter.frequency.value = 3000;
+        filter.gain.value = track.tone;
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+
+        const when =
+          playStart +
+          Math.max(0,clip.start - position);
+
+        src.start(when,offset);
+
+        sources.push({
+          src,
+          gain,
+          filter,
+          track
+        });
+      });
+    });
+
+    if (metro) startMetro();
+
+    updateButtons();
+
+    cancelAnimationFrame(raf);
+
+    raf = requestAnimationFrame(tick);
+
+  } catch (err) {
+    stopPlayback(false);
+
+    toast(
+      err.message || "Playback failed"
+    );
+
+  } finally {
+    playbackStarting = false;
+  }
+}
+
+function stopPlayback(reset = false) {
+  if (playing) {
+    position = current();
+  }
+
+  playing = false;
+
+  sources.forEach(s => {
+    try {
+      s.src.stop();
+    } catch {}
+
+    try {
+      s.src.disconnect();
+      s.filter.disconnect();
+      s.gain.disconnect();
+    } catch {}
+  });
+
+  sources = [];
+
+  stopMetro();
+
+  cancelAnimationFrame(raf);
+
+  if (reset) {
+    position = 0;
+  }
+
+  updateHead();
+  updateButtons();
+}
+
+/* ==========================================
+   SMOOTH ANIMATION
+   15 minute hard timeline limit
+========================================== */
+
+function tick() {
+  if (!playing) return;
+
+  const p = current();
+
+  if (p >= MAX_SECONDS) {
+    if (recording) {
+      stopRecord();
+    } else {
+      stopPlayback(false);
+    }
+
+    position = MAX_SECONDS;
+
+    updateHead();
+
+    toast("15 minute limit reached");
+
+    return;
+  }
+
+  if (
+    p > allDuration() + 0.1 &&
+    !recording &&
+    !metro
+  ) {
+    stopPlayback(true);
+    return;
+  }
+
+  /*
+    requestAnimationFrame keeps the
+    ruler and timeline moving together.
+  */
+
+  updateHead();
+
+  raf = requestAnimationFrame(tick);
+}
+
+async function togglePlay() {
+  if (recording || recordingFinishing) {
+    toast("Stop recording first");
+    return;
+  }
+
+  if (playing) {
+    stopPlayback(false);
+  } else {
+    await startPlayback();
+  }
+}
+
+$("playBtn").onclick = togglePlay;
+
+$("startBtn").onclick = () => {
+  if (recording || recordingFinishing) return;
+
+  stopPlayback(true);
+
+  $("timeline").scrollLeft = 0;
+
+  updateHead();
+};
+
+/* ==========================================
+   METRONOME
+========================================== */
+
+function clickSound(when,accent) {
+  const c = audio();
+
+  const oscillator = c.createOscillator();
+
+  const gain = c.createGain();
+
+  oscillator.frequency.value =
+    accent ? 1400 : 950;
+
+  gain.gain.setValueAtTime(0,when);
+
+  gain.gain.linearRampToValueAtTime(
+    0.12,
+    when + 0.002
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    when + 0.045
+  );
+
+  oscillator.connect(gain);
+  gain.connect(c.destination);
+
+  oscillator.start(when);
+  oscillator.stop(when + 0.05);
+
+  metroSources.push(oscillator);
+
+  oscillator.onended = () => {
+    oscillator.disconnect();
+    gain.disconnect();
+
+    metroSources = metroSources.filter(
+      x => x !== oscillator
+    );
+  };
+}
+
+function stopMetro() {
+  clearInterval(metroTimer);
+
+  metroTimer = null;
+
+  metroSources.forEach(o => {
+    try {
+      o.stop();
+    } catch {}
+  });
+
+  metroSources = [];
+}
+
+function startMetro() {
+  stopMetro();
+
+  if (!playing || !metro) return;
+
+  const c = audio();
+
+  const p = current();
+
+  clickCount = Math.ceil(p / beat());
+
+  nextClick =
+    c.currentTime +
+    Math.max(0.02,clickCount * beat() - p);
+
+  function schedule() {
+    if (!playing || !metro) return;
+
+    if (nextClick < c.currentTime) {
+      nextClick = c.currentTime + 0.01;
+    }
+
+    while (nextClick < c.currentTime + 0.12) {
+      clickSound(
+        nextClick,
+        clickCount % beatsPerBar === 0
+      );
+
+      nextClick += beat();
+      clickCount++;
+    }
+  }
+
+  schedule();
+
+  metroTimer = setInterval(
+    schedule,
+    25
+  );
+}
+
+$("metroBtn").onclick = async () => {
+  metro = !metro;
+
+  updateButtons();
+
+  if (!metro) {
+    stopMetro();
+
+  } else if (playing) {
+    startMetro();
+
+  } else {
+    try {
+      const c = await ready();
+
+      clickSound(
+        c.currentTime + 0.02,
+        true
+      );
+
+    } catch {
+      metro = false;
+      updateButtons();
+    }
+  }
+
+  toast(
+    "Metronome " + (metro ? "ON" : "OFF")
+  );
+};
+
+/* ==========================================
+   AUDIO IMPORT
+========================================== */
+
+function chooseFiles(target) {
+  if (recording || recordingFinishing) {
+    toast("Stop recording first");
+    return;
+  }
+
+  fileTarget = target;
+
+  $("fileInput").value = "";
+  $("fileInput").click();
+}
+
+$("fileInput").onchange = async e => {
+  const files = [...e.target.files];
+
+  if (!files.length) return;
+
+  if (playing) {
+    stopPlayback(false);
+  }
+
+  const target = fileTarget;
+
+  const at = clampTime(position);
+
+  fileTarget = null;
+
+  let imported = 0;
+  let rejected = 0;
+
+  try {
+    const c = await ready();
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+
+      try {
+        const buffer = await c.decodeAudioData(
+          await file.arrayBuffer()
+        );
+
+        /*
+          Reject audio beyond 15 minutes.
+        */
+
+        if (
+          at + buffer.duration > MAX_SECONDS
+        ) {
+          rejected++;
+          continue;
+        }
+
+        let track =
+          target && i === 0
+            ? trackById(target)
+            : null;
+
+        if (!track) {
+          track = makeTrack(
+            "Audio",
+            file.name.replace(/\.[^.]+$/,"")
+          );
+        }
+
+        track.clips.push({
+          id:uid(),
+          name:file.name,
+          start:at,
+          buffer,
+          blob:file
+        });
+
+        selected = track.id;
+
+        imported++;
+
+      } catch {
+        rejected++;
+      }
+    }
+
+    render();
+    queueDraft();
+
+    if (rejected) {
+      toast(
+        imported +
+        " imported. " +
+        rejected +
+        " rejected or over 15 minutes."
+      );
+
+    } else {
+      toast("Audio imported");
+    }
+
+  } catch {
+    toast("Audio import failed");
+  }
+};
+
+/* ==========================================
+   TRACK MENU
+========================================== */
+
+function trackMenu(track) {
+  if (!track) return;
+
+  openSheet(
+    track.name,
+
+    `
+      <div class="card">
+        <h3>Track Volume</h3>
+
+        <input
+          id="trackVol"
+          type="range"
+          min="0"
+          max="2"
+          step=".01"
+          value="${track.volume}"
+        >
+
+        <div class="row">
+          <button class="pill" id="tmute">
+            Mute ${track.mute ? "ON" : "OFF"}
+          </button>
+
+          <button class="pill" id="tsolo">
+            Solo ${track.solo ? "ON" : "OFF"}
+          </button>
+        </div>
+      </div>
+
+      <button class="option" id="recTrack">
+        ${icon("mic")} Record on this track
+      </button>
+
+      <button class="option" id="impTrack">
+        ${icon("file")} Import audio
+      </button>
+
+      <button class="option" id="fxTrack">
+        ${icon("mix")} Track effects
+      </button>
+
+      <button class="option" id="renameTrack">
+        Rename track
+      </button>
+
+      <button class="option danger" id="deleteTrack">
+        Delete track
+      </button>
+    `
+  );
+
+  $("trackVol").oninput = e => {
+    track.volume = +e.target.value;
+
+    updateAudio();
+    queueDraft();
+  };
+
+  $("tmute").onclick = () => {
+    track.mute = !track.mute;
+
+    updateAudio();
+    render();
+    queueDraft();
+
+    trackMenu(track);
+  };
+
+  $("tsolo").onclick = () => {
+    track.solo = !track.solo;
+
+    updateAudio();
+    render();
+    queueDraft();
+
+    trackMenu(track);
+  };
+
+  $("recTrack").onclick = () => {
+    selected = track.id;
+
+    closeSheet();
+    startRecord();
+  };
+
+  $("impTrack").onclick = () => {
+    closeSheet();
+    chooseFiles(track.id);
+  };
+
+  $("fxTrack").onclick = () => {
+    selected = track.id;
+    trackFX();
+  };
+
+  $("renameTrack").onclick = () => {
+    const name = prompt(
+      "Track name",
+      track.name
+    );
+
+    if (name?.trim()) {
+      track.name = name.trim();
+
+      render();
+      queueDraft();
+    }
+
+    closeSheet();
+  };
+
+  $("deleteTrack").onclick = () => {
+    if (recording || recordingFinishing) {
+      toast("Stop recording first");
+      return;
+    }
+
+    if (!confirm("Delete this track and its clips?")) {
+      return;
+    }
+
+    stopPlayback(false);
+
+    tracks = tracks.filter(
+      t => t.id !== track.id
+    );
+
+    selected = tracks[0]?.id || null;
+    selectedClip = null;
+    lastUndo = null;
+
+    closeSheet();
+
+    render();
+    queueDraft();
+  };
+}
+
+/* ==========================================
+   CLIP MENU
+========================================== */
+
+function clipMenu(track,clip) {
+  openSheet(
+    clip.name,
+
+    `
+      <p class="muted">
+        Duration ${fmt(clip.buffer.duration)}
+      </p>
+
+      <label>Start time in seconds</label>
+
+      <input
+        type="number"
+        min="0"
+        max="${clipMaxStart(clip.buffer)}"
+        step=".01"
+        id="clipStart"
+        value="${clip.start.toFixed(2)}"
+      >
+
+      <button class="primary" id="moveClip">
+        Apply position
+      </button>
+
+      <button class="option danger" id="removeClip">
+        Delete clip
+      </button>
+    `
+  );
+
+  $("moveClip").onclick = () => {
+    if (playing || recording) {
+      toast("Stop transport first");
+      return;
+    }
+
+    lastUndo = {
+      clip,
+      old:clip.start
+    };
+
+    clip.start = Math.min(
+      clipMaxStart(clip.buffer),
+      clampTime($("clipStart").value)
+    );
+
+    closeSheet();
+
+    render();
+    queueDraft();
+  };
+
+  $("removeClip").onclick = () => {
+    if (recording || recordingFinishing) {
+      toast("Stop recording first");
+      return;
+    }
+
+    stopPlayback(false);
+
+    track.clips = track.clips.filter(
+      c => c.id !== clip.id
+    );
+
+    lastUndo = null;
+    selectedClip = null;
+
+    closeSheet();
+
+    render();
+    queueDraft();
+  };
+}
+
+$("undoBtn").onclick = () => {
+  if (!lastUndo || playing || recording) return;
+
+  lastUndo.clip.start = lastUndo.old;
+
+  lastUndo = null;
+
+  render();
+  queueDraft();
+
+  toast("Move undone");
+};
+
+/* ==========================================
+   MICROPHONE
+========================================== */
+
+async function micStream() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error(
+      "Microphone requires HTTPS or localhost"
+    );
+  }
+
+  if (stream?.active) return stream;
+
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio:{
+      echoCancellation:false,
+      noiseSuppression:false,
+      autoGainControl:false
+    }
+  });
+
+  return stream;
+}
+
+function releaseMic() {
+  if (monitorNode) {
+    try {
+      monitorNode.disconnect();
+    } catch {}
+
+    monitorNode = null;
+  }
+
+  if (monitorGain) {
+    try {
+      monitorGain.disconnect();
+    } catch {}
+
+    monitorGain = null;
+  }
+
+  stream?.getTracks().forEach(t => t.stop());
+
+  stream = null;
+}
+
+/* ==========================================
+   TRIM RECORDING TO 15 MINUTES
+========================================== */
+
+function trimBuffer(buffer,maxDuration) {
+  const c = audio();
+
+  const length = Math.min(
+    buffer.length,
+    Math.floor(maxDuration * buffer.sampleRate)
+  );
+
+  if (length <= 0) return null;
+
+  if (length === buffer.length) {
+    return buffer;
+  }
+
+  const result = c.createBuffer(
+    buffer.numberOfChannels,
+    length,
+    buffer.sampleRate
+  );
+
+  for (
+    let ch = 0;
+    ch < buffer.numberOfChannels;
+    ch++
+  ) {
+    result.copyToChannel(
+      buffer.getChannelData(ch).subarray(0,length),
+      ch
+    );
+  }
+
+  return result;
+}
+
+/* ==========================================
+   RECORDING
+========================================== */
+
+async function startRecord() {
+  if (
+    recording ||
+    recordingStarting ||
+    recordingFinishing
+  ) {
+    return;
+  }
+
+  if (position >= MAX_SECONDS) {
+    toast("15 minute limit reached");
+    return;
+  }
+
+  if (!window.MediaRecorder) {
+    toast("Recording unavailable in this browser");
+    return;
+  }
+
+  recordingStarting = true;
+
+  try {
+    const c = await ready();
+
+    const input = await micStream();
+
+    if (playing) {
+      stopPlayback(false);
+    }
+
+    recordTrack =
+      activeTrack() ||
+      makeTrack("Voice/Audio");
+
+    recordStart = clampTime(position);
+
+    const mimeTypes = [
+      "audio/webm;codecs=opus",
+      "audio/mp4",
+      "audio/webm",
+      "audio/ogg;codecs=opus"
+    ];
+
+    const mime = mimeTypes.find(
+      type => MediaRecorder.isTypeSupported(type)
+    );
+
+    recorder = mime
+      ? new MediaRecorder(input,{mimeType:mime})
+      : new MediaRecorder(input);
+
+    const localRecorder = recorder;
+
+    const targetTrack = recordTrack;
+    const targetStart = recordStart;
+
+    const chunks = [];
+
+    localRecorder.ondataavailable = e => {
+      if (e.data.size) {
+        chunks.push(e.data);
+      }
+    };
+
+    localRecorder.onstop = async () => {
+      recordingFinishing = true;
+
+      try {
+        const blob = new Blob(chunks,{
+          type:localRecorder.mimeType
+        });
+
+        if (!blob.size) {
+          toast("Recording is empty");
+          return;
+        }
+
+        let buffer = await c.decodeAudioData(
+          await blob.arrayBuffer()
+        );
+
+        buffer = trimBuffer(
+          buffer,
+          MAX_SECONDS - targetStart
+        );
+
+        if (!buffer) return;
+
+        /*
+          Store WAV when trimmed so the
+          saved audio matches the timeline.
+        */
+
+        const storedBlob = wavBlob(buffer);
+
+        targetTrack.clips.push({
+          id:uid(),
+
+          name:
+            "Recording " +
+            new Date().toLocaleTimeString(),
+
+          start:targetStart,
+
+          buffer,
+
+          blob:storedBlob
+        });
+
+        selected = targetTrack.id;
+
+        render();
+        queueDraft();
+
+        toast("Recording added");
+
+      } catch {
+        toast("Could not decode recording");
+
+      } finally {
+        recordingFinishing = false;
+
+        recorder = null;
+
+        if (!monitoring) {
+          releaseMic();
+        }
+
+        updateButtons();
+      }
+    };
+
+    localRecorder.onerror = () => {
+      toast("Recording error");
+
+      if (recording) {
+        stopRecord();
+      }
+    };
+
+    recording = true;
+
+    localRecorder.start();
+
+    await startPlayback();
+
+    updateButtons();
+
+    toast("Recording");
+
+  } catch (err) {
+    recording = false;
+
+    stopPlayback(false);
+
+    releaseMic();
+
+    toast(
+      err.message || "Microphone permission denied"
+    );
+
+  } finally {
+    recordingStarting = false;
+  }
+}
+
+function stopRecord() {
+  if (!recording) return;
+
+  recording = false;
+
+  recordingFinishing = true;
+
+  if (
+    recorder &&
+    recorder.state !== "inactive"
+  ) {
+    recorder.stop();
+
+  } else {
+    recordingFinishing = false;
+  }
+
+  stopPlayback(false);
+
+  updateButtons();
+}
+
+$("recordBtn").onclick = () => {
+  if (recording) {
+    stopRecord();
+  } else {
+    startRecord();
+  }
+};
+
+/* ==========================================
+   HEADPHONE MONITORING
+========================================== */
+
+async function toggleMonitor() {
+  if (monitoring) {
+    monitoring = false;
+
+    if (monitorNode) {
+      monitorNode.disconnect();
+      monitorNode = null;
+    }
+
+    if (monitorGain) {
+      monitorGain.disconnect();
+      monitorGain = null;
+    }
+
+    if (!recording) {
+      releaseMic();
+    }
+
+    updateButtons();
+
+    toast("Monitoring OFF");
+
+    return;
+  }
+
+  openSheet(
+    "Headphone Monitoring",
+
+    `
+      <p class="muted">
+        Connect headphones or earphones before
+        enabling live monitoring.
+        Speakers may cause feedback.
+      </p>
+
+      <label class="row">
+        <span>I am using headphones</span>
+
+        <input
+          type="checkbox"
+          id="headConfirm"
+        >
+      </label>
+
+      <button
+        class="primary"
+        id="enableMonitor"
+        disabled
+      >
+        Enable monitoring
+      </button>
+
+      <p class="muted" style="margin-top:10px">
+        Browsers cannot reliably detect every
+        headphone connection.
+      </p>
+    `
+  );
+
+  $("headConfirm").onchange = e => {
+    $("enableMonitor").disabled =
+      !e.target.checked;
+  };
+
+  $("enableMonitor").onclick = async () => {
+    try {
+      const c = await ready();
+
+      const input = await micStream();
+
+      if (monitorNode) {
+        monitorNode.disconnect();
+      }
+
+      if (monitorGain) {
+        monitorGain.disconnect();
+      }
+
+      monitorNode =
+        c.createMediaStreamSource(input);
+
+      monitorGain = c.createGain();
+
+      monitorGain.gain.value = 0.35;
+
+      monitorNode.connect(monitorGain);
+
+      monitorGain.connect(c.destination);
+
+      monitoring = true;
+
+      closeSheet();
+
+      updateButtons();
+
+      toast("Monitoring ON");
+
+    } catch {
+      toast("Microphone unavailable");
+    }
+  };
+}
+
+$("monitorBtn").onclick = toggleMonitor;
+
+/* ==========================================
+   TRACK FX
+========================================== */
+
+function trackFX() {
+  const track = activeTrack();
+
+  if (!track) {
+    toast("Select a track first");
+    return;
+  }
+
+  openSheet(
+    "Track FX",
+
+    `
+      <div class="card">
+        <h3>Volume</h3>
+
+        <input
+          type="range"
+          id="fxVolume"
+          min="0"
+          max="2"
+          step=".01"
+          value="${track.volume}"
+        >
+
+        <h3>Gain</h3>
+
+        <p class="muted" id="gainVal">
+          ${track.gain} dB
+        </p>
+
+        <input
+          type="range"
+          id="fxGain"
+          min="-24"
+          max="12"
+          step="1"
+          value="${track.gain}"
+        >
+
+        <h3>Treble EQ</h3>
+
+        <p class="muted" id="toneVal">
+          ${track.tone} dB
+        </p>
+
+        <input
+          type="range"
+          id="fxTone"
+          min="-12"
+          max="12"
+          step="1"
+          value="${track.tone}"
+        >
+      </div>
+
+      <button class="primary" id="fxDone">
+        Done
+      </button>
+    `
+  );
+
+  $("fxVolume").oninput = e => {
+    track.volume = +e.target.value;
+
+    updateAudio();
+    queueDraft();
+  };
+
+  $("fxGain").oninput = e => {
+    track.gain = +e.target.value;
+
+    $("gainVal").textContent =
+      track.gain + " dB";
+
+    updateAudio();
+    queueDraft();
+  };
+
+  $("fxTone").oninput = e => {
+    track.tone = +e.target.value;
+
+    $("toneVal").textContent =
+      track.tone + " dB";
+
+    updateAudio();
+    queueDraft();
+  };
+
+  $("fxDone").onclick = closeSheet;
+}
+
+$("trackFxBtn").onclick = trackFX;
+
+/* ==========================================
+   MIXER
+========================================== */
+
+function mixer() {
+  const cards = tracks.map((track,i) => `
+    <div class="card">
+
+      <h3 id="mixName${i}"></h3>
+
+      <label>Volume</label>
+
+      <input
+        type="range"
+        data-vol="${i}"
+        min="0"
+        max="2"
+        step=".01"
+        value="${track.volume}"
+      >
+
+      <div class="row">
+
+        <button
+          class="small ${track.mute ? "on" : ""}"
+          data-mute="${i}"
+        >
+          Mute
+        </button>
+
+        <button
+          class="small ${track.solo ? "on" : ""}"
+          data-solo="${i}"
+        >
+          Solo
+        </button>
+
+      </div>
+    </div>
+  `).join("");
+
+  openSheet(
+    "Mixer",
+
+    cards ||
+    `<p class="muted">No tracks yet.</p>`
+  );
+
+  tracks.forEach((track,i) => {
+    $("mixName" + i).textContent =
+      track.name;
+  });
+
+  $("sheetBody").querySelectorAll("[data-vol]")
+    .forEach(el => {
+      el.oninput = () => {
+        tracks[+el.dataset.vol].volume =
+          +el.value;
+
+        updateAudio();
+        queueDraft();
+      };
+    });
+
+  ["mute","solo"].forEach(type => {
+    $("sheetBody")
+      .querySelectorAll("[data-" + type + "]")
+      .forEach(el => {
+        el.onclick = () => {
+          const track = tracks[
+            +el.dataset[type]
+          ];
+
+          track[type] = !track[type];
+
+          el.classList.toggle(
+            "on",
+            track[type]
+          );
+
+          updateAudio();
+
+          render();
+          queueDraft();
+        };
+      });
+  });
+}
+
+$("mixerBtn").onclick = mixer;
+
+/* ==========================================
+   AUTO KEY DETECTION
+   Approximate monophonic analysis
+========================================== */
+
+function pitchHz(data,sr,offset) {
+  const stride = 2;
+
+  const rate = sr / stride;
+
+  const n = Math.min(
+    1024,
+    Math.floor(
+      (data.length - offset) / stride
+    )
+  );
+
+  if (n < 400) return 0;
+
+  const minLag = Math.floor(rate / 1000);
+
+  const maxLag = Math.min(
+    Math.floor(rate / 65),
+    Math.floor(n / 2) - 1
+  );
+
+  let energy = 0;
+
+  for (let i = 0; i < n; i++) {
+    const v = data[offset + i * stride];
+
+    energy += v * v;
+  }
+
+  if (energy / n < 0.0001) return 0;
+
+  const values =
+    new Float32Array(maxLag + 1);
+
+  for (
+    let lag = minLag;
+    lag <= maxLag;
+    lag++
+  ) {
+    let a = 0;
+    let b = 0;
+    let ab = 0;
+
+    for (
+      let i = 0;
+      i < n - maxLag;
+      i++
+    ) {
+      const x = data[
+        offset + i * stride
+      ];
+
+      const y = data[
+        offset + (i + lag) * stride
+      ];
+
+      a += x * x;
+      b += y * y;
+      ab += x * y;
+    }
+
+    values[lag] =
+      ab / Math.sqrt(a * b + 1e-12);
+  }
+
+  let best = 0;
+
+  for (
+    let lag = minLag + 1;
+    lag < maxLag;
+    lag++
+  ) {
+    if (
+      values[lag] > 0.75 &&
+      values[lag] >= values[lag - 1] &&
+      values[lag] > values[lag + 1]
+    ) {
+      if (
+        !best ||
+        values[lag] > values[best] + 0.07
+      ) {
+        best = lag;
+      }
+    }
+  }
+
+  if (!best) return 0;
+
+  const a = values[best - 1];
+  const b = values[best];
+  const d = values[best + 1];
+
+  const shift = Math.max(
+    -0.5,
+    Math.min(
+      0.5,
+      0.5 * (a - d) / (a - 2 * b + d || 1)
+    )
+  );
+
+  return rate / (best + shift);
+}
+
+function detectKey() {
+  const chroma = Array(12).fill(0);
+
+  let found = 0;
+  let checked = 0;
+
+  tracks.forEach(track => {
+    track.clips.forEach(clip => {
+      const buffer = clip.buffer;
+
+      const data =
+        buffer.getChannelData(0);
+
+      const step = Math.max(
+        2048,
+        Math.floor(buffer.sampleRate * 0.5)
+      );
+
+      for (
+        let i = 0;
+        i + 4096 < data.length && checked < 300;
+        i += step
+      ) {
+        checked++;
+
+        const hz = pitchHz(
+          data,
+          buffer.sampleRate,
+          i
+        );
+
+        if (!hz) continue;
+
+        const midi = Math.round(
+          69 + 12 * Math.log2(hz / 440)
+        );
+
+        chroma[
+          ((midi % 12) + 12) % 12
+        ]++;
+
+        found++;
+      }
+    });
+  });
+
+  if (found < 2) return null;
+
+  const major = [0,2,4,5,7,9,11];
+
+  const minor = [0,2,3,5,7,8,10];
+
+  let best = -Infinity;
+  let result = null;
+
+  for (let root = 0; root < 12; root++) {
+    [major,minor].forEach((intervals,index) => {
+      let score = 0;
+
+      for (let n = 0; n < 12; n++) {
+        const interval =
+          (n - root + 12) % 12;
+
+        score += intervals.includes(interval)
+          ? chroma[n]
+          : -chroma[n] * 0.5;
+      }
+
+      score += chroma[root] * 0.4;
+
+      if (score > best) {
+        best = score;
+
+        result = {
+          key:NOTES[root],
+          scale:index ? "Minor" : "Major"
+        };
+      }
+    });
+  }
+
+  return result;
+}
+
+function keySheet() {
+  const options =
+    `<option value="Auto">Auto</option>` +
+
+    NOTES.map(note =>
+      `<option value="${note}">${note}</option>`
+    ).join("");
+
+  openSheet(
+    "Project Key",
+
+    `
+      <label>Root note</label>
+
+      <select id="rootKey">
+        ${options}
+      </select>
+
+      <label>Scale</label>
+
+      <select id="scaleKey">
+        <option>Major</option>
+        <option>Minor</option>
+        <option>Chromatic</option>
+      </select>
+
+      <button class="primary" id="detectKey">
+        Detect key from audio
+      </button>
+
+      <p class="muted" style="margin-top:8px">
+        Key detection is approximate.
+        You can change the key manually.
+      </p>
+
+      <button class="primary" id="keyDone">
+        Apply key
+      </button>
+    `
+  );
+
+  $("rootKey").value = key;
+
+  $("scaleKey").value = scale;
+
+  $("detectKey").onclick = () => {
+    const result = detectKey();
+
+    if (!result) {
+      toast("Add clear audio first");
+      return;
+    }
+
+    $("rootKey").value = result.key;
+
+    $("scaleKey").value = result.scale;
+
+    toast(
+      "Estimated " +
+      result.key + " " +
+      result.scale
+    );
+  };
+
+  $("keyDone").onclick = () => {
+    key = $("rootKey").value;
+
+    scale = $("scaleKey").value;
+
+    $("keyBtn").textContent =
+      "Key: " + key;
+
+    closeSheet();
+
+    queueDraft();
+  };
+}
+
+$("keyBtn").onclick = keySheet;
+
+/* ==========================================
+   BASIC OFFLINE PITCH CORRECTION
+   Experimental, not real-time
+========================================== */
+
+async function correctClip(
+  clip,
+  root,
+  mode,
+  strength
+) {
+  const c = audio();
+
+  const buffer = clip.buffer;
+
+  const sr = buffer.sampleRate;
+
+  const data = buffer.getChannelData(0);
+
+  const out = c.createBuffer(
+    buffer.numberOfChannels,
+    buffer.length,
+    sr
+  );
+
+  const intervals =
+    mode === "Minor"
+      ? [0,2,3,5,7,8,10]
+      : mode === "Chromatic"
+        ? [0,1,2,3,4,5,6,7,8,9,10,11]
+        : [0,2,4,5,7,9,11];
+
+  const rootIndex = NOTES.indexOf(root);
+
+  const size = 2048;
+  const hop = 512;
+
+  const weights =
+    new Float32Array(buffer.length);
+
+  const inputs = [];
+
+  const outputs = [];
+
+  for (
+    let ch = 0;
+    ch < buffer.numberOfChannels;
+    ch++
+  ) {
+    inputs.push(
+      buffer.getChannelData(ch)
+    );
+
+    outputs.push(
+      out.getChannelData(ch)
+    );
+  }
+
+  for (
+    let start = 0;
+    start < buffer.length;
+    start += hop
+  ) {
+    const hz = pitchHz(
+      data,
+      sr,
+      start
+    );
+
+    let ratio = 1;
+
+    if (hz > 0 && rootIndex >= 0) {
+      const midi =
+        69 + 12 * Math.log2(hz / 440);
+
+      let target = Math.round(midi);
+
+      let distance = Infinity;
+
+      for (
+        let n = Math.floor(midi) - 3;
+        n <= Math.ceil(midi) + 3;
+        n++
+      ) {
+        const interval =
+          ((n - rootIndex) % 12 + 12) % 12;
+
+        if (!intervals.includes(interval)) {
+          continue;
+        }
+
+        if (Math.abs(n - midi) < distance) {
+          distance = Math.abs(n - midi);
+
+          target = n;
+        }
+      }
+
+      const shift = Math.max(
+        -2,
+        Math.min(2,target - midi)
+      );
+
+      ratio = Math.pow(
+        2,
+        shift * strength / 12
+      );
+    }
+
+    for (
+      let j = 0;
+      j < size && start + j < buffer.length;
+      j++
+    ) {
+      const source = start + j * ratio;
+
+      const i = Math.floor(source);
+
+      const f = source - i;
+
+      if (i + 1 >= buffer.length) break;
+
+      const weight =
+        0.5 -
+        0.5 * Math.cos(
+          2 * Math.PI * j / size
+        );
+
+      weights[start + j] += weight;
+
+      for (
+        let ch = 0;
+        ch < buffer.numberOfChannels;
+        ch++
+      ) {
+        const input = inputs[ch];
+
+        outputs[ch][start + j] +=
+          (
+            input[i] * (1 - f) +
+            input[i + 1] * f
+          ) * weight;
+      }
+    }
+
+    if (start % (hop * 32) === 0) {
+      await new Promise(
+        resolve => setTimeout(resolve,0)
+      );
+    }
+  }
+
+  for (
+    let ch = 0;
+    ch < buffer.numberOfChannels;
+    ch++
+  ) {
+    const dst = outputs[ch];
+
+    const src = inputs[ch];
+
+    for (let i = 0; i < dst.length; i++) {
+      dst[i] = weights[i] > 0.01
+        ? dst[i] / weights[i]
+        : src[i];
+    }
+  }
+
+  clip.originalBuffer =
+    clip.originalBuffer || buffer;
+
+  clip.buffer = out;
+  clip.blob = wavBlob(out);
+}
+
+$("pitchBtn").onclick = () => {
+  openSheet(
+    "AutoPitch",
+
+    `
+      <p class="muted">
+        Experimental offline correction for
+        clean, single-note vocals.
+      </p>
+
+      <label>Correction strength</label>
+
+      <input
+        type="range"
+        id="pitchStrength"
+        min="0"
+        max="100"
+        value="75"
+      >
+
+      <label>Project key</label>
+
+      <button class="pill" id="pitchKey"></button>
+
+      <button class="primary" id="applyPitch">
+        Apply to selected clip
+      </button>
+    `
+  );
+
+  $("pitchKey").textContent =
+    key + " · " + scale;
+
+  $("pitchKey").onclick = keySheet;
+
+  $("applyPitch").onclick = async () => {
+    if (playing || recording || recordingFinishing) {
+      toast("Stop transport first");
+      return;
+    }
+
+    const track = activeTrack();
+
+    const clip =
+      track?.clips.find(
+        c => c.id === selectedClip
+      ) ||
+      (
+        track?.clips.length === 1
+          ? track.clips[0]
+          : null
+      );
+
+    if (!clip) {
+      toast("Select a clip first");
+      return;
+    }
+
+    const strength =
+      +$("pitchStrength").value / 100;
+
+    let root = key;
+    let mode = scale;
+
+    if (root === "Auto") {
+      const result = detectKey();
+
+      if (!result) {
+        toast("Could not detect key");
+        return;
+      }
+
+      root = result.key;
+      mode = result.scale;
+    }
+
+    const button = $("applyPitch");
+
+    button.disabled = true;
+    button.textContent = "Processing…";
+
+    try {
+      await correctClip(
+        clip,
+        root,
+        mode,
+        strength
+      );
+
+      closeSheet();
+
+      render();
+      queueDraft();
+
+      toast("Pitch correction applied");
+
+    } catch {
+      button.disabled = false;
+
+      button.textContent =
+        "Apply to selected clip";
+
+      toast("Pitch processing failed");
+    }
+  };
+};
+
+/* ==========================================
+   TABS
+========================================== */
+
+function switchTab(name) {
+  tab = name;
+
+  document.querySelectorAll(".tab")
+    .forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.tab === name
+      );
+    });
+
+  const isTracks = name === "tracks";
+
+  $("timeline").hidden = !isTracks;
+
+  $("addFloat").hidden = !isTracks;
+
+  $("fxbar").hidden = !isTracks;
+
+  $("centerHead").hidden = !isTracks;
+
+  $("subview").hidden = isTracks;
+
+  if (name === "lyrics") {
+    renderLyrics();
+  }
+
+  if (name === "settings") {
+    renderSettings();
+  }
+
+  if (isTracks) {
+    render();
+  }
+}
+
+document.querySelectorAll(".tab")
+  .forEach(button => {
+    button.onclick = () => {
+      switchTab(button.dataset.tab);
+    };
+  });
+
+/* ==========================================
+   LYRICS
+========================================== */
+
+function renderLyrics() {
+  $("subview").innerHTML = `
+    <div class="row">
+      <h2>Lyrics / Notes</h2>
+    </div>
+
+    <textarea
+      id="lyricsText"
+      class="lyrics"
+      placeholder="Add lyrics or notes here..."
+      style="margin-top:16px;min-height:60%"
+    ></textarea>
+  `;
+
+  $("lyricsText").value = lyrics;
+
+  $("lyricsText").oninput = e => {
+    lyrics = e.target.value;
+
+    queueDraft();
+  };
+}
+
+/* ==========================================
+   SETTINGS
+========================================== */
+
+function renderSettings() {
+  $("subview").innerHTML = `
+    <div class="card">
+      <h3>Project Settings</h3>
+
+      <label>Tempo (BPM)</label>
+
+      <div class="row">
+
+        <button class="pill" id="bpmMinus">
+          −
+        </button>
+
+        <input
+          id="bpmInput"
+          type="number"
+          min="40"
+          max="240"
+          value="${bpm}"
+        >
+
+        <button class="pill" id="bpmPlus">
+          +
+        </button>
+
+      </div>
+
+      <label>Time signature</label>
+
+      <select id="signature">
+        <option value="3">3/4</option>
+        <option value="4">4/4</option>
+        <option value="6">6/4</option>
+      </select>
+
+      <label>Project key</label>
+
+      <button
+        class="pill"
+        id="settingsKey"
+      ></button>
+    </div>
+
+    <div class="card">
+      <h3>Studio Settings</h3>
+
+      <label class="row">
+        Metronome
+
+        <input
+          id="settingsMetro"
+          type="checkbox"
+          ${metro ? "checked" : ""}
+        >
+      </label>
+
+      <label class="row">
+        Snap to beat
+
+        <input
+          id="settingsSnap"
+          type="checkbox"
+          ${snap ? "checked" : ""}
+        >
+      </label>
+
+      <label class="row">
+        Input monitoring
+
+        <input
+          id="settingsMonitor"
+          type="checkbox"
+          ${monitoring ? "checked" : ""}
+        >
+      </label>
+    </div>
+
+    <div class="card">
+      <h3>Project Limits</h3>
+
+      <p class="muted" style="margin-top:8px">
+        Maximum timeline duration: 15 minutes
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Project Details</h3>
+
+      <p
+        class="muted"
+        id="projectLabel"
+        style="margin-top:6px"
+      ></p>
+
+      <button
+        class="pill"
+        id="detailsBtn"
+        style="margin-top:9px"
+      >
+        Save project details
+      </button>
+    </div>
+  `;
+
+  $("signature").value =
+    beatsPerBar;
+
+  $("settingsKey").textContent =
+    key + " · " + scale;
+
+  $("projectLabel").textContent =
+    meta.name || "Untitled project";
+
+  function setBpm(value) {
+    bpm = Math.max(
+      40,
+      Math.min(
+        240,
+        Math.round(value || 120)
+      )
+    );
+
+    $("bpmInput").value = bpm;
+
+    render();
+
+    if (playing && metro) {
+      startMetro();
+    }
+
+    queueDraft();
+  }
+
+  $("bpmInput").onchange = e => {
+    setBpm(+e.target.value);
+  };
+
+  $("bpmMinus").onclick = () => {
+    setBpm(bpm - 1);
+  };
+
+  $("bpmPlus").onclick = () => {
+    setBpm(bpm + 1);
+  };
+
+  $("signature").onchange = e => {
+    beatsPerBar = +e.target.value;
+
+    render();
+
+    if (playing && metro) {
+      startMetro();
+    }
+
+    queueDraft();
+  };
+
+  $("settingsKey").onclick = keySheet;
+
+  $("settingsMetro").onchange = async () => {
+    await $("metroBtn").onclick();
+
+    renderSettings();
+  };
+
+  $("settingsSnap").onchange = e => {
+    snap = e.target.checked;
+
+    updateButtons();
+    queueDraft();
+  };
+
+  $("settingsMonitor").onchange = async () => {
+    await toggleMonitor();
+
+    $("settingsMonitor").checked =
+      monitoring;
+  };
+
+  $("detailsBtn").onclick = saveDetails;
+}
+
+/* ==========================================
+   LOCAL DATABASE
+========================================== */
+
+function database() {
+  if (dbPromise) return dbPromise;
+
+  dbPromise = new Promise(
+    (resolve,reject) => {
+      const req = indexedDB.open(
+        "XCUZE_Studio",
+        1
+      );
+
+      req.onupgradeneeded = () => {
+        if (
+          !req.result.objectStoreNames.contains(
+            "projects"
+          )
+        ) {
+          req.result.createObjectStore(
+            "projects",
+            {keyPath:"id"}
+          );
+        }
+      };
+
+      req.onsuccess = () => {
+        resolve(req.result);
+      };
+
+      req.onerror = () => {
+        dbPromise = null;
+
+        reject(req.error);
+      };
+
+      req.onblocked = () => {
+        dbPromise = null;
+
+        reject(
+          new Error("Database is busy")
+        );
+      };
+    }
+  );
+
+  return dbPromise;
+}
+
+async function dbGet(id) {
+  const db = await database();
+
+  return new Promise(
+    (resolve,reject) => {
+      const tx = db.transaction(
+        "projects",
+        "readonly"
+      );
+
+      const req = tx
+        .objectStore("projects")
+        .get(id);
+
+      req.onsuccess = () => {
+        resolve(req.result);
+      };
+
+      req.onerror = () => {
+        reject(req.error);
+      };
+    }
+  );
+}
+
+async function dbPut(project) {
+  const db = await database();
+
+  return new Promise(
+    (resolve,reject) => {
+      const tx = db.transaction(
+        "projects",
+        "readwrite"
+      );
+
+      tx.objectStore("projects")
+        .put(project);
+
+      tx.oncomplete = () => {
+        resolve();
+      };
+
+      tx.onerror = () => {
+        reject(tx.error);
+      };
+
+      tx.onabort = () => {
+        reject(
+          tx.error ||
+          new Error("Save aborted")
+        );
+      };
+    }
+  );
+}
+
+/*
+  Serialize writes so an autosave
+  cannot overwrite a newer version.
+*/
+
+function serializeWrite(task) {
+  const next = writeChain
+    .catch(() => {})
+    .then(task);
+
+  writeChain = next.catch(() => {});
+
+  return next;
+}
+
+/* ==========================================
+   WAV EXPORT
+========================================== */
+
+function wavBlob(buffer) {
+  const channels =
+    buffer.numberOfChannels;
+
+  const length = buffer.length;
+
+  const bytes =
+    length * channels * 2;
+
+  const arrayBuffer =
+    new ArrayBuffer(44 + bytes);
+
+  const view =
+    new DataView(arrayBuffer);
+
+  function writeText(offset,text) {
+    for (
+      let i = 0;
+      i < text.length;
+      i++
+    ) {
+      view.setUint8(
+        offset + i,
+        text.charCodeAt(i)
+      );
+    }
+  }
+
+  writeText(0,"RIFF");
+
+  view.setUint32(
+    4,
+    36 + bytes,
+    true
+  );
+
+  writeText(8,"WAVE");
+
+  writeText(12,"fmt ");
+
+  view.setUint32(16,16,true);
+
+  view.setUint16(20,1,true);
+
+  view.setUint16(
+    22,
+    channels,
+    true
+  );
+
+  view.setUint32(
+    24,
+    buffer.sampleRate,
+    true
+  );
+
+  view.setUint32(
+    28,
+    buffer.sampleRate * channels * 2,
+    true
+  );
+
+  view.setUint16(
+    32,
+    channels * 2,
+    true
+  );
+
+  view.setUint16(34,16,true);
+
+  writeText(36,"data");
+
+  view.setUint32(
+    40,
+    bytes,
+    true
+  );
+
+  const arrays = [];
+
+  for (
+    let ch = 0;
+    ch < channels;
+    ch++
+  ) {
+    arrays.push(
+      buffer.getChannelData(ch)
+    );
+  }
+
+  let offset = 44;
+
+  for (
+    let i = 0;
+    i < length;
+    i++
+  ) {
+    for (
+      let ch = 0;
+      ch < channels;
+      ch++
+    ) {
+      const value = Math.max(
+        -1,
+        Math.min(1,arrays[ch][i])
+      );
+
+      view.setInt16(
+        offset,
+
+        value < 0
+          ? value * 32768
+          : value * 32767,
+
+        true
+      );
+
+      offset += 2;
+    }
+  }
+
+  return new Blob(
+    [arrayBuffer],
+    {type:"audio/wav"}
+  );
+}
+
+/* ==========================================
+   RENDER MULTITRACK MIX
+   Maximum 15 minutes
+========================================== */
+
+async function renderMix() {
+  const duration = Math.min(
+    MAX_SECONDS,
+    allDuration()
+  );
+
+  if (!duration) return null;
+
+  const sampleRate = 44100;
+
+  const frames = Math.min(
+    MAX_SECONDS * sampleRate,
+
+    Math.ceil(
+      (duration + 0.05) * sampleRate
+    )
+  );
+
+  const OfflineClass =
+    window.OfflineAudioContext ||
+    window.webkitOfflineAudioContext;
+
+  if (!OfflineClass) {
+    throw new Error(
+      "Offline audio rendering unavailable"
+    );
+  }
+
+  const offline = new OfflineClass(
+    2,
+    frames,
+    sampleRate
+  );
+
+  tracks.forEach(track => {
+    track.clips.forEach(clip => {
+      if (clip.start >= MAX_SECONDS) {
+        return;
+      }
+
+      const src =
+        offline.createBufferSource();
+
+      const gain =
+        offline.createGain();
+
+      const filter =
+        offline.createBiquadFilter();
+
+      src.buffer = clip.buffer;
+
+      gain.gain.value =
+        trackGain(track);
+
+      filter.type = "highshelf";
+
+      filter.frequency.value = 3000;
+
+      filter.gain.value =
+        track.tone;
+
+      src.connect(filter);
+
+      filter.connect(gain);
+
+      gain.connect(offline.destination);
+
+      const available = Math.min(
+        clip.buffer.duration,
+        MAX_SECONDS - clip.start
+      );
+
+      if (available > 0) {
+        src.start(
+          Math.max(0,clip.start),
+          0,
+          available
+        );
+      }
+    });
+  });
+
+  const mixed =
+    await offline.startRendering();
+
+  let peak = 0;
+
+  for (
+    let ch = 0;
+    ch < mixed.numberOfChannels;
+    ch++
+  ) {
+    const data =
+      mixed.getChannelData(ch);
+
+    for (
+      let i = 0;
+      i < data.length;
+      i++
+    ) {
+      peak = Math.max(
+        peak,
+        Math.abs(data[i])
+      );
+    }
+  }
+
+  if (peak > 1) {
+    for (
+      let ch = 0;
+      ch < mixed.numberOfChannels;
+      ch++
+    ) {
+      const data =
+        mixed.getChannelData(ch);
+
+      for (
+        let i = 0;
+        i < data.length;
+        i++
+      ) {
+        data[i] /= peak;
+      }
+    }
+  }
+
+  return wavBlob(mixed);
+}
+
+/* ==========================================
+   SESSION DATA
+========================================== */
+
+function sessionData() {
+  return {
+    bpm,
+
+    beatsPerBar,
+
+    key,
+
+    scale,
+
+    lyrics,
+
+    snap,
+
+    tracks:tracks.map(track => ({
+      id:track.id,
+
+      name:track.name,
+
+      type:track.type,
+
+      color:track.color,
+
+      volume:track.volume,
+
+      mute:track.mute,
+
+      solo:track.solo,
+
+      gain:track.gain,
+
+      tone:track.tone,
+
+      clips:track.clips.map(clip => ({
+        id:clip.id,
+
+        name:clip.name,
+
+        start:clip.start,
+
+        blob:
+          clip.blob ||
+          wavBlob(clip.buffer)
+      }))
+    }))
+  };
+}
+
+/* ==========================================
+   AUTOSAVE
+   Does not create version entries
+========================================== */
+
+function queueDraft() {
+  if (
+    !initialized ||
+    !projectId ||
+    saving
+  ) {
+    return;
+  }
+
+  clearTimeout(draftTimer);
+
+  draftTimer = setTimeout(() => {
+    flushDraft().catch(() => {
+      toast("Draft autosave failed");
+    });
+  },500);
+}
+
+async function flushDraft() {
+  clearTimeout(draftTimer);
+
+  if (!projectId) return;
+
+  const id = projectId;
+
+  const session = sessionData();
+
+  await serializeWrite(async () => {
+    const project = await dbGet(id);
+
+    if (!project) return;
+
+    project.autosave = session;
+
+    project.lastActivity =
+      new Date().toISOString();
+
+    await dbPut(project);
+  });
+}
+
+/* ==========================================
+   SAVE VERSION
+========================================== */
+
+async function nextUntitled() {
+  const db = await database();
+
+  return new Promise(
+    (resolve,reject) => {
+      const req = db
+        .transaction("projects","readonly")
+        .objectStore("projects")
+        .getAll();
+
+      req.onsuccess = () => {
+        const names = new Set(
+          req.result.map(p => p.name)
+        );
+
+        let n = 1;
+
+        while (
+          names.has("Untitled " + n)
+        ) {
+          n++;
+        }
+
+        resolve(n);
+      };
+
+      req.onerror = () => {
+        reject(req.error);
+      };
+    }
+  );
+}
+
+function saveDetails() {
+  openSheet(
+    "Save Project",
+
+    `
+      <p class="muted">
+        All details are optional.
+        Your project stays on this device.
+      </p>
+
+      <label>Project name</label>
+
+      <input
+        id="saveName"
+        placeholder="Untitled project"
+      >
+
+      <label>Genre</label>
+
+      <input
+        id="saveGenre"
+        placeholder="Hip Hop, Pop..."
+      >
+
+      <label>Category</label>
+
+      <input
+        id="saveCategory"
+        placeholder="Song, Beat..."
+      >
+
+      <label>Bio</label>
+
+      <textarea
+        id="saveBio"
+        rows="3"
+        placeholder="Project notes"
+      ></textarea>
+
+      <button
+        class="primary"
+        id="confirmSave"
+      >
+        Save Version
+      </button>
+    `
+  );
+
+  $("saveName").value =
+    meta.name;
+
+  $("saveGenre").value =
+    meta.genre;
+
+  $("saveCategory").value =
+    meta.category;
+
+  $("saveBio").value =
+    meta.bio;
+
+  $("confirmSave").onclick = async () => {
+    if (
+      recording ||
+      recordingFinishing
+    ) {
+      toast("Stop recording before saving");
+      return;
+    }
+
+    if (saving) return;
+
+    if (!allDuration()) {
+      toast("Add or record audio first");
+      return;
+    }
+
+    if (playing) {
+      stopPlayback(false);
+    }
+
+    const button = $("confirmSave");
+
+    button.disabled = true;
+
+    button.textContent = "Saving…";
+
+    saving = true;
+
+    clearTimeout(draftTimer);
+
+    const nextMeta = {
+      name:$("saveName").value.trim(),
+
+      genre:$("saveGenre").value.trim(),
+
+      category:$("saveCategory").value.trim(),
+
+      bio:$("saveBio").value.trim()
+    };
+
+    try {
+      const id = projectId || uid();
+
+      const now =
+        new Date().toISOString();
+
+      const session =
+        sessionData();
+
+      toast("Rendering project audio");
+
+      const audioWav =
+        await renderMix();
+
+      await serializeWrite(async () => {
+        const existing =
+          await dbGet(id);
+
+        const versions =
+          existing?.versions || [];
+
+        const name =
+          nextMeta.name ||
+          existing?.name ||
+          "Untitled " + await nextUntitled();
+
+        const vid = uid();
+
+        const version = {
+          id:vid,
+
+          name:
+            "Version " +
+            (
+              Math.max(
+                versions.length,
+
+                ...versions.map(v => {
+                  const match =
+                    String(v.name || "")
+                      .match(/^Version (\d+)$/);
+
+                  return match
+                    ? +match[1]
+                    : 0;
+                })
+              ) + 1
+            ),
+
+          createdAt:now,
+
+          audio:audioWav,
+
+          audioWav,
+
+          session
+        };
+
+        const project = {
+          ...existing,
+
+          id,
+
+          name,
+
+          genre:nextMeta.genre,
+
+          category:nextMeta.category,
+
+          bio:nextMeta.bio,
+
+          type:"personal",
+
+          image:existing?.image || null,
+
+          createdAt:
+            existing?.createdAt || now,
+
+          lastActivity:now,
+
+          versions:[
+            version,
+            ...versions
+          ],
+
+          autosave:session
+        };
+
+        await dbPut(project);
+
+        projectId = id;
+
+        versionId = vid;
+
+        meta = {
+          ...nextMeta,
+          name
+        };
+      });
+
+      closeSheet();
+
+      /*
+        Keep project and version identity
+        in the studio URL.
+      */
+
+      try {
+        history.replaceState(
+          null,
+          "",
+
+          "studio.html?project=" +
+          encodeURIComponent(projectId) +
+
+          "&version=" +
+          encodeURIComponent(versionId)
+        );
+      } catch {}
+
+      toast("Version saved locally");
+
+    } catch (err) {
+      toast(
+        err.message ||
+        "Save failed. Check device storage."
+      );
+
+      button.disabled = false;
+
+      button.textContent =
+        "Save Version";
+
+    } finally {
+      saving = false;
+    }
+  };
+}
+
+/* ==========================================
+   DOWNLOAD
+========================================== */
+
+function download(blob,name) {
+  const url =
+    URL.createObjectURL(blob);
+
+  const a =
+    document.createElement("a");
+
+  a.href = url;
+
+  a.download = name;
+
+  document.body.appendChild(a);
+
+  a.click();
+  a.remove();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  },30000);
+}
+
+/* ==========================================
+   CLOUD / PROJECT ACTIONS
+========================================== */
+
+$("saveMenuBtn").onclick = () => {
+  openSheet(
+    "Project Actions",
+
+    `
+      <button class="option" id="actionSave">
+        ${icon("cloud")}
+        Save Version
+      </button>
+
+      <button class="option" id="actionExport">
+        ${icon("file")}
+        Download WAV
+      </button>
+
+      <button class="option" id="actionClose">
+        ${icon("back")}
+        Close Project
+      </button>
+    `
+  );
+
+  $("actionSave").onclick =
+    saveDetails;
+
+  $("actionExport").onclick = async () => {
+    if (
+      recording ||
+      recordingFinishing
+    ) {
+      toast("Stop recording first");
+      return;
+    }
+
+    if (!allDuration()) {
+      toast("No audio to export");
+      return;
+    }
+
+    if (playing) {
+      stopPlayback(false);
+    }
+
+    try {
+      toast("Rendering WAV");
+
+      const blob = await renderMix();
+
+      if (!blob) return;
+
+      download(
+        blob,
+        (meta.name || "XCUZE Project") + ".wav"
+      );
+
+      closeSheet();
+
+    } catch {
+      toast("Export failed");
+    }
+  };
+
+  $("actionClose").onclick =
+    closeProject;
+};
+
+/* ==========================================
+   LOAD PROJECT SESSION
+========================================== */
+
+async function loadSession(session) {
+  bpm = Math.max(
+    40,
+    Math.min(240,session.bpm || 120)
+  );
+
+  beatsPerBar =
+    session.beatsPerBar || 4;
+
+  key =
+    session.key || "Auto";
+
+  scale =
+    session.scale || "Major";
+
+  lyrics =
+    session.lyrics || "";
+
+  snap =
+    session.snap !== false;
+
+  tracks = [];
+
+  const c = audio();
+
+  for (
+    const saved of session.tracks || []
+  ) {
+    const track = {
+      id:saved.id || uid(),
+
+      name:saved.name || "Audio",
+
+      type:saved.type || "Audio",
+
+      color:
+        saved.color ||
+        COLORS[tracks.length % COLORS.length],
+
+      volume:saved.volume ?? 1,
+
+      mute:!!saved.mute,
+
+      solo:!!saved.solo,
+
+      gain:saved.gain ?? 0,
+
+      tone:saved.tone ?? 0,
+
+      clips:[]
+    };
+
+    for (
+      const savedClip of saved.clips || []
+    ) {
+      if (!savedClip.blob) continue;
+
+      try {
+        let buffer =
+          await c.decodeAudioData(
+            await savedClip.blob.arrayBuffer()
+          );
+
+        /*
+          Older projects are also constrained
+          to the 15-minute timeline.
+        */
+
+        const start =
+          clampTime(savedClip.start);
+
+        buffer = trimBuffer(
+          buffer,
+          MAX_SECONDS - start
+        );
+
+        if (!buffer) continue;
+
+        track.clips.push({
+          id:savedClip.id || uid(),
+
+          name:savedClip.name || "Audio",
+
+          start,
+
+          buffer,
+
+          blob:
+            buffer.duration <
+            MAX_SECONDS - start
+              ? savedClip.blob
+              : wavBlob(buffer)
+        });
+
+      } catch {
+        toast("An audio clip could not be loaded");
+      }
+    }
+
+    tracks.push(track);
+  }
+
+  selected =
+    tracks[0]?.id || null;
+
+  selectedClip = null;
+
+  position = 0;
+
+  $("keyBtn").textContent =
+    "Key: " + key;
+
+  render();
+}
+
+/* ==========================================
+   CLOSE PROJECT
+========================================== */
+
+async function closeProject() {
+  if (
+    recording ||
+    recordingFinishing ||
+    recordingStarting
+  ) {
+    toast("Stop recording before closing");
+    return;
+  }
+
+  if (saving) {
+    toast("Wait for saving to finish");
+    return;
+  }
+
+  stopPlayback(false);
+
+  if (projectId) {
+    try {
+      await flushDraft();
+
+    } catch {
+      toast("Could not save draft");
+      return;
+    }
+
+  } else if (allDuration() > 0) {
+    if (
+      confirm(
+        "Save this project before closing?"
+      )
+    ) {
+      saveDetails();
+
+      return;
+    }
+
+    if (
+      !confirm(
+        "Close without saving this new project?"
+      )
+    ) {
+      return;
+    }
+  }
+
+  monitoring = false;
+
+  releaseMic();
+
+  location.href =
+    "myproject.html";
+}
+
+$("backBtn").onclick =
+  closeProject;
+
+/* ==========================================
+   INITIALIZE
+========================================== */
+
+async function init() {
+  installCenterPlayhead();
+
+  const params =
+    new URLSearchParams(
+      location.search
+    );
+
+  projectId =
+    params.get("project") ||
+    params.get("id");
+
+  versionId =
+    params.get("version");
+
+  try {
+    if (projectId) {
+      const project =
+        await dbGet(projectId);
+
+      if (!project) {
+        projectId = null;
+        versionId = null;
+
+        toast("Project not found on this device");
+
+      } else {
+        meta = {
+          name:project.name || "",
+
+          genre:project.genre || "",
+
+          category:project.category || "",
+
+          bio:project.bio || ""
+        };
+
+        const version = versionId
+          ? project.versions?.find(
+              v => v.id === versionId
+            )
+          : null;
+
+        if (versionId && !version) {
+          toast("Version not found");
+
+        } else {
+          const session =
+            version?.session ||
+
+            project.autosave ||
+
+            project.versions?.[0]?.session;
+
+          if (session) {
+            await loadSession(session);
+          }
+        }
+      }
+    }
+
+  } catch {
+    toast("Local storage unavailable");
+  }
+
+  if (!tracks.length) {
+    makeTrack("Voice/Audio");
+  }
+
+  initialized = true;
+
+  render();
+
+  updateHead();
+  updateButtons();
+
+  if (params.get("mode") === "record") {
+    toast("Tap the red button to record");
+  }
+
+  if (params.get("mode") === "import") {
+    openSheet(
+      "Import Audio",
+
+      `
+        <p class="muted">
+          Choose an audio file from your device.
+        </p>
+
+        <button class="primary" id="pickImport">
+          Choose Audio
+        </button>
+      `
+    );
+
+    $("pickImport").onclick = () => {
+      closeSheet();
+
+      chooseFiles(null);
+    };
+  }
+}
+
+/* ==========================================
+   RESIZE
+========================================== */
+
+let resizeTimer = null;
+
+window.addEventListener(
+  "resize",
+  () => {
+    clearTimeout(resizeTimer);
+
+    resizeTimer = setTimeout(() => {
+      if (tab === "tracks") {
+        render();
+      }
+    },100);
+  }
+);
+
+/* ==========================================
+   PAGE CLEANUP
+========================================== */
+
+window.addEventListener(
+  "pagehide",
+  () => {
+    if (
+      recorder &&
+      recorder.state !== "inactive"
+    ) {
+      try {
+        recorder.stop();
+      } catch {}
+    }
+
+    recording = false;
+
+    monitoring = false;
+
+    stopPlayback(false);
+
+    releaseMic();
+  }
+);
+
+/* ==========================================
+   AUTO BPM DETECTION
+========================================== */
+
+function detectBPM(buffer) {
+  if (!buffer || buffer.duration < 4) return null;
+
+  const data = buffer.getChannelData(0);
+  const sr = buffer.sampleRate;
+
+  // Analyse up to the first 60 seconds.
+  const length = Math.min(data.length, sr * 60);
+
+  const hop = Math.max(1, Math.round(sr * 0.01));
+  const frameRate = sr / hop;
+  const frames = Math.floor(length / hop);
+
+  const energy = new Float32Array(frames);
+  const onset = new Float32Array(frames);
+
+  // Calculate short-time audio energy.
+  for (let f = 0; f < frames; f++) {
+    const start = f * hop;
+    let sum = 0;
+    let count = 0;
+
+    for (let i = start; i < start + hop; i += 4) {
+      const x = data[i];
+      sum += x * x;
+      count++;
+    }
+
+    energy[f] = Math.sqrt(sum / count);
+  }
+
+  // Detect changes in energy (onsets).
+  let mean = 0;
+  let peak = 0;
+
+  for (let i = 1; i < frames; i++) {
+    onset[i] = Math.max(
+      0,
+      energy[i] - energy[i - 1]
+    );
+
+    mean += onset[i];
+    peak = Math.max(peak, onset[i]);
+  }
+
+  if (peak < 0.0001) return null;
+
+  mean /= frames;
+
+  for (let i = 0; i < frames; i++) {
+    onset[i] = Math.max(0, onset[i] - mean);
+  }
+
+  // Compare onset patterns at different tempos.
+  const minLag = Math.floor(frameRate * 60 / 240);
+  const maxLag = Math.ceil(frameRate * 60 / 40);
+
+  let bestScore = 0;
+  let bestLag = 0;
+  let power = 0;
+
+  for (let i = 0; i < frames; i++) {
+    power += onset[i] * onset[i];
+  }
+
+  if (power < 1e-8) return null;
+
+  const scores = new Float32Array(maxLag + 1);
+
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let correlation = 0;
+
+    for (let i = lag; i < frames; i++) {
+      correlation += onset[i] * onset[i - lag];
+    }
+
+    scores[lag] = correlation / power;
+
+    // Mild preference for common musical tempos.
+    const tempo = 60 * frameRate / lag;
+
+    const preference =
+      Math.exp(
+        -0.5 * Math.pow(
+          Math.log2(tempo / 120) / 0.8,
+          2
+        )
+      );
+
+    const score = scores[lag] * (0.85 + 0.15 * preference);
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestLag = lag;
+    }
+  }
+
+  if (!bestLag || bestScore < 0.08) return null;
+
+  // Refine the estimate between frames.
+  let refined = bestLag;
+
+  if (bestLag > minLag && bestLag < maxLag) {
+    const a = scores[bestLag - 1];
+    const b = scores[bestLag];
+    const c = scores[bestLag + 1];
+    const denominator = a - 2 * b + c;
+
+    if (Math.abs(denominator) > 1e-9) {
+      refined += Math.max(
+        -0.5,
+        Math.min(0.5, 0.5 * (a - c) / denominator)
+      );
+    }
+  }
+
+  return Math.max(
+    40,
+    Math.min(240, Math.round(60 * frameRate / refined))
+  );
+}
+
+function applyAutoBPM(buffer) {
+  const detected = detectBPM(buffer);
+
+  if (detected === null) {
+    toast("BPM unclear. Set tempo manually.");
+    return false;
+  }
+
+  bpm = detected;
+
+  render();
+  queueDraft();
+
+  toast("Auto BPM: " + bpm);
+
+  return true;
+}
+
+function detectProjectBPM() {
+  if (recording || recordingFinishing || recordingStarting) {
+    toast("Stop recording first");
+    return;
+  }
+
+  if (playing) stopPlayback(false);
+
+  const clips = tracks
+    .flatMap(t => t.clips)
+    .sort((a, b) => b.buffer.duration - a.buffer.duration);
+
+  if (!clips.length) {
+    toast("Import or record audio first");
+    return;
+  }
+
+  if (applyAutoBPM(clips[0].buffer)) {
+    renderSettings();
+  }
+}
+
+init();</script>
+
+</body>
+</html>

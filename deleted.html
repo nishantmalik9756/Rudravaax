@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+
+<title>XCUZE — Deleted Projects</title>
+
+<style>
+:root {
+  --bg: #fff;
+  --surface: #f3f3f3;
+  --border: #e2e2e2;
+  --text: #171717;
+  --muted: #686868;
+  --accent: #171717;
+  --accent-soft: #ededed;
+  --sidebar: 210px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.app {
+  min-height: 100dvh;
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 12px;
+  gap: 10px;
+}
+
+.brand {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1.7px;
+  line-height: 1.1;
+}
+
+h2, h3 {
+  letter-spacing: -.7px;
+}
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 0 16px;
+}
+
+.circle-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.back-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* BUTTONS */
+
+.primary,
+.secondary,
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.primary {
+  background: var(--text);
+  color: #fff;
+}
+
+.secondary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.danger {
+  background: #dedede;
+  color: #171717;
+  border: 1px solid #ccc;
+}
+
+.toolbar,
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* NOTICE */
+
+.notice {
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  margin-bottom: 16px;
+}
+
+.notice h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+
+.notice p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* SEARCH */
+
+.search-box {
+  margin-bottom: 12px;
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* SUMMARY */
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.summary h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.count,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+  text-align: center;
+  padding: 26px 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff, #f2f2f2);
+}
+
+.empty-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.empty-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.empty-state h2 {
+  margin: 0 0 7px;
+  font-size: 21px;
+}
+
+.empty-state p {
+  max-width: 340px;
+  margin: 0 auto 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* PROJECT CARDS */
+
+.project-list {
+  display: grid;
+  gap: 12px;
+}
+
+.project-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 3px 10px #00000008;
+}
+
+.project-art {
+  height: 125px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, #eee, #bdbdbd);
+}
+
+.project-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+
+.vinyl {
+  width: 100px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: repeating-radial-gradient(
+    circle,
+    #171717 0px,
+    #353535 1px,
+    #171717 3px,
+    #292929 4px
+  );
+  box-shadow: 0 4px 12px #0004;
+}
+
+.vinyl-center {
+  width: 40%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eee;
+  color: #171717;
+  font-size: 7px;
+  font-weight: 800;
+}
+
+.project-content {
+  padding: 12px;
+}
+
+.project-name {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.card-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+/* DIALOGS */
+
+dialog {
+  width: calc(100% - 28px);
+  max-width: 390px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 12px 40px #0002;
+}
+
+dialog::backdrop {
+  background: #0005;
+  backdrop-filter: blur(3px);
+}
+
+dialog h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+dialog p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* NAVIGATION */
+
+.navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #fffffff5;
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 5px 3px calc(5px + env(safe-area-inset-bottom));
+}
+
+.nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 40px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nav-link.active {
+  color: var(--text);
+}
+
+.nav-link.active svg {
+  stroke-width: 2.4;
+}
+
+.sidebar-tab {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 45%;
+  width: 24px;
+  height: 48px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 11px 11px 0;
+}
+
+/* TABLET */
+
+@media (min-width: 650px) {
+  .project-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* DESKTOP */
+
+@media (min-width: 900px) {
+  .app {
+    padding-bottom: 20px;
+    transition: padding-left .2s ease;
+  }
+
+  .header {
+    padding: 22px 30px 14px;
+  }
+
+  main {
+    padding: 0 30px;
+    margin: 0;
+  }
+
+  .navigation {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    width: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 66px 12px 16px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    background: #f7f7f7;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .2s ease;
+  }
+
+  .navigation::before {
+    content: "XCUZE";
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .nav-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 9px 11px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .nav-link.active,
+  .nav-link:hover {
+    background: #e7e7e7;
+  }
+
+  .sidebar-tab {
+    display: grid;
+    place-items: center;
+    transition: left .2s ease;
+  }
+
+  body.sidebar-open .navigation {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  body.sidebar-open .sidebar-tab {
+    left: var(--sidebar);
+  }
+
+  body.sidebar-open .app {
+    padding-left: var(--sidebar);
+  }
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<button
+  class="sidebar-tab"
+  id="sidebarTab"
+  type="button"
+  aria-label="Toggle navigation"
+  aria-expanded="false"
+  aria-controls="navigation"
+>
+  <svg viewBox="0 0 24 24">
+    <path id="tabArrow" d="m9 5 7 7-7 7"/>
+  </svg>
+</button>
+
+<div class="app">
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <div>
+      <div class="brand">XCUZE</div>
+      <h1>Deleted Projects</h1>
+    </div>
+
+    <button
+      class="circle-button"
+      id="searchButton"
+      type="button"
+      aria-label="Search deleted projects"
+      aria-expanded="false"
+    >
+      <svg viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="m16 16 5 5"/>
+      </svg>
+    </button>
+
+  </header>
+
+  <main>
+
+    <!-- BACK -->
+
+    <a href="projects.html" class="back-link">
+      <svg viewBox="0 0 24 24">
+        <path d="m15 5-7 7 7 7"/>
+      </svg>
+      Back to Library
+    </a>
+
+    <!-- SEARCH -->
+
+    <div class="search-box" id="searchBox" hidden>
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search deleted projects"
+        aria-label="Search deleted projects"
+      >
+    </div>
+
+    <!-- INFORMATION -->
+
+    <section class="notice">
+      <h3>Deleted Projects</h3>
+      <p>
+        Restore a deleted project with its artwork,
+        audio and saved versions. Permanently deleted
+        projects cannot be recovered.
+      </p>
+    </section>
+
+    <!-- COUNT -->
+
+    <div class="summary">
+      <h2>Recently Deleted</h2>
+
+      <span class="count" id="projectCount">
+        0 Projects
+      </span>
+    </div>
+
+    <!-- LOADING -->
+
+    <p class="muted" id="loading">
+      Loading deleted projects...
+    </p>
+
+    <!-- EMPTY STATE -->
+
+    <section class="empty-state" id="emptyState" hidden>
+
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 6h18"/>
+          <path d="M9 6V3h6v3"/>
+          <path d="M6 6l1 15h10l1-15"/>
+          <path d="M10 10v7M14 10v7"/>
+        </svg>
+      </div>
+
+      <h2>No Deleted Projects</h2>
+
+      <p>
+        Projects you delete will appear here.
+        You can restore them whenever you need.
+      </p>
+
+      <a href="myproject.html" class="primary">
+        My Projects
+      </a>
+
+    </section>
+
+    <!-- PROJECT LIST -->
+
+    <section
+      class="project-list"
+      id="projectList"
+      aria-label="Deleted projects"
+    ></section>
+
+    <!-- SEARCH EMPTY -->
+
+    <section class="empty-state" id="noResults" hidden>
+
+      <h2>No Results</h2>
+
+      <p>
+        Try another project name or genre.
+      </p>
+
+      <button class="secondary" id="clearSearch">
+        Clear Search
+      </button>
+
+    </section>
+
+    <p id="status" class="muted" role="status"></p>
+
+  </main>
+
+</div>
+
+<!-- NAVIGATION -->
+
+<nav
+  class="navigation"
+  id="navigation"
+  aria-label="Main navigation"
+>
+
+  <a href="index.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>
+    </svg>
+    Discover
+  </a>
+
+  <a href="projects.html" class="nav-link active">
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="9" width="16" height="12" rx="3"/>
+      <path d="M6 5h12M9 2h6"/>
+    </svg>
+    Projects
+  </a>
+
+  <a href="create.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v10M7 12h10"/>
+    </svg>
+    Create
+  </a>
+
+  <a href="beats.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 10v4M7 6v12M12 3v18M17 6v12M21 10v4"/>
+    </svg>
+    RudraVX
+  </a>
+
+  <a href="account.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="4"/>
+      <path d="M4 21a8 8 0 0 1 16 0"/>
+    </svg>
+    Account
+  </a>
+
+</nav>
+
+<!-- PERMANENT DELETE CONFIRMATION -->
+
+<dialog id="deleteDialog">
+
+  <h2>Permanently Delete?</h2>
+
+  <p id="deleteMessage"></p>
+
+  <div class="toolbar">
+    <button class="danger" id="confirmDelete">
+      Delete Permanently
+    </button>
+
+    <button class="secondary" id="cancelDelete">
+      Cancel
+    </button>
+  </div>
+
+</dialog>
+
+<!-- RESTORE CONFIRMATION -->
+
+<dialog id="restoreDialog">
+
+  <h2>Restore Project?</h2>
+
+  <p id="restoreMessage"></p>
+
+  <div class="toolbar">
+    <button class="primary" id="confirmRestore">
+      Restore Project
+    </button>
+
+    <button class="secondary" id="cancelRestore">
+      Cancel
+    </button>
+  </div>
+
+</dialog>
+
+<script>
+/* =====================================
+   1. SETTINGS
+===================================== */
+
+const $ = id => document.getElementById(id);
+
+const DB_NAME = "XCUZE_Studio";
+const STORE = "projects";
+
+let db = null;
+let deletedProjects = [];
+let selectedId = null;
+let imageURLs = [];
+
+
+/* =====================================
+   2. SIDEBAR
+===================================== */
+
+function setSidebar(open) {
+  document.body.classList.toggle(
+    "sidebar-open",
+    open
+  );
+
+  $("sidebarTab").setAttribute(
+    "aria-expanded",
+    String(open)
+  );
+
+  $("tabArrow").setAttribute(
+    "d",
+    open ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"
+  );
+}
+
+$("sidebarTab").onclick = () => {
+  setSidebar(
+    !document.body.classList.contains("sidebar-open")
+  );
+};
+
+document.addEventListener("click", event => {
+  if (
+    !$("navigation").contains(event.target) &&
+    !$("sidebarTab").contains(event.target)
+  ) {
+    setSidebar(false);
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    setSidebar(false);
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (innerWidth < 900) {
+    setSidebar(false);
+  }
+});
+
+
+/* =====================================
+   3. LOCAL DATABASE
+===================================== */
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+
+    const request = indexedDB.open(DB_NAME, 1);
+
+    request.onupgradeneeded = () => {
+
+      const database = request.result;
+
+      if (!database.objectStoreNames.contains(STORE)) {
+        database.createObjectStore(STORE, {
+          keyPath: "id"
+        });
+      }
+
+    };
+
+    request.onsuccess = () => {
+
+      db = request.result;
+
+      db.onversionchange = () => {
+        db.close();
+        db = null;
+        notify("Storage changed. Refresh this page.");
+      };
+
+      resolve(db);
+
+    };
+
+    request.onerror = () => {
+      reject(request.error);
+    };
+
+    request.onblocked = () => {
+      reject(new Error("Close other XCUZE tabs and retry."));
+    };
+
+  });
+}
+
+
+/* =====================================
+   4. DATABASE OPERATIONS
+===================================== */
+
+function getAllProjects() {
+  return new Promise((resolve, reject) => {
+
+    const tx = db.transaction(STORE, "readonly");
+    const request = tx.objectStore(STORE).getAll();
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+
+  });
+}
+
+
+/* Update or delete inside one transaction */
+
+function updateDeletedProject(id, permanent = false) {
+  return new Promise((resolve, reject) => {
+
+    const tx = db.transaction(STORE, "readwrite");
+    const store = tx.objectStore(STORE);
+    const request = store.get(id);
+
+    let failure = null;
+
+    request.onsuccess = () => {
+
+      const project = request.result;
+
+      if (!project || !isDeleted(project)) {
+        failure = new Error("Deleted project not found.");
+        tx.abort();
+        return;
+      }
+
+      if (permanent) {
+
+        store.delete(id);
+
+      } else {
+
+        project.deleted = false;
+        project.deletedAt = null;
+        project.lastActivity = Date.now();
+
+        store.put(project);
+
+      }
+
+    };
+
+    tx.oncomplete = () => resolve();
+
+    tx.onerror = () => {
+      reject(tx.error || new Error("Storage operation failed."));
+    };
+
+    tx.onabort = () => {
+      reject(failure || tx.error || new Error("Operation cancelled."));
+    };
+
+  });
+}
+
+
+/* =====================================
+   5. HELPERS
+===================================== */
+
+function el(tag, className = "", text = "") {
+
+  const node = document.createElement(tag);
+
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+
+  return node;
+
+}
+
+function notify(message) {
+  $("status").textContent = message;
+}
+
+function formatDate(time) {
+
+  if (!time) return "Unknown date";
+
+  const date = new Date(time);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Unknown date";
+  }
+
+  return date.toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
+}
+
+function isDeleted(project) {
+  return Boolean(
+    project.deleted === true ||
+    project.deletedAt
+  );
+}
+
+function isPersonal(project) {
+
+  const type =
+    project.type ||
+    project.category ||
+    "personal";
+
+  return type === "personal";
+
+}
+
+function clearImageURLs() {
+
+  imageURLs.forEach(url => {
+    URL.revokeObjectURL(url);
+  });
+
+  imageURLs = [];
+
+}
+
+
+/* =====================================
+   6. PROJECT ARTWORK
+===================================== */
+
+function createArtwork(project) {
+
+  const art = el("div", "project-art");
+
+  if (project.image instanceof Blob) {
+
+    const img = el("img");
+
+    const url = URL.createObjectURL(project.image);
+
+    imageURLs.push(url);
+
+    img.src = url;
+    img.alt = (project.name || "Project") + " artwork";
+
+    art.append(img);
+
+  } else {
+
+    const vinyl = el("div", "vinyl");
+    const center = el("div", "vinyl-center", "XCUZE");
+
+    vinyl.append(center);
+    art.append(vinyl);
+
+  }
+
+  return art;
+
+}
+
+
+/* =====================================
+   7. DELETED PROJECT CARD
+===================================== */
+
+function createProjectCard(project) {
+
+  const card = el("article", "project-card");
+
+  card.append(createArtwork(project));
+
+  const content = el("div", "project-content");
+
+  const name = el(
+    "h3",
+    "project-name",
+    project.name || "Untitled"
+  );
+
+  const meta = el("div", "project-meta");
+
+  const genre = el(
+    "span",
+    "pill",
+    project.genre || "Unspecified"
+  );
+
+  const versionCount = Array.isArray(project.versions)
+    ? project.versions.length
+    : 0;
+
+  const versions = el(
+    "span",
+    "pill",
+    versionCount + (versionCount === 1 ? " Version" : " Versions")
+  );
+
+  meta.append(genre, versions);
+
+  const deletedDate = el(
+    "p",
+    "muted",
+    "Deleted: " + formatDate(project.deletedAt)
+  );
+
+  const actions = el("div", "card-actions");
+
+  const restore = el(
+    "button",
+    "secondary",
+    "Restore"
+  );
+
+  restore.onclick = () => {
+    selectedId = project.id;
+
+    $("restoreMessage").textContent =
+      'Restore "' + (project.name || "Untitled") +
+      '" with all its saved versions to My Projects?';
+
+    $("restoreDialog").showModal();
+  };
+
+  const remove = el(
+    "button",
+    "danger",
+    "Delete Permanently"
+  );
+
+  remove.onclick = () => {
+    selectedId = project.id;
+
+    $("deleteMessage").textContent =
+      'Permanently delete "' + (project.name || "Untitled") +
+      '" and all its audio, artwork and versions? ' +
+      "This cannot be undone.";
+
+    $("deleteDialog").showModal();
+  };
+
+  actions.append(restore, remove);
+
+  content.append(
+    name,
+    meta,
+    deletedDate,
+    actions
+  );
+
+  card.append(content);
+
+  return card;
+
+}
+
+
+/* =====================================
+   8. LOAD DELETED PROJECTS
+===================================== */
+
+async function loadDeletedProjects() {
+
+  const projects = await getAllProjects();
+
+  deletedProjects = projects
+    .filter(project => isDeleted(project))
+    .filter(project => isPersonal(project))
+    .sort((a, b) =>
+      Number(b.deletedAt || 0) - Number(a.deletedAt || 0)
+    );
+
+  renderProjects();
+
+}
+
+
+/* =====================================
+   9. RENDER PROJECTS
+===================================== */
+
+function renderProjects() {
+
+  clearImageURLs();
+
+  const list = $("projectList");
+
+  list.replaceChildren();
+
+  $("loading").hidden = true;
+
+  $("projectCount").textContent =
+    deletedProjects.length +
+    (deletedProjects.length === 1 ? " Project" : " Projects");
+
+  $("emptyState").hidden =
+    deletedProjects.length > 0;
+
+  $("noResults").hidden = true;
+
+  if (!deletedProjects.length) return;
+
+  const query = $("searchInput")
+    .value
+    .trim()
+    .toLowerCase();
+
+  const filtered = deletedProjects.filter(project => {
+
+    const text = [
+      project.name || "",
+      project.genre || ""
+    ].join(" ").toLowerCase();
+
+    return text.includes(query);
+
+  });
+
+  if (!filtered.length) {
+    $("noResults").hidden = false;
+    return;
+  }
+
+  filtered.forEach(project => {
+    list.append(createProjectCard(project));
+  });
+
+}
+
+
+/* =====================================
+   10. RESTORE PROJECT
+===================================== */
+
+$("cancelRestore").onclick = () => {
+  $("restoreDialog").close();
+  selectedId = null;
+};
+
+$("confirmRestore").onclick = async () => {
+
+  if (!selectedId) return;
+
+  $("confirmRestore").disabled = true;
+
+  try {
+
+    await updateDeletedProject(selectedId, false);
+
+    selectedId = null;
+
+    $("restoreDialog").close();
+
+    await loadDeletedProjects();
+
+    notify("Project restored to My Projects.");
+
+  } catch (error) {
+
+    $("restoreDialog").close();
+
+    notify("Restore failed. " + (error.message || ""));
+
+  } finally {
+
+    $("confirmRestore").disabled = false;
+
+  }
+
+};
+
+
+/* =====================================
+   11. PERMANENT DELETE
+===================================== */
+
+$("cancelDelete").onclick = () => {
+  $("deleteDialog").close();
+  selectedId = null;
+};
+
+$("confirmDelete").onclick = async () => {
+
+  if (!selectedId) return;
+
+  $("confirmDelete").disabled = true;
+
+  try {
+
+    await updateDeletedProject(selectedId, true);
+
+    selectedId = null;
+
+    $("deleteDialog").close();
+
+    await loadDeletedProjects();
+
+    notify("Project permanently deleted.");
+
+  } catch (error) {
+
+    $("deleteDialog").close();
+
+    notify("Delete failed. " + (error.message || ""));
+
+  } finally {
+
+    $("confirmDelete").disabled = false;
+
+  }
+
+};
+
+
+/* =====================================
+   12. SEARCH
+===================================== */
+
+$("searchButton").onclick = () => {
+
+  const opening = $("searchBox").hidden;
+
+  $("searchBox").hidden = !opening;
+
+  $("searchButton").setAttribute(
+    "aria-expanded",
+    String(opening)
+  );
+
+  if (opening) {
+
+    $("searchInput").focus();
+
+  } else {
+
+    $("searchInput").value = "";
+
+    renderProjects();
+
+  }
+
+};
+
+$("searchInput").oninput = renderProjects;
+
+$("clearSearch").onclick = () => {
+
+  $("searchInput").value = "";
+
+  renderProjects();
+
+  $("searchInput").focus();
+
+};
+
+
+/* =====================================
+   13. INITIAL LOAD
+===================================== */
+
+async function init() {
+
+  try {
+
+    await openDatabase();
+
+    await loadDeletedProjects();
+
+  } catch (error) {
+
+    $("loading").hidden = true;
+
+    notify(
+      "Unable to open local storage. " +
+      (error.message || "")
+    );
+
+  }
+
+}
+
+window.addEventListener("focus", () => {
+
+  if (db) {
+    loadDeletedProjects().catch(error => {
+      notify(error.message);
+    });
+  }
+
+});
+
+window.addEventListener("pageshow", event => {
+
+  if (event.persisted && db) {
+    loadDeletedProjects().catch(error => {
+      notify(error.message);
+    });
+  }
+
+});
+
+window.addEventListener("pagehide", clearImageURLs);
+
+init();
+
+</script>
+
+</body>
+</html>

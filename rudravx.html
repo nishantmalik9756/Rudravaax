@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+
+<title>XCUZE — Artist Ecosystem</title>
+
+<style>
+:root {
+  --bg: #fff;
+  --surface: #f3f3f3;
+  --border: #e2e2e2;
+  --text: #171717;
+  --muted: #686868;
+  --accent: #171717;
+  --accent-soft: #ededed;
+  --sidebar: 210px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* APP */
+
+.app {
+  min-height: 100dvh;
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 16px 12px;
+}
+
+.brand {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1.7px;
+  line-height: 1.1;
+}
+
+h2, h3 {
+  letter-spacing: -.7px;
+}
+
+main {
+  max-width: 1050px;
+  padding: 0 16px;
+}
+
+.circle-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+/* HERO */
+
+.hero {
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff, #ededed);
+}
+
+.hero-label {
+  display: inline-flex;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.hero h2 {
+  margin: 8px 0 5px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 500px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* SEARCH */
+
+.search-box {
+  margin-bottom: 12px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* SERVICES */
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+.service-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 65px;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 2px 8px #00000008;
+  transition: background .15s ease, transform .15s ease;
+}
+
+.service-card:hover {
+  background: var(--surface);
+}
+
+.service-card:active {
+  transform: scale(.98);
+}
+
+.service-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.service-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+/* All service icons black and white */
+
+.production,
+.mixing,
+.mastering,
+.advertising,
+.distribution,
+.partnership {
+  --icon-bg: #ededed;
+}
+
+.service-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.service-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.4px;
+}
+
+.service-description {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.empty {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* NAVIGATION */
+
+.navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #fffffff5;
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 5px 3px calc(5px + env(safe-area-inset-bottom));
+}
+
+.nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 40px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nav-link.active {
+  color: var(--text);
+}
+
+.nav-link.active svg {
+  stroke-width: 2.4;
+}
+
+.sidebar-tab {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 45%;
+  width: 24px;
+  height: 48px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 11px 11px 0;
+}
+
+/* TABLET */
+
+@media (min-width: 650px) {
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* DESKTOP */
+
+@media (min-width: 900px) {
+  .app {
+    padding-bottom: 20px;
+    transition: padding-left .2s ease;
+  }
+
+  .header {
+    padding: 22px 30px 14px;
+  }
+
+  main {
+    padding: 0 30px;
+  }
+
+  .navigation {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    width: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 66px 12px 16px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    background: #f7f7f7;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .2s ease;
+  }
+
+  .navigation::before {
+    content: "XCUZE";
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .nav-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 9px 11px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .nav-link.active,
+  .nav-link:hover {
+    background: #e7e7e7;
+  }
+
+  .sidebar-tab {
+    display: grid;
+    place-items: center;
+    transition: left .2s ease;
+  }
+
+  body.sidebar-open .navigation {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  body.sidebar-open .sidebar-tab {
+    left: var(--sidebar);
+  }
+
+  body.sidebar-open .app {
+    padding-left: var(--sidebar);
+  }
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<button type="button"
+        class="sidebar-tab"
+        id="sidebarTab"
+        aria-label="Toggle navigation"
+        aria-expanded="false">
+  <svg viewBox="0 0 24 24">
+    <path id="tabArrow" d="m9 5 7 7-7 7"/>
+  </svg>
+</button>
+
+<div class="app">
+
+  <header class="header">
+
+    <div>
+      <div class="brand">XCUZE</div>
+      <h1>Artist Ecosystem</h1>
+    </div>
+
+    <button class="circle-button"
+            id="searchButton"
+            aria-label="Search services"
+            aria-expanded="false">
+      <svg viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="m16 16 5 5"/>
+      </svg>
+    </button>
+
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <span class="hero-label">XCUZE SERVICES</span>
+
+      <h2>Artist Ecosystem</h2>
+
+      <p>
+        Explore music production, mixing, mastering,
+        promotion, distribution and artist partnerships
+        in one place.
+      </p>
+    </section>
+
+    <!-- SEARCH -->
+
+    <div class="search-box" id="searchBox" hidden>
+      <input type="search"
+             id="searchInput"
+             placeholder="Search artist services"
+             aria-label="Search artist services">
+    </div>
+
+    <h2 class="section-title">Artist Services</h2>
+
+    <section class="service-grid" id="serviceGrid">
+
+      <!-- PRODUCTION -->
+
+      <a href="production.html"
+         class="service-card production">
+
+        <span class="service-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 18V5l12-3v13"/>
+            <ellipse cx="6" cy="18" rx="3" ry="2.5"/>
+            <ellipse cx="18" cy="15" rx="3" ry="2.5"/>
+          </svg>
+        </span>
+
+        <span class="service-text">
+          <span class="service-name">Production</span>
+          <span class="service-description">
+            Music production and creative services
+          </span>
+        </span>
+
+        <svg class="chevron" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+
+      </a>
+
+      <!-- MIXING -->
+
+      <a href="mixing.html"
+         class="service-card mixing">
+
+        <span class="service-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 3v8m0 5v5
+                     M12 3v3m0 5v10
+                     M19 3v12m0 5v1"/>
+            <rect x="2" y="11" width="6" height="5" rx="2"/>
+            <rect x="9" y="6" width="6" height="5" rx="2"/>
+            <rect x="16" y="15" width="6" height="5" rx="2"/>
+          </svg>
+        </span>
+
+        <span class="service-text">
+          <span class="service-name">Mixing</span>
+          <span class="service-description">
+            Balance vocals, instruments and effects
+          </span>
+        </span>
+
+        <svg class="chevron" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+
+      </a>
+
+      <!-- MASTERING -->
+
+      <a href="mastering.html"
+         class="service-card mastering">
+
+        <span class="service-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M6 12a6 6 0 0 1 6-6"/>
+          </svg>
+        </span>
+
+        <span class="service-text">
+          <span class="service-name">Mastering</span>
+          <span class="service-description">
+            Final sound preparation for music releases
+          </span>
+        </span>
+
+        <svg class="chevron" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+
+      </a>
+
+      <!-- ADVERTISING -->
+
+      <a href="advertising.html"
+         class="service-card advertising">
+
+        <span class="service-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9v6h5l11 5V4L8 9H3z"/>
+            <path d="m6 15 2 6h4l-2-5"/>
+            <path d="M22 9v6"/>
+          </svg>
+        </span>
+
+        <span class="service-text">
+          <span class="service-name">Advertising</span>
+          <span class="service-description">
+            Promote your music and reach listeners
+          </span>
+        </span>
+
+        <svg class="chevron" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+
+      </a>
+
+      <!-- DISTRIBUTION -->
+
+      <a href="distribution.html"
+         class="service-card distribution">
+
+        <span class="service-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <ellipse cx="12" cy="12" rx="4" ry="9"/>
+            <path d="M3 12h18M5 7h14M5 17h14"/>
+          </svg>
+        </span>
+
+        <span class="service-text">
+          <span class="service-name">Distribution</span>
+          <span class="service-description">
+            Worldwide music distribution services
+          </span>
+        </span>
+
+        <svg class="chevron" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+
+      </a>
+
+      <!-- ARTIST PARTNERSHIP -->
+
+      <a href="partnership.html"
+         class="service-card partnership">
+
+        <span class="service-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="8" cy="7" r="3.5"/>
+            <circle cx="17" cy="8" r="3"/>
+            <path d="M1 21a7 7 0 0 1 14 0"/>
+            <path d="M15 15a6 6 0 0 1 8 6"/>
+          </svg>
+        </span>
+
+        <span class="service-text">
+          <span class="service-name">Artist Partnership</span>
+          <span class="service-description">
+            Explore artist partnerships with XCUZE
+          </span>
+        </span>
+
+        <svg class="chevron" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+
+      </a>
+
+    </section>
+
+    <p class="empty" id="noResults" hidden>
+      No matching services found.
+    </p>
+
+  </main>
+
+</div>
+
+<!-- NAVIGATION -->
+
+<nav class="navigation"
+     id="navigation"
+     aria-label="Main navigation">
+
+  <a href="index.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>
+    </svg>
+    Discover
+  </a>
+
+  <a href="projects.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="9" width="16" height="12" rx="3"/>
+      <path d="M6 5h12M9 2h6"/>
+    </svg>
+    Projects
+  </a>
+
+  <a href="create.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v10M7 12h10"/>
+    </svg>
+    Create
+  </a>
+
+  <a href="beats.html"
+     class="nav-link active"
+     aria-current="page">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 10v4M7 6v12M12 3v18M17 6v12M21 10v4"/>
+    </svg>
+    RudraVX
+  </a>
+
+  <a href="account.html" class="nav-link">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="4"/>
+      <path d="M4 21a8 8 0 0 1 16 0"/>
+    </svg>
+    Account
+  </a>
+
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* SIDEBAR */
+
+function setSidebar(open) {
+  document.body.classList.toggle("sidebar-open", open);
+
+  $("sidebarTab").setAttribute(
+    "aria-expanded",
+    String(open)
+  );
+
+  $("tabArrow").setAttribute(
+    "d",
+    open ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"
+  );
+}
+
+$("sidebarTab").onclick = () => {
+  setSidebar(
+    !document.body.classList.contains("sidebar-open")
+  );
+};
+
+document.addEventListener("click", event => {
+  if (
+    !$("navigation").contains(event.target) &&
+    !$("sidebarTab").contains(event.target)
+  ) {
+    setSidebar(false);
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    setSidebar(false);
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (innerWidth < 900) setSidebar(false);
+});
+
+/* SEARCH */
+
+$("searchButton").onclick = () => {
+  const opening = $("searchBox").hidden;
+
+  $("searchBox").hidden = !opening;
+
+  $("searchButton").setAttribute(
+    "aria-expanded",
+    String(opening)
+  );
+
+  if (opening) {
+    $("searchInput").focus();
+  } else {
+    $("searchInput").value = "";
+    filterServices();
+  }
+};
+
+function filterServices() {
+  const query = $("searchInput")
+    .value.trim().toLowerCase();
+
+  let matches = 0;
+
+  document.querySelectorAll(".service-card")
+    .forEach(card => {
+      const visible = card.textContent
+        .toLowerCase().includes(query);
+
+      card.hidden = !visible;
+
+      if (visible) matches++;
+    });
+
+  $("noResults").hidden = matches > 0;
+}
+
+$("searchInput").addEventListener(
+  "input",
+  filterServices
+);
+</script>
+
+</body>
+</html>
