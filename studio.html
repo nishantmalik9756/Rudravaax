@@ -3374,6 +3374,19 @@ async function init() {
 
 init();
 
+const mobileButtonStyle = document.createElement("style");
+
+mobileButtonStyle.textContent = `
+  @media (max-width: 768px) {
+    #app .transport {
+      margin-bottom: calc(1cm + env(safe-area-inset-bottom, 0px)) !important;
+      flex-shrink: 0;
+    }
+  }
+`;
+
+document.head.appendChild(mobileButtonStyle);
+
 
 // Hide Redo button
 const hideRedoStyle = document.createElement("style");
@@ -3408,6 +3421,8 @@ document.head.appendChild(hideRedoStyle);
   `;
   document.head.appendChild(style);
 })();
+
+
 </script>
 
 
