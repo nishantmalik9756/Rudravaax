@@ -3399,28 +3399,14 @@ document.head.appendChild(hideRedoStyle);
       margin: 0;
       overscroll-behavior: none;
     }
+
+    #app {
+      width: 100%;
+      min-height: 100dvh;
+      box-sizing: border-box;
+    }
   `;
   document.head.appendChild(style);
-
-  async function goFullscreen() {
-    if (document.fullscreenElement ||
-        document.webkitFullscreenElement) return;
-
-    const root = document.documentElement;
-    const request = root.requestFullscreen ||
-                    root.webkitRequestFullscreen;
-
-    if (!request) return;
-
-    try {
-      await request.call(root);
-    } catch (error) {
-      console.log("Fullscreen unavailable:", error.message);
-    }
-  }
-
-  document.addEventListener("click", goFullscreen);
-  document.addEventListener("keydown", goFullscreen);
 })();
 </script>
 
