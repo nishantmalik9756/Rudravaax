@@ -916,451 +916,107 @@ textarea{
 <div id="toast" hidden></div>
 <input type="file" id="fileInput" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" multiple hidden>
 
-<script>
-"use strict";
+<script>"use strict";
 
 const $ = id => document.getElementById(id);
-
 const MAX_SECONDS = 900;
-let PX_PER_SECOND = 72;
-
-const NOTES = [
-  "C","C♯","D","D♯","E","F",
-  "F♯","G","G♯","A","A♯","B"
-];
-
+const NOTES = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
 const COLORS = [
   "#f52d20","#00bfc5","#3198ff","#ffad13",
   "#00c58b","#b500ff","#ff42b2","#ff7214"
 ];
 
-const uid = () =>
-  globalThis.crypto?.randomUUID?.() ||
-  Date.now().toString(36) + "-" +
-  Math.random().toString(36).slice(2);
+const uid = () => globalThis.crypto?.randomUUID?.() ||
+  Date.now().toString(36) + Math.random().toString(36).slice(2);
 
 const icon = name =>
   `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+const clamp = (n, min, max) =>
+  Math.max(min, Math.min(max, Number(n) || 0));
+
+const clampTime = n => clamp(n, 0, MAX_SECONDS);
 
 let ctx = null;
 let tracks = [];
 let selected = null;
 let selectedClip = null;
-
 let projectId = null;
 let versionId = null;
-
-let meta = {
-  name:"",
-  genre:"",
-  category:"",
-  bio:""
-};
+let meta = {name:"", genre:"", category:"", bio:""};
 
 let bpm = 120;
 let beatsPerBar = 4;
 let key = "Auto";
 let scale = "Major";
 let lyrics = "";
-
 let snap = true;
 let metro = false;
 let monitoring = false;
-
-let playing = false;
-let recording = false;
-let recordingStarting = false;
-let recordingFinishing = false;
-let playbackStarting = false;
-
 let tab = "tracks";
+let PX_PER_SECOND = 72;
+let timelineLead = 0;
+
 let position = 0;
 let playStart = 0;
 let startPosition = 0;
+let playing = false;
+let recording = false;
+let starting = false;
+let finishing = false;
+let processing = false;
+let saving = false;
 
 let sources = [];
 let metroSources = [];
 let metroTimer = null;
-let nextClick = 0;
-let clickCount = 0;
-
 let raf = 0;
-
 let stream = null;
 let recorder = null;
 let recordTimer = null;
-
 let monitorNode = null;
 let monitorGain = null;
-let monitorOutput = null;
-let monitorDestination = null;
-let monitorDeviceId = "";
 let monitorBusy = false;
-let monitorCheckTimer = null;
 
-let timelineLead = 0;
-
-let lastUndo = null;
 let fileTarget = null;
 let toastTimer = null;
-
+let draftTimer = null;
 let dbPromise = null;
 let writeChain = Promise.resolve();
-let draftTimer = null;
-
 let initialized = false;
-let saving = false;
-let processing = false;
 
+const undoHistory = [];
+const redoHistory = [];
+let historyCurrent = null;
+let restoring = false;
 
-/* ==========================================
-   FULLSCREEN STUDIO
-   SAME AS PREVIOUS CODE
-========================================== */
-
-function installFullscreenStyles() {
-  if ($("studioFullscreenCSS")) return;
-
-  const style = document.createElement("style");
-
-  style.id = "studioFullscreenCSS";
-
-  style.textContent = `
-    html, body {
-      width:100%;
-      height:100%;
-      margin:0;
-      overflow:hidden;
-      overscroll-behavior:none;
-    }
-
-    #app {
-      position:fixed;
-      inset:0;
-      width:100%;
-      height:100%;
-      height:100dvh;
-      display:flex;
-      flex-direction:column;
-      overflow:hidden;
-      background:var(--bg, #080909);
-    }
-
-    :fullscreen {
-      background:#080909;
-    }
-
-    :-webkit-full-screen {
-      background:#080909;
-    }
-
-    #centerHead {
-      position:absolute;
-      left:50%;
-      top:0;
-      bottom:0;
-      width:2px;
-      background:white;
-      transform:translateX(-50%);
-      pointer-events:none;
-      z-index:6;
-    }
-
-    #centerHead::before,
-    #centerHead::after {
-      content:"";
-      position:absolute;
-      left:50%;
-      width:9px;
-      height:9px;
-      border-radius:50%;
-      background:white;
-      transform:translateX(-50%);
-    }
-
-    #centerHead::before {
-      top:0;
-    }
-
-    #centerHead::after {
-      bottom:0;
-    }
-
-    #stage #playhead {
-      display:none !important;
-    }
-
-    #timeline {
-      scroll-behavior:auto !important;
-      overflow-anchor:none;
-    }
-
-    #ruler {
-      will-change:transform;
-      transform-origin:left center;
-    }
-
-    #time {
-      font-variant-numeric:tabular-nums;
-    }
-
-    #timeline::-webkit-scrollbar {
-      width:4px;
-      height:4px;
-    }
-
-    #timeline::-webkit-scrollbar-thumb {
-      background:#393d43;
-      border-radius:10px;
-    }
-
-    .tempoBadge {
-      font-size:11px;
-      color:#73baff;
-    }
-
-    [hidden] {
-      display:none !important;
-    }
-  `;
-
-  document.head.appendChild(style);
-
-  if (!$("centerHead")) {
-    const head = document.createElement("div");
-
-    head.id = "centerHead";
-    head.setAttribute("aria-hidden","true");
-
-    $("workspace").appendChild(head);
-  }
-}
-
-function fullscreenActive() {
-  return !!(
-    document.fullscreenElement ||
-    document.webkitFullscreenElement
-  );
-}
-
-async function enterFullscreen() {
-  if (fullscreenActive()) return true;
-
-  const root = document.documentElement;
-
-  const request =
-    root.requestFullscreen ||
-    root.webkitRequestFullscreen;
-
-  if (!request) return false;
-
-  try {
-    await request.call(root);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function requestStudioFullscreen() {
-  if (!fullscreenActive()) {
-    enterFullscreen();
-  }
-}
-
-document.addEventListener(
-  "pointerdown",
-  requestStudioFullscreen,
-  {passive:true}
-);
-
-document.addEventListener(
-  "keydown",
-  requestStudioFullscreen
-);
-
-document.addEventListener(
-  "fullscreenchange",
-  () => {
-    setTimeout(() => {
-      if (tab === "tracks") render();
-    },100);
-  }
-);
-
-document.addEventListener(
-  "webkitfullscreenchange",
-  () => {
-    setTimeout(() => {
-      if (tab === "tracks") render();
-    },100);
-  }
-);
-
-
-/* ==========================================
-   ZOOM STYLE
-   Only timeline and ruler
-========================================== */
-
-function installZoomStyle() {
-  if ($("studioZoomCSS")) return;
-
-  const style = document.createElement("style");
-  style.id = "studioZoomCSS";
-
-  style.textContent = `
-    #zoomControls {
-      display:flex;
-      align-items:center;
-      gap:4px;
-      flex-shrink:0;
-      padding:3px;
-      border-radius:20px;
-      background:#202326;
-    }
-
-    #zoomControls button {
-      background:#30343a;
-      color:white;
-      border:0;
-      border-radius:50%;
-      width:27px;
-      height:27px;
-      font-size:17px;
-      cursor:pointer;
-      padding:0;
-    }
-
-    #zoomLabel {
-      font-size:10px;
-      color:#b9c1cb;
-      min-width:34px;
-      text-align:center;
-    }
-
-    .clip {
-      touch-action:none;
-      user-select:none;
-      -webkit-user-select:none;
-      -webkit-tap-highlight-color:transparent;
-    }
-
-    .clip canvas {
-      pointer-events:none;
-    }
-
-    .cliptitle {
-      pointer-events:none;
-    }
-
-    .fadeOverlay {
-      position:absolute;
-      inset:0;
-      width:100%;
-      height:100%;
-      pointer-events:none;
-      z-index:2;
-    }
-
-    @media(max-width:450px) {
-      #zoomControls button {
-        width:23px;
-        height:23px;
-      }
-
-      #zoomLabel {
-        font-size:9px;
-        min-width:29px;
-      }
-
-      .snap {
-        margin:0 4px;
-      }
-    }
-  `;
-
-  document.head.appendChild(style);
-
-  if (!$("zoomControls")) {
-    const controls = document.createElement("div");
-
-    controls.id = "zoomControls";
-
-    controls.innerHTML = `
-      <button id="zoomOut" aria-label="Zoom out">−</button>
-      <span id="zoomLabel">100%</span>
-      <button id="zoomIn" aria-label="Zoom in">+</button>
-    `;
-
-    $("snapBtn").before(controls);
-
-    $("zoomOut").onclick = () => changeZoom(0.8);
-    $("zoomIn").onclick = () => changeZoom(1.25);
-  }
-}
-
-
-/* ==========================================
-   GENERAL HELPERS
-========================================== */
-
-function toast(text) {
-  $("toast").textContent = text;
+function toast(message) {
+  if (!$("toast")) return;
+  $("toast").textContent = message;
   $("toast").hidden = false;
-
   clearTimeout(toastTimer);
-
   toastTimer = setTimeout(() => {
     $("toast").hidden = true;
-  },2800);
-}
-
-function clamp(n,min,max) {
-  return Math.max(
-    min,
-    Math.min(max,Number(n)||0)
-  );
-}
-
-function clampTime(t) {
-  return clamp(t,0,MAX_SECONDS);
+  }, 2800);
 }
 
 function audio() {
   if (!ctx) {
-    const AudioClass =
-      window.AudioContext ||
-      window.webkitAudioContext;
-
-    if (!AudioClass) {
-      throw new Error("Web Audio unavailable");
-    }
-
+    const AudioClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioClass) throw new Error("Web Audio unavailable");
     ctx = new AudioClass();
   }
-
   return ctx;
 }
 
 async function ready() {
   const c = audio();
-
-  if (c.state === "suspended") {
-    await c.resume();
-  }
-
+  if (c.state === "suspended") await c.resume();
   return c;
 }
 
 function busy() {
-  return (
-    recording ||
-    recordingStarting ||
-    recordingFinishing ||
-    saving ||
-    processing
-  );
+  return recording || starting || finishing || processing || saving;
 }
 
 function beat() {
@@ -1368,100 +1024,35 @@ function beat() {
 }
 
 function snapTime(t) {
-  const p = clampTime(t);
-
-  return clampTime(
-    snap ? Math.round(p / beat()) * beat() : p
-  );
-}
-
-function clipMaxStart(buffer) {
-  return Math.max(
-    0,
-    MAX_SECONDS - buffer.duration
-  );
-}
-
-function current() {
-  if (!playing || !ctx) return position;
-
-  return clampTime(
-    startPosition +
-    Math.max(0,ctx.currentTime - playStart)
-  );
+  return clampTime(snap ? Math.round(t / beat()) * beat() : t);
 }
 
 function fmt(t) {
-  const tenths = Math.floor(
-    clampTime(t) * 10 + 0.000001
-  );
-
-  const minutes = Math.floor(tenths / 600);
-  const seconds = Math.floor(tenths / 10) % 60;
-  const decimal = tenths % 10;
-
-  return (
-    String(minutes).padStart(2,"0") + ":" +
-    String(seconds).padStart(2,"0") + "." +
-    decimal
-  );
+  const n = Math.floor(clampTime(t) * 10);
+  return String(Math.floor(n / 600)).padStart(2,"0") + ":" +
+    String(Math.floor(n / 10) % 60).padStart(2,"0") + "." + n % 10;
 }
 
 function activeTrack() {
   return tracks.find(t => t.id === selected);
 }
 
-function trackById(id) {
-  return tracks.find(t => t.id === id);
-}
-
 function allDuration() {
   let end = 0;
-
-  tracks.forEach(t => {
-    t.clips.forEach(c => {
-      end = Math.max(
-        end,
-        c.start + c.buffer.duration
-      );
-    });
-  });
-
-  return Math.min(MAX_SECONDS,end);
+  for (const t of tracks) {
+    for (const c of t.clips) {
+      end = Math.max(end, c.start + c.buffer.duration);
+    }
+  }
+  return clampTime(end);
 }
 
-function clipCount() {
-  return tracks.reduce(
-    (total,t) => total + t.clips.length,
-    0
-  );
+function current() {
+  if (!playing || !ctx) return position;
+  return clampTime(startPosition + Math.max(0, ctx.currentTime - playStart));
 }
 
-
-/* ==========================================
-   TIMELINE ZOOM
-   Body zoom remains unchanged
-========================================== */
-
-function changeZoom(factor) {
-  PX_PER_SECOND = clamp(
-    PX_PER_SECOND * factor,
-    12,
-    400
-  );
-
-  $("zoomLabel").textContent =
-    Math.round(PX_PER_SECOND / 72 * 100) + "%";
-
-  render();
-}
-
-
-/* ==========================================
-   BOTTOM SHEETS
-========================================== */
-
-function openSheet(title,html) {
+function openSheet(title, html) {
   $("sheetTitle").textContent = title;
   $("sheetBody").innerHTML = html;
   $("sheetback").hidden = false;
@@ -1472,1119 +1063,691 @@ function closeSheet() {
 }
 
 $("closeSheet").onclick = closeSheet;
-
 $("sheetback").onclick = e => {
-  if (e.target === $("sheetback")) {
-    closeSheet();
-  }
+  if (e.target === $("sheetback")) closeSheet();
 };
 
-document.addEventListener("keydown",e => {
-  if (e.key === "Escape") {
-    closeSheet();
-  }
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
 
-  if (
-    e.code === "Space" &&
-    $("sheetback").hidden &&
-    ![
-      "INPUT",
-      "TEXTAREA",
-      "SELECT",
-      "BUTTON"
-    ].includes(document.activeElement?.tagName)
-  ) {
-    e.preventDefault();
-    togglePlay();
-  }
-});
+/* SCREEN FIT
+   No requestFullscreen calls. Browser UI remains browser-controlled.
+*/
 
-function opt(name,desc,ico,color,action) {
-  return `
-    <button class="option" data-action="${action}">
-      <span class="opticon" style="--tc:${color}">
-        ${icon(ico)}
-      </span>
-
-      <span>
-        <strong>${name}</strong>
-        <span class="muted">${desc}</span>
-      </span>
-    </button>
+function installScreenStyle() {
+  const style = document.createElement("style");
+  style.textContent = `
+    html, body {
+      margin:0;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      overscroll-behavior:none;
+    }
+    #app {
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      height:100dvh;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      background:var(--bg,#080909);
+    }
+    #workspace {
+      position:relative;
+      min-height:0;
+      flex:1;
+      overflow:hidden;
+    }
+    #timeline {
+      scroll-behavior:auto !important;
+      overflow-anchor:none;
+      overscroll-behavior:contain;
+    }
+    #centerHead {
+      position:absolute;
+      left:50%;
+      top:0;
+      bottom:0;
+      width:2px;
+      background:white;
+      transform:translateX(-50%);
+      z-index:6;
+      pointer-events:none;
+    }
+    #centerHead::before, #centerHead::after {
+      content:"";
+      position:absolute;
+      left:50%;
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      background:white;
+      transform:translateX(-50%);
+    }
+    #centerHead::before { top:0; }
+    #centerHead::after { bottom:0; }
+    #time { font-variant-numeric:tabular-nums; }
+    #ruler { will-change:transform; }
+    #app button { touch-action:manipulation; }
+    #app .transport button,
+    #app .fxbar button,
+    #zoomControls button {
+      border:1px solid #41464b;
+      box-shadow:0 3px 0 #101112,0 5px 8px #0005;
+    }
+    #app .transport button:active,
+    #app .fxbar button:active,
+    #zoomControls button:active {
+      transform:translateY(2px);
+      box-shadow:0 1px 0 #101112;
+    }
+    #studioZoomBar {
+      display:flex;
+      justify-content:flex-end;
+      padding:5px 14px;
+    }
+    #zoomControls {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      background:#202326;
+      padding:4px;
+      border-radius:18px;
+    }
+    #zoomControls button {
+      width:30px;
+      height:28px;
+      padding:0;
+      color:white;
+      background:#30343a;
+      border-radius:12px;
+      font-size:18px;
+    }
+    #zoomLabel {
+      font-size:11px;
+      color:#b9c1cb;
+      min-width:34px;
+      text-align:center;
+    }
+    .clip {
+      touch-action:none;
+      user-select:none;
+      -webkit-user-select:none;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .clip canvas,.cliptitle,.fadeOverlay {
+      pointer-events:none;
+    }
+    .fadeOverlay {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:2;
+    }
+    [hidden] { display:none !important; }
   `;
+  document.head.appendChild(style);
 }
 
-function bindActions(actions) {
-  $("sheetBody")
-    .querySelectorAll("[data-action]")
-    .forEach(button => {
-      button.onclick = () => {
-        actions[button.dataset.action]?.();
-      };
-    });
+function installZoom() {
+  if ($("studioZoomBar")) return;
+  const bar = document.createElement("div");
+  bar.id = "studioZoomBar";
+  bar.innerHTML = `
+    <div id="zoomControls">
+      <button id="zoomOut" aria-label="Zoom out">−</button>
+      <span id="zoomLabel">100%</span>
+      <button id="zoomIn" aria-label="Zoom in">+</button>
+    </div>
+  `;
+  $("fxbar").after(bar);
+  $("zoomOut").onclick = () => changeZoom(0.8);
+  $("zoomIn").onclick = () => changeZoom(1.25);
 }
 
+function changeZoom(factor) {
+  const p = current();
+  PX_PER_SECOND = clamp(PX_PER_SECOND * factor, 12, 400);
+  $("zoomLabel").textContent = Math.round(PX_PER_SECOND / 72 * 100) + "%";
+  render();
+  position = playing ? position : p;
+  updateHead();
+}
 
-/* ==========================================
-   TRACK MANAGEMENT
-========================================== */
+/* HISTORY */
 
-function makeTrack(type,name) {
+function snapshot() {
+  return {
+    tracks:tracks.map(t => ({
+      ...t,
+      clips:t.clips.map(c => ({...c}))
+    })),
+    bpm, beatsPerBar, key, scale, lyrics, snap,
+    selected, selectedClip
+  };
+}
+
+const bufferIds = new WeakMap();
+
+function bufferId(buffer) {
+  if (!bufferIds.has(buffer)) bufferIds.set(buffer, uid());
+  return bufferIds.get(buffer);
+}
+
+function signature(s) {
+  return JSON.stringify({
+    ...s,
+    tracks:s.tracks.map(t => ({
+      ...t,
+      clips:t.clips.map(c => ({
+        id:c.id, name:c.name, start:c.start,
+        fadeIn:c.fadeIn, fadeOut:c.fadeOut,
+        buffer:bufferId(c.buffer)
+      }))
+    }))
+  });
+}
+
+function rememberState() {
+  if (!initialized || restoring) return;
+  const next = snapshot();
+  if (!historyCurrent) {
+    historyCurrent = next;
+    return;
+  }
+  if (signature(next) === signature(historyCurrent)) return;
+  undoHistory.push(historyCurrent);
+  redoHistory.length = 0;
+  historyCurrent = next;
+  updateHistoryButtons();
+}
+
+function updateHistoryButtons() {
+  $("undoBtn").disabled = !undoHistory.length || playing || busy();
+  if ($("redoBtn")) {
+    $("redoBtn").disabled = !redoHistory.length || playing || busy();
+  }
+}
+
+function restoreHistory(from, to) {
+  if (playing || busy() || !from.length) return;
+  to.push(snapshot());
+  restoring = true;
+  try {
+    const s = from.pop();
+    tracks = s.tracks.map(t => ({
+      ...t,
+      clips:t.clips.map(c => ({...c}))
+    }));
+    bpm = s.bpm;
+    beatsPerBar = s.beatsPerBar;
+    key = s.key;
+    scale = s.scale;
+    lyrics = s.lyrics;
+    snap = s.snap;
+    selected = s.selected;
+    selectedClip = s.selectedClip;
+    $("keyBtn").textContent = "Key: " + key;
+    historyCurrent = snapshot();
+    closeSheet();
+    render();
+    queueDraft();
+  } finally {
+    restoring = false;
+    updateHistoryButtons();
+  }
+}
+
+function installHistory() {
+  const redo = document.createElement("button");
+  redo.id = "redoBtn";
+  redo.className = $("undoBtn").className;
+  redo.title = "Redo";
+  redo.setAttribute("aria-label","Redo");
+  redo.textContent = "↷";
+  $("undoBtn").after(redo);
+  $("undoBtn").onclick = () => restoreHistory(undoHistory, redoHistory);
+  redo.onclick = () => restoreHistory(redoHistory, undoHistory);
+  historyCurrent = snapshot();
+  updateHistoryButtons();
+}
+
+function changed() {
+  rememberState();
+  queueDraft();
+}
+
+/* TRACK MANAGEMENT */
+
+function makeTrack(type, name) {
   const track = {
     id:uid(),
     type,
     name:name || type,
-
     color:COLORS[tracks.length % COLORS.length],
-
     volume:1,
     mute:false,
     solo:false,
-
     gain:0,
     tone:0,
-
     clips:[]
   };
-
   tracks.push(track);
-
   selected = track.id;
   selectedClip = null;
-
   render();
-  queueDraft();
-
+  changed();
   return track;
 }
 
 function newTrackMenu() {
-  if (busy()) {
-    toast("Finish the current action first");
-    return;
-  }
-
-  openSheet(
-    "New Track",
-
-    opt(
-      "Voice/Audio",
-      "Record microphone audio",
-      "mic",COLORS[0],"voice"
-    ) +
-
-    opt(
-      "Guitar",
-      "Record or import guitar",
-      "note",COLORS[1],"guitar"
-    ) +
-
-    opt(
-      "Bass",
-      "Record or import bass",
-      "note",COLORS[2],"bass"
-    ) +
-
-    opt(
-      "Looper",
-      "Import an audio loop",
-      "wave",COLORS[3],"loop"
-    ) +
-
-    opt(
-      "Virtual Instrument",
-      "Import instrument audio",
-      "note",COLORS[4],"instrument"
-    ) +
-
-    opt(
-      "Sampler",
-      "Import an audio sample",
-      "wave",COLORS[5],"sample"
-    ) +
-
-    opt(
-      "Drum Track",
-      "Import drum audio",
-      "mix",COLORS[7],"drums"
-    ) +
-
-    `
-      <div class="grid2" style="margin-top:12px">
-        <button class="pill" data-action="import">
-          ${icon("file")} Import
-        </button>
-
-        <button class="pill" data-action="beats">
-          ${icon("wave")} Beats
-        </button>
-      </div>
-    `
-  );
-
-  function add(type,importFile = false) {
-    closeSheet();
-
-    const track = makeTrack(type);
-
-    if (importFile) {
-      chooseFiles(track.id);
-    } else {
-      toast(type + " added");
-    }
-  }
-
-  bindActions({
-    voice:() => add("Voice/Audio"),
-    guitar:() => add("Guitar"),
-    bass:() => add("Bass"),
-
-    loop:() => add("Looper",true),
-    instrument:() => add("Virtual Instrument",true),
-    sample:() => add("Sampler",true),
-    drums:() => add("Drum Track",true),
-
-    import:() => {
+  if (busy()) return;
+  const options = [
+    ["Voice/Audio","Record microphone","mic"],
+    ["Guitar","Record or import guitar","note"],
+    ["Bass","Record or import bass","note"],
+    ["Looper","Import an audio loop","wave"],
+    ["Virtual Instrument","Import instrument audio","note"],
+    ["Sampler","Import an audio sample","wave"],
+    ["Drum Track","Import drum audio","mix"]
+  ];
+  openSheet("New Track", options.map(([name,desc,ico],i) => `
+    <button class="option" data-new="${i}">
+      <span class="opticon" style="--tc:${COLORS[i]}">${icon(ico)}</span>
+      <span><strong>${name}</strong><span class="muted">${desc}</span></span>
+    </button>
+  `).join("") + `
+    <button class="pill" id="importNew">${icon("file")} Import</button>
+  `);
+  $("sheetBody").querySelectorAll("[data-new]").forEach(btn => {
+    btn.onclick = () => {
+      const i = +btn.dataset.new;
       closeSheet();
-      chooseFiles(null);
-    },
-
-    beats:async () => {
-      closeSheet();
-      await closeProject("beats.html");
-    }
+      const t = makeTrack(options[i][0]);
+      if (i >= 3) chooseFiles(t.id);
+    };
   });
+  $("importNew").onclick = () => {
+    closeSheet();
+    chooseFiles(null);
+  };
 }
 
 $("addFloat").onclick = newTrackMenu;
 
+function trackMenu(t) {
+  openSheet(t.name, `
+    <div class="card">
+      <label>Volume</label>
+      <input id="trackVol" type="range" min="0" max="2" step=".01"
+        value="${t.volume}">
+      <div class="row">
+        <button class="pill" id="tmute">Mute ${t.mute ? "ON":"OFF"}</button>
+        <button class="pill" id="tsolo">Solo ${t.solo ? "ON":"OFF"}</button>
+      </div>
+    </div>
+    <button class="option" id="recTrack">${icon("mic")} Record</button>
+    <button class="option" id="impTrack">${icon("file")} Import audio</button>
+    <button class="option" id="fxTrack">${icon("mix")} Track FX</button>
+    <button class="option" id="renameTrack">Rename track</button>
+    <button class="option danger" id="deleteTrack">Delete track</button>
+  `);
+  $("trackVol").oninput = e => {
+    t.volume = +e.target.value;
+    updateAudio();
+  };
+  $("trackVol").onchange = changed;
+  $("tmute").onclick = () => {
+    t.mute = !t.mute;
+    updateAudio();
+    changed();
+    render();
+    trackMenu(t);
+  };
+  $("tsolo").onclick = () => {
+    t.solo = !t.solo;
+    updateAudio();
+    changed();
+    render();
+    trackMenu(t);
+  };
+  $("recTrack").onclick = () => {
+    selected = t.id;
+    closeSheet();
+    startRecord();
+  };
+  $("impTrack").onclick = () => {
+    closeSheet();
+    chooseFiles(t.id);
+  };
+  $("fxTrack").onclick = () => {
+    selected = t.id;
+    trackFX();
+  };
+  $("renameTrack").onclick = () => {
+    const name = prompt("Track name", t.name);
+    if (name?.trim()) {
+      t.name = name.trim();
+      changed();
+      render();
+    }
+    closeSheet();
+  };
+  $("deleteTrack").onclick = () => {
+    if (busy() || !confirm("Delete this track?")) return;
+    stopPlayback();
+    tracks = tracks.filter(x => x.id !== t.id);
+    selected = tracks[0]?.id || null;
+    selectedClip = null;
+    closeSheet();
+    changed();
+    render();
+  };
+}
 
-/* ==========================================
-   MULTITRACK TIMELINE
-========================================== */
+/* TIMELINE */
 
 function headWidth() {
-  return parseFloat(
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--trackhead")
-  ) || 122;
+  return parseFloat(getComputedStyle(document.documentElement)
+    .getPropertyValue("--trackhead")) || 122;
 }
 
 function render() {
-  if (tab !== "tracks") return;
+  if (tab !== "tracks") {
+    updateButtons();
+    return;
+  }
 
   const timeline = $("timeline");
   const stage = $("stage");
-
-  const width =
-    timeline.clientWidth ||
-    window.innerWidth;
-
+  const width = timeline.clientWidth || window.innerWidth;
   const head = headWidth();
 
-  timelineLead = Math.max(
-    0,
-    width / 2 - head
-  );
-
-  const barPx =
-    PX_PER_SECOND *
-    beat() *
-    beatsPerBar;
+  timelineLead = Math.max(0, width / 2 - head);
 
   const laneWidth = Math.ceil(
-    timelineLead +
-    MAX_SECONDS * PX_PER_SECOND +
-    width / 2
+    timelineLead + MAX_SECONDS * PX_PER_SECOND + width / 2
   );
+  const barPx = PX_PER_SECOND * beat() * beatsPerBar;
 
-  document.documentElement.style.setProperty(
-    "--barpx",
-    barPx + "px"
-  );
-
-  document.documentElement.style.setProperty(
-    "--beatpx",
-    PX_PER_SECOND * beat() + "px"
-  );
-
-  /* Ruler */
+  document.documentElement.style.setProperty("--barpx",barPx + "px");
+  document.documentElement.style.setProperty("--beatpx",PX_PER_SECOND * beat() + "px");
 
   const ruler = $("ruler");
-
   ruler.style.width = laneWidth + "px";
   ruler.innerHTML = "";
 
-  const labelCount = Math.ceil(
-    MAX_SECONDS / (beat() * beatsPerBar)
-  );
+  const labels = document.createDocumentFragment();
+  const count = Math.ceil(MAX_SECONDS / (beat() * beatsPerBar));
 
-  const fragment =
-    document.createDocumentFragment();
-
-  for (let i = 0; i < labelCount; i++) {
+  for (let i = 0; i < count; i++) {
     const label = document.createElement("span");
-
     label.className = "barlabel";
     label.style.left = i * barPx + "px";
     label.textContent = i + 1;
-
-    fragment.appendChild(label);
+    labels.appendChild(label);
   }
-
-  ruler.appendChild(fragment);
-
-  /* Track rows */
+  ruler.appendChild(labels);
 
   stage.innerHTML = "";
+  stage.style.width = head + laneWidth + "px";
 
-  stage.style.width =
-    head + laneWidth + "px";
-
-  tracks.forEach(track => {
+  for (const t of tracks) {
     const row = document.createElement("div");
-
     row.className = "trackrow";
-    row.style.setProperty("--tc",track.color);
+    row.style.setProperty("--tc",t.color);
 
     const header = document.createElement("div");
-
-    header.className =
-      "trackhead" +
-      (selected === track.id ? " selected" : "");
+    header.className = "trackhead" + (selected === t.id ? " selected" : "");
 
     const title = document.createElement("button");
-
     title.className = "trackname";
-
-    title.innerHTML =
-      icon(
-        track.type === "Voice/Audio"
-          ? "mic"
-          : "note"
-      ) +
-      "<span></span>";
-
-    title.querySelector("span").textContent =
-      track.name;
-
+    title.innerHTML = icon(t.type === "Voice/Audio" ? "mic" : "note") + "<span></span>";
+    title.querySelector("span").textContent = t.name;
     title.onclick = () => {
-      selected = track.id;
+      selected = t.id;
       selectedClip = null;
-
       render();
-      trackMenu(track);
+      trackMenu(t);
     };
 
-    const controls =
-      document.createElement("div");
-
+    const controls = document.createElement("div");
     controls.className = "trackbuttons";
 
-    ["M","S","FX"].forEach((label,index) => {
-      const button =
-        document.createElement("button");
-
-      button.className =
-        "mini" +
-        (
-          (index === 0 && track.mute) ||
-          (index === 1 && track.solo)
-            ? " active"
-            : ""
-        );
-
-      button.textContent = label;
-
-      button.title = [
-        "Mute",
-        "Solo",
-        "Track effects"
-      ][index];
-
-      button.onclick = () => {
-        selected = track.id;
-
-        if (index === 2) {
+    ["M","S","FX"].forEach((label,i) => {
+      const b = document.createElement("button");
+      b.className = "mini" + ((i === 0 && t.mute) || (i === 1 && t.solo) ? " active" : "");
+      b.textContent = label;
+      b.title = ["Mute","Solo","Track FX"][i];
+      b.onclick = () => {
+        selected = t.id;
+        if (i === 2) {
           trackFX();
           return;
         }
-
-        if (index === 0) {
-          track.mute = !track.mute;
-        }
-
-        if (index === 1) {
-          track.solo = !track.solo;
-        }
-
+        if (i === 0) t.mute = !t.mute;
+        if (i === 1) t.solo = !t.solo;
         updateAudio();
+        changed();
         render();
-        queueDraft();
       };
-
-      controls.appendChild(button);
+      controls.appendChild(b);
     });
 
     header.append(title,controls);
 
-    /* Audio lane */
-
     const lane = document.createElement("div");
-
     lane.className = "lane";
     lane.style.width = laneWidth + "px";
-
-    lane.style.backgroundPosition =
-      timelineLead + "px 0";
+    lane.style.backgroundPosition = timelineLead + "px 0";
 
     lane.onclick = e => {
       if (e.target !== lane) return;
-
-      const x =
-        e.clientX -
-        lane.getBoundingClientRect().left;
-
-      const time =
-        (x - timelineLead) / PX_PER_SECOND;
-
-      selected = track.id;
+      const x = e.clientX - lane.getBoundingClientRect().left;
+      selected = t.id;
       selectedClip = null;
-
-      seek(snapTime(time));
-      render();
+      seek(snapTime((x - timelineLead) / PX_PER_SECOND));
     };
 
-    /* Audio clips */
-
-    track.clips.forEach(clip => {
+    for (const c of t.clips) {
       const el = document.createElement("div");
+      el.className = "clip" + (selectedClip === c.id ? " selected" : "");
+      el.style.left = timelineLead + c.start * PX_PER_SECOND + "px";
+      el.style.width = Math.max(14, c.buffer.duration * PX_PER_SECOND) + "px";
+      el.style.setProperty("--tc",t.color);
 
-      el.className =
-        "clip" +
-        (
-          selectedClip === clip.id
-            ? " selected"
-            : ""
-        );
+      const name = document.createElement("div");
+      name.className = "cliptitle";
+      name.textContent = c.name;
 
-      el.style.left =
-        timelineLead +
-        clip.start * PX_PER_SECOND +
-        "px";
-
-      el.style.width =
-        Math.max(
-          1,
-          clip.buffer.duration * PX_PER_SECOND
-        ) + "px";
-
-      el.style.setProperty("--tc",track.color);
-
-      const label =
-        document.createElement("div");
-
-      label.className = "cliptitle";
-      label.textContent = clip.name;
-
-      const canvas =
-        document.createElement("canvas");
-
-      el.append(label,canvas);
+      const canvas = document.createElement("canvas");
+      el.append(name,canvas);
       lane.appendChild(el);
-
-      drawWave(
-        canvas,
-        clip.buffer,
-        track.color
-      );
-
-      drawFadeOverlay(el,clip);
-
-      attachDrag(el,track,clip);
-    });
+      drawWave(canvas,c.buffer,t.color);
+      drawFade(el,c);
+      attachDrag(el,t,c);
+    }
 
     row.append(header,lane);
     stage.appendChild(row);
-  });
-
-  /* Add track button */
+  }
 
   const add = document.createElement("div");
-
   add.className = "addrow";
-
-  add.innerHTML = `
-    <button class="addtrack" aria-label="New track">
-      ${icon("plus")}
-    </button>
-  `;
-
+  add.innerHTML = `<button class="addtrack" aria-label="New track">${icon("plus")}</button>`;
   add.onclick = newTrackMenu;
-
   stage.appendChild(add);
 
   updateHead();
   updateButtons();
 }
 
-
-/* ==========================================
-   WAVEFORM
-========================================== */
-
 function drawWave(canvas,buffer,color) {
-  const width = Math.max(
-    20,
-    Math.min(
-      4096,
-      Math.ceil(
-        buffer.duration * PX_PER_SECOND
-      )
-    )
-  );
-
-  canvas.width = width;
+  const w = Math.max(20,Math.min(4096,Math.ceil(buffer.duration * PX_PER_SECOND)));
+  canvas.width = w;
   canvas.height = 96;
-
   const g = canvas.getContext("2d");
-
   if (!g) return;
-
   const data = buffer.getChannelData(0);
-
+  const step = Math.max(1,Math.floor(data.length / w));
   g.strokeStyle = color;
   g.lineWidth = 1;
   g.beginPath();
-
-  for (let x = 0; x < width; x++) {
-    let min = 0;
-    let max = 0;
-
-    const start = Math.floor(
-      x * data.length / width
-    );
-
-    const end = Math.floor(
-      (x + 1) * data.length / width
-    );
-
-    const stride = Math.max(
-      1,
-      Math.floor((end - start) / 100)
-    );
-
-    for (
-      let i = start;
-      i < end;
-      i += stride
-    ) {
-      min = Math.min(min,data[i]);
-      max = Math.max(max,data[i]);
+  for (let x = 0; x < w; x++) {
+    let low = 0, high = 0;
+    const start = x * step;
+    const end = Math.min(data.length,start + step);
+    const stride = Math.max(1,Math.floor(step / 100));
+    for (let i = start; i < end; i += stride) {
+      low = Math.min(low,data[i]);
+      high = Math.max(high,data[i]);
     }
-
-    g.moveTo(x,48 + min * 43);
-    g.lineTo(x,48 + max * 43);
+    g.moveTo(x,48 + low * 43);
+    g.lineTo(x,48 + high * 43);
   }
-
   g.stroke();
 }
 
-
-/* ==========================================
-   FIXED CENTER PLAYHEAD
-========================================== */
+function drawFade(el,c) {
+  const fi = clamp(c.fadeIn || 0,0,c.buffer.duration) / c.buffer.duration * 100;
+  const fo = clamp(c.fadeOut || 0,0,c.buffer.duration) / c.buffer.duration * 100;
+  if (!fi && !fo) return;
+  const overlay = document.createElement("div");
+  overlay.className = "fadeOverlay";
+  overlay.innerHTML = `
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"
+      style="width:100%;height:100%">
+      <polygon points="0,0 ${fi},0 0,100" fill="#0007"/>
+      <polygon points="${100-fo},0 100,0 100,100" fill="#0007"/>
+    </svg>`;
+  el.appendChild(overlay);
+}
 
 function syncRuler() {
-  const scroll = $("timeline").scrollLeft;
-
   $("ruler").style.transform =
-    `translate3d(${timelineLead - scroll}px,0,0)`;
+    `translate3d(${timelineLead - $("timeline").scrollLeft}px,0,0)`;
 }
 
 function updateHead() {
-  const p = clampTime(current());
-
+  const p = current();
   $("time").textContent = fmt(p);
-
   if (tab !== "tracks") return;
-
-  const timeline = $("timeline");
-
-  const target = p * PX_PER_SECOND;
-
-  if (
-    Math.abs(timeline.scrollLeft - target) > 0.5
-  ) {
-    timeline.scrollLeft = target;
-  }
-
+  $("timeline").scrollLeft = p * PX_PER_SECOND;
   syncRuler();
 }
 
 $("timeline").onscroll = () => {
   syncRuler();
-
   if (tab !== "tracks") return;
-
-  if (!playing && !recording) {
-    position = clampTime(
-      $("timeline").scrollLeft / PX_PER_SECOND
-    );
-
+  if (!playing && !recording && !starting) {
+    position = clampTime($("timeline").scrollLeft / PX_PER_SECOND);
     $("time").textContent = fmt(position);
   }
 };
 
-$("ruler").onclick = e => {
-  const x =
-    e.clientX -
-    $("ruler").getBoundingClientRect().left;
-
+$("rulerViewport").onclick = e => {
+  const x = e.clientX - $("ruler").getBoundingClientRect().left;
   seek(snapTime(x / PX_PER_SECOND));
 };
 
 function seek(p) {
-  if (
-    recording ||
-    recordingStarting ||
-    recordingFinishing
-  ) {
-    toast("Stop recording first");
-    return;
-  }
-
+  if (recording || starting || finishing) return;
   const wasPlaying = playing;
-
-  if (wasPlaying) {
-    stopPlayback(false);
-  }
-
+  if (wasPlaying) stopPlayback();
   position = clampTime(p);
-
   updateHead();
-
-  if (
-    wasPlaying &&
-    position < MAX_SECONDS
-  ) {
-    startPlayback();
-  }
+  if (wasPlaying && position < MAX_SECONDS) startPlayback();
 }
 
 $("snapBtn").onclick = () => {
   snap = !snap;
-
   updateButtons();
-  queueDraft();
+  changed();
 };
 
+/* CLIP EDITING */
 
-/* ==========================================
-   FADE IN / FADE OUT
-========================================== */
-
-function clipGain(clip,t) {
-  const duration = clip.buffer.duration;
-
-  let gain = 1;
-
-  if (clip.fadeIn > 0) {
-    gain = Math.min(
-      gain,
-      clamp(t / clip.fadeIn,0,1)
-    );
-  }
-
-  if (clip.fadeOut > 0) {
-    gain = Math.min(
-      gain,
-      clamp(
-        (duration - t) / clip.fadeOut,
-        0,
-        1
-      )
-    );
-  }
-
-  return gain;
-}
-
-function drawFadeOverlay(el,clip) {
-  const fi = clip.fadeIn || 0;
-  const fo = clip.fadeOut || 0;
-
-  if (!fi && !fo) return;
-
-  const duration = clip.buffer.duration;
-
-  if (!duration) return;
-
-  const points = [
-    0,
-    clamp(fi,0,duration),
-    clamp(duration - fo,0,duration),
-    duration
-  ];
-
-  if (fi > 0 && fo > 0) {
-    points.push(
-      fi * duration / (fi + fo)
-    );
-  }
-
-  const svg = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "svg"
-  );
-
-  svg.classList.add("fadeOverlay");
-
-  svg.setAttribute("viewBox","0 0 100 100");
-  svg.setAttribute("preserveAspectRatio","none");
-
-  const line = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "polyline"
-  );
-
-  const coordinates = [...new Set(points)]
-    .sort((a,b) => a - b)
-    .map(t => {
-      const x = t / duration * 100;
-      const y = 100 - clipGain(clip,t) * 100;
-
-      return `${x},${y}`;
-    })
-    .join(" ");
-
-  line.setAttribute("points",coordinates);
-  line.setAttribute("fill","none");
-  line.setAttribute("stroke","white");
-  line.setAttribute("stroke-width","1.5");
-  line.setAttribute(
-    "vector-effect",
-    "non-scaling-stroke"
-  );
-
-  svg.appendChild(line);
-  el.appendChild(svg);
-}
-
-function applyEnvelope(
-  param,
-  clip,
-  offset,
-  when,
-  length
-) {
-  param.setValueAtTime(
-    clipGain(clip,offset),
-    when
-  );
-
-  const duration = clip.buffer.duration;
-
-  const points = [
-    clip.fadeIn || 0,
-    duration - (clip.fadeOut || 0)
-  ];
-
-  if (
-    clip.fadeIn > 0 &&
-    clip.fadeOut > 0
-  ) {
-    points.push(
-      clip.fadeIn * duration /
-      (clip.fadeIn + clip.fadeOut)
-    );
-  }
-
-  points
-    .filter(t =>
-      t > offset &&
-      t < offset + length
-    )
-    .sort((a,b) => a - b)
-    .forEach(t => {
-      param.linearRampToValueAtTime(
-        clipGain(clip,t),
-        when + t - offset
-      );
-    });
-
-  param.linearRampToValueAtTime(
-    clipGain(clip,offset + length),
-    when + length
-  );
-}
-
-
-/* ==========================================
-   AUDIO BUFFER SLICE
-========================================== */
-
-function sliceBuffer(
-  buffer,
-  startFrame,
-  endFrame,
-  fadeClip = null
-) {
-  const length = endFrame - startFrame;
-
-  if (length <= 0) return null;
-
-  const result = audio().createBuffer(
-    buffer.numberOfChannels,
-    length,
-    buffer.sampleRate
-  );
-
-  for (
-    let ch = 0;
-    ch < buffer.numberOfChannels;
-    ch++
-  ) {
-    const input = buffer.getChannelData(ch);
-    const output = result.getChannelData(ch);
-
-    if (!fadeClip) {
-      output.set(
-        input.subarray(startFrame,endFrame)
-      );
-
-      continue;
-    }
-
-    for (let i = 0; i < length; i++) {
-      const originalFrame = startFrame + i;
-
-      const gain = clipGain(
-        fadeClip,
-        originalFrame / buffer.sampleRate
-      );
-
-      output[i] =
-        input[originalFrame] * gain;
-    }
-  }
-
-  return result;
-}
-
-function trimBuffer(buffer,maxDuration) {
-  const length = Math.min(
-    buffer.length,
-    Math.floor(
-      maxDuration * buffer.sampleRate
-    )
-  );
-
-  if (length <= 0) return null;
-
-  if (length === buffer.length) {
-    return buffer;
-  }
-
-  return sliceBuffer(
-    buffer,
-    0,
-    length
-  );
-}
-
-
-/* ==========================================
-   DOUBLE TAP SPLIT
-   Exact position on the audio clip
-========================================== */
-
-function splitClip(track,clip,absoluteTime) {
-  if (playing || busy()) {
-    toast("Stop transport first");
-    return;
-  }
-
-  const buffer = clip.buffer;
-
-  const frame = Math.round(
-    (absoluteTime - clip.start) *
-    buffer.sampleRate
-  );
-
-  if (
-    !Number.isFinite(frame) ||
-    frame <= 0 ||
-    frame >= buffer.length
-  ) {
-    toast("Double tap inside the clip");
-    return;
-  }
-
-  /*
-    Preserve the existing fade sound
-    when splitting a faded clip.
-  */
-
-  const fadeClip =
-    clip.fadeIn || clip.fadeOut
-      ? clip
-      : null;
-
-  const left = sliceBuffer(
-    buffer,
-    0,
-    frame,
-    fadeClip
-  );
-
-  const right = sliceBuffer(
-    buffer,
-    frame,
-    buffer.length,
-    fadeClip
-  );
-
-  if (!left || !right) return;
-
-  const first = {
-    id:uid(),
-
-    name:clip.name + " A",
-
-    start:clip.start,
-
-    buffer:left,
-    blob:wavBlob(left),
-
-    fadeIn:0,
-    fadeOut:0
-  };
-
-  const second = {
-    id:uid(),
-
-    name:clip.name + " B",
-
-    start:clip.start + left.duration,
-
-    buffer:right,
-    blob:wavBlob(right),
-
-    fadeIn:0,
-    fadeOut:0
-  };
-
-  lastUndo = {
-    kind:"split",
-    track,
-    original:clip,
-    parts:[first.id,second.id]
-  };
-
-  track.clips = track.clips.flatMap(c =>
-    c.id === clip.id
-      ? [first,second]
-      : [c]
-  );
-
-  selected = track.id;
-  selectedClip = second.id;
-
-  closeSheet();
-
-  render();
-  queueDraft();
-
-  toast("Clip split");
-}
-
-
-/* ==========================================
-   SINGLE TAP / DOUBLE TAP / DRAG
-   Single tap = Fade menu
-   Double tap = Split at tapped position
-========================================== */
-
-function attachDrag(el,track,clip) {
+function attachDrag(el,t,c) {
   let down = null;
   let lastTap = null;
-  let tapTimer = null;
-
-  const DOUBLE_TAP_MS = 300;
-  const TAP_DISTANCE = 22;
-
-  function getTapTime(clientX) {
-    const rect = el.getBoundingClientRect();
-
-    const localX = clamp(
-      clientX - rect.left,
-      0,
-      rect.width
-    );
-
-    return clip.start + clamp(
-      localX / PX_PER_SECOND,
-      0,
-      clip.buffer.duration
-    );
-  }
+  let timer = null;
 
   el.onpointerdown = e => {
-    if (
-      playing ||
-      busy() ||
-      e.button !== 0
-    ) return;
-
+    if (playing || busy() || e.button !== 0) return;
     e.stopPropagation();
-
-    down = {
-      x:e.clientX,
-      y:e.clientY,
-      start:clip.start,
-      moved:false,
-      pointerId:e.pointerId
-    };
-
+    down = {x:e.clientX,y:e.clientY,start:c.start,moved:false};
     el.setPointerCapture(e.pointerId);
   };
 
   el.onpointermove = e => {
     if (!down) return;
-
     const dx = e.clientX - down.x;
-    const dy = e.clientY - down.y;
-
-    if (
-      Math.abs(dx) > 5 ||
-      Math.abs(dy) > 8
-    ) {
+    if (Math.abs(dx) > 5 || Math.abs(e.clientY - down.y) > 8) {
       down.moved = true;
-
-      clearTimeout(tapTimer);
+      clearTimeout(timer);
       lastTap = null;
     }
-
     if (!down.moved) return;
-
-    const next = Math.min(
-      clipMaxStart(clip.buffer),
-
-      snapTime(
-        down.start + dx / PX_PER_SECOND
-      )
-    );
-
-    el.style.left =
-      timelineLead +
-      next * PX_PER_SECOND +
-      "px";
+    const p = clamp(snapTime(down.start + dx / PX_PER_SECOND),
+      0,MAX_SECONDS - c.buffer.duration);
+    el.style.left = timelineLead + p * PX_PER_SECOND + "px";
   };
 
   el.onpointerup = e => {
     if (!down) return;
-
-    const old = down;
+    const d = down;
     down = null;
+    selected = t.id;
+    selectedClip = c.id;
 
-    selected = track.id;
-    selectedClip = clip.id;
-
-    if (old.moved) {
-      clearTimeout(tapTimer);
-      lastTap = null;
-
-      lastUndo = {
-        kind:"move",
-        clip,
-        old:clip.start
-      };
-
-      clip.start = Math.min(
-        clipMaxStart(clip.buffer),
-
-        snapTime(
-          old.start +
-          (e.clientX - old.x) / PX_PER_SECOND
-        )
-      );
-
+    if (d.moved) {
+      clearTimeout(timer);
+      c.start = clamp(snapTime(d.start + (e.clientX - d.x) / PX_PER_SECOND),
+        0,MAX_SECONDS - c.buffer.duration);
+      changed();
       render();
-      queueDraft();
-
       return;
     }
 
+    const rect = el.getBoundingClientRect();
+    const at = c.start + clamp(
+      (e.clientX - rect.left) / PX_PER_SECOND,0,c.buffer.duration
+    );
     const now = performance.now();
-    const tapTime = getTapTime(e.clientX);
 
-    const isDoubleTap =
-      lastTap &&
-      now - lastTap.when <= DOUBLE_TAP_MS &&
-      Math.abs(e.clientX - lastTap.x) <= TAP_DISTANCE &&
-      Math.abs(e.clientY - lastTap.y) <= TAP_DISTANCE;
-
-    if (isDoubleTap) {
-      clearTimeout(tapTimer);
+    if (lastTap && now - lastTap.when < 300 &&
+        Math.abs(e.clientX - lastTap.x) < 24) {
+      clearTimeout(timer);
       lastTap = null;
-
-      /*
-        No beat snapping here.
-        Split exactly where the second tap occurs.
-      */
-
-      splitClip(
-        track,
-        clip,
-        tapTime
-      );
-
+      splitClip(t,c,at);
       return;
     }
 
-    lastTap = {
-      when:now,
-      x:e.clientX,
-      y:e.clientY
-    };
-
-    clearTimeout(tapTimer);
-
-    /*
-      Delay the single-tap menu briefly
-      so a double tap can be recognized.
-    */
-
-    tapTimer = setTimeout(() => {
+    lastTap = {when:now,x:e.clientX};
+    clearTimeout(timer);
+    timer = setTimeout(() => {
       lastTap = null;
-
-      if (!el.isConnected) return;
-      if (playing || busy()) return;
-
-      document.querySelectorAll(".clip.selected")
-        .forEach(c => c.classList.remove("selected"));
-
-      el.classList.add("selected");
-
-      clipMenu(track,clip);
-
-    },DOUBLE_TAP_MS);
+      if (el.isConnected && !playing && !busy()) {
+        document.querySelectorAll(".clip.selected").forEach(x => x.classList.remove("selected"));
+        el.classList.add("selected");
+        clipMenu(t,c);
+      }
+    },300);
   };
 
   el.onpointercancel = () => {
     down = null;
     lastTap = null;
-
-    clearTimeout(tapTimer);
-
+    clearTimeout(timer);
     render();
   };
-
-  /*
-    Prevent the browser's default
-    double-click action on clips.
-  */
 
   el.ondblclick = e => {
     e.preventDefault();
@@ -2592,1706 +1755,377 @@ function attachDrag(el,track,clip) {
   };
 }
 
-
-/* ==========================================
-   CLIP MENU
-   Single tap opens Fade In / Fade Out
-========================================== */
-
-function clipMenu(track,clip) {
-  openSheet(
-    "Clip Edit",
-
-    `
-      <p class="muted" id="clipInfo"></p>
-
-      <label>Fade In (seconds)</label>
-
-      <input
-        type="number"
-        min="0"
-        step=".01"
-        id="clipFadeIn"
-        value="${clip.fadeIn || 0}"
-      >
-
-      <label>Fade Out (seconds)</label>
-
-      <input
-        type="number"
-        min="0"
-        step=".01"
-        id="clipFadeOut"
-        value="${clip.fadeOut || 0}"
-      >
-
-      <label>Start time in seconds</label>
-
-      <input
-        type="number"
-        min="0"
-        max="${clipMaxStart(clip.buffer)}"
-        step=".01"
-        id="clipStart"
-        value="${clip.start.toFixed(2)}"
-      >
-
-      <button class="primary" id="applyClip">
-        Apply Changes
-      </button>
-
-      <p class="muted" style="margin-top:12px">
-        Double tap anywhere inside a clip
-        to split at that exact position.
-      </p>
-
-      <button class="option danger" id="removeClip">
-        Delete Clip
-      </button>
-    `
-  );
-
-  $("clipInfo").textContent =
-    clip.name + " · " +
-    fmt(clip.buffer.duration);
-
-  $("applyClip").onclick = () => {
-    if (playing || busy()) {
-      toast("Stop transport first");
-      return;
-    }
-
-    lastUndo = {
-      kind:"edit",
-      clip,
-
-      old:{
-        start:clip.start,
-        fadeIn:clip.fadeIn || 0,
-        fadeOut:clip.fadeOut || 0
-      }
-    };
-
-    clip.start = clamp(
-      $("clipStart").value,
-      0,
-      clipMaxStart(clip.buffer)
-    );
-
-    clip.fadeIn = clamp(
-      $("clipFadeIn").value,
-      0,
-      clip.buffer.duration
-    );
-
-    clip.fadeOut = clamp(
-      $("clipFadeOut").value,
-      0,
-      clip.buffer.duration
-    );
-
-    closeSheet();
-
-    render();
-    queueDraft();
-
-    toast("Fade settings saved");
-  };
-
-  $("removeClip").onclick = () => {
-    if (busy()) {
-      toast("Finish current action first");
-      return;
-    }
-
-    if (!confirm("Delete this clip?")) return;
-
-    stopPlayback(false);
-
-    track.clips = track.clips.filter(
-      c => c.id !== clip.id
-    );
-
-    lastUndo = null;
-    selectedClip = null;
-
-    closeSheet();
-
-    render();
-    queueDraft();
-  };
+function sliceBuffer(buffer,from,to) {
+  const sr = buffer.sampleRate;
+  const a = Math.max(0,Math.floor(from * sr));
+  const b = Math.min(buffer.length,Math.floor(to * sr));
+  if (b <= a) return null;
+  const out = audio().createBuffer(buffer.numberOfChannels,b-a,sr);
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    out.copyToChannel(buffer.getChannelData(ch).subarray(a,b),ch);
+  }
+  return out;
 }
 
+function splitClip(t,c,at) {
+  if (playing || busy()) return;
+  const local = at - c.start;
+  const duration = c.buffer.duration;
+  if (local < 0.01 || local > duration - 0.01) return;
 
-/* ==========================================
-   UNDO
-========================================== */
+  const left = sliceBuffer(c.buffer,0,local);
+  const right = sliceBuffer(c.buffer,local,duration);
+  if (!left || !right) return;
 
-$("undoBtn").onclick = () => {
-  if (
-    !lastUndo ||
-    playing ||
-    busy()
-  ) return;
-
-  const undo = lastUndo;
-
-  if (undo.kind === "move") {
-    undo.clip.start = undo.old;
-  }
-
-  if (undo.kind === "edit") {
-    Object.assign(
-      undo.clip,
-      undo.old
-    );
-  }
-
-  if (undo.kind === "split") {
-    undo.track.clips =
-      undo.track.clips.flatMap(c => {
-        if (c.id === undo.parts[0]) {
-          return [undo.original];
-        }
-
-        if (undo.parts.includes(c.id)) {
-          return [];
-        }
-
-        return [c];
-      });
-  }
-
-  lastUndo = null;
-  selectedClip = null;
-
+  const a = {
+    ...c,id:uid(),name:c.name + " L",
+    buffer:left,blob:wavBlob(left),
+    fadeIn:Math.min(c.fadeIn || 0,left.duration),
+    fadeOut:0
+  };
+  const b = {
+    ...c,id:uid(),name:c.name + " R",
+    start:c.start + left.duration,
+    buffer:right,blob:wavBlob(right),
+    fadeIn:0,fadeOut:Math.min(c.fadeOut || 0,right.duration)
+  };
+  t.clips = t.clips.flatMap(x => x.id === c.id ? [a,b] : [x]);
+  selectedClip = b.id;
+  changed();
   render();
-  queueDraft();
-
-  toast("Edit undone");
-};
-
-
-/* ==========================================
-   BUTTON STATES
-========================================== */
-
-function updateButtons() {
-  $("playBtn").innerHTML =
-    icon(playing ? "stop" : "play");
-
-  $("playBtn").setAttribute(
-    "aria-label",
-    playing ? "Stop" : "Play"
-  );
-
-  $("recordBtn").classList.toggle(
-    "recording",
-    recording
-  );
-
-  $("metroBtn").classList.toggle(
-    "on",
-    metro
-  );
-
-  $("monitorBtn").classList.toggle(
-    "on",
-    monitoring
-  );
-
-  $("snapBtn").textContent =
-    "Snap " + (snap ? "ON" : "OFF");
-
-  $("snapBtn").classList.toggle(
-    "on",
-    snap
-  );
-
-  $("undoBtn").disabled =
-    !lastUndo || playing || busy();
+  toast("Clip split");
 }
 
+function clipMenu(t,c) {
+  openSheet("Clip Edit", `
+    <p class="muted" id="clipInfo"></p>
+    <label>Fade In (seconds)</label>
+    <input id="clipFadeIn" type="number" min="0" step=".01" value="${c.fadeIn || 0}">
+    <label>Fade Out (seconds)</label>
+    <input id="clipFadeOut" type="number" min="0" step=".01" value="${c.fadeOut || 0}">
+    <label>Start time (seconds)</label>
+    <input id="clipStart" type="number" min="0" step=".01" value="${c.start.toFixed(2)}">
+    <button class="primary" id="applyClip">Apply Changes</button>
+    <p class="muted">Double tap a clip to split at that position.</p>
+    <button class="option danger" id="removeClip">Delete Clip</button>
+  `);
+  $("clipInfo").textContent = c.name + " · " + fmt(c.buffer.duration);
+  $("applyClip").onclick = () => {
+    if (playing || busy()) return;
+    c.start = clamp($("clipStart").value,0,MAX_SECONDS - c.buffer.duration);
+    c.fadeIn = clamp($("clipFadeIn").value,0,c.buffer.duration);
+    c.fadeOut = clamp($("clipFadeOut").value,0,c.buffer.duration - c.fadeIn);
+    closeSheet();
+    changed();
+    render();
+    toast("Clip updated");
+  };
+  $("removeClip").onclick = () => {
+    if (busy() || !confirm("Delete this clip?")) return;
+    stopPlayback();
+    t.clips = t.clips.filter(x => x.id !== c.id);
+    selectedClip = null;
+    closeSheet();
+    changed();
+    render();
+  };
+}
 
-/* ==========================================
-   MULTITRACK AUDIO ENGINE
-========================================== */
+/* AUDIO ENGINE */
 
-function trackGain(track) {
-  const anySolo = tracks.some(t => t.solo);
-
-  if (track.mute) return 0;
-  if (anySolo && !track.solo) return 0;
-
-  return (
-    track.volume *
-    Math.pow(10,track.gain / 20)
-  );
+function trackGain(t) {
+  if (t.mute || (tracks.some(x => x.solo) && !t.solo)) return 0;
+  return t.volume * Math.pow(10,t.gain / 20);
 }
 
 function updateAudio() {
   if (!ctx) return;
+  for (const s of sources) {
+    s.gain.gain.setTargetAtTime(trackGain(s.track),ctx.currentTime,0.015);
+    s.filter.gain.setTargetAtTime(s.track.tone,ctx.currentTime,0.015);
+  }
+}
 
-  sources.forEach(s => {
-    s.gain.gain.setTargetAtTime(
-      trackGain(s.track),
-      ctx.currentTime,
-      0.015
-    );
+function fadeValue(c,t) {
+  const fi = c.fadeIn || 0;
+  const fo = c.fadeOut || 0;
+  const dur = c.buffer.duration;
+  return Math.max(0,Math.min(
+    1, fi > 0 ? t / fi : 1,
+    fo > 0 ? (dur - t) / fo : 1
+  ));
+}
 
-    s.filter.gain.setTargetAtTime(
-      s.track.tone,
-      ctx.currentTime,
-      0.015
-    );
-  });
+function scheduleFade(param,c,when,offset,duration) {
+  param.setValueAtTime(fadeValue(c,offset),when);
+  const end = offset + duration;
+  const points = [
+    c.fadeIn || 0,
+    c.buffer.duration - (c.fadeOut || 0),
+    end
+  ].filter(x => x > offset && x <= end).sort((a,b) => a-b);
+  for (const p of points) {
+    param.linearRampToValueAtTime(fadeValue(c,p),when + p - offset);
+  }
 }
 
 async function startPlayback() {
-  if (playing || playbackStarting) return;
-
-  if (position >= MAX_SECONDS) {
-    if (recording) return;
-
-    position = 0;
-  }
-
-  if (!clipCount() && !recording && !metro) {
+  if (playing) return;
+  if (position >= MAX_SECONDS) position = 0;
+  if (!allDuration() && !recording && !metro) {
     toast("Add or record audio first");
     return;
   }
-
-  playbackStarting = true;
-
   try {
     const c = await ready();
-
-    if (
-      position >= allDuration() &&
-      !recording &&
-      !metro &&
-      allDuration() > 0
-    ) {
-      position = 0;
-    }
-
+    if (playing) return;
+    if (!recording && !metro && position >= allDuration()) position = 0;
     playing = true;
-
     startPosition = position;
-    playStart = c.currentTime + 0.045;
-
+    playStart = c.currentTime + 0.04;
     sources = [];
 
-    tracks.forEach(track => {
-      track.clips.forEach(clip => {
-        const offset = Math.max(
-          0,
-          position - clip.start
-        );
-
+    for (const t of tracks) {
+      for (const clip of t.clips) {
+        const offset = Math.max(0,position - clip.start);
         const duration = Math.min(
           clip.buffer.duration - offset,
-
-          MAX_SECONDS - Math.max(
-            position,
-            clip.start
-          )
+          MAX_SECONDS - Math.max(position,clip.start)
         );
-
-        if (duration <= 0) return;
+        if (duration <= 0) continue;
 
         const src = c.createBufferSource();
-        const gain = c.createGain();
         const fade = c.createGain();
-
-        const filter =
-          c.createBiquadFilter();
+        const filter = c.createBiquadFilter();
+        const gain = c.createGain();
 
         src.buffer = clip.buffer;
-
-        gain.gain.value =
-          trackGain(track);
-
         filter.type = "highshelf";
         filter.frequency.value = 3000;
-
-        filter.gain.value =
-          track.tone;
+        filter.gain.value = t.tone;
+        gain.gain.value = trackGain(t);
 
         src.connect(fade);
         fade.connect(filter);
         filter.connect(gain);
         gain.connect(c.destination);
 
-        const when =
-          playStart +
-          Math.max(0,clip.start - position);
-
-        applyEnvelope(
-          fade.gain,
-          clip,
-          offset,
-          when,
-          duration
-        );
-
-        src.start(
-          when,
-          offset,
-          duration
-        );
-
-        sources.push({
-          src,
-          gain,
-          fade,
-          filter,
-          track
-        });
-      });
-    });
+        const when = playStart + Math.max(0,clip.start - position);
+        scheduleFade(fade.gain,clip,when,offset,duration);
+        src.start(when,offset,duration);
+        sources.push({src,fade,filter,gain,track:t});
+      }
+    }
 
     if (metro) startMetro();
-
     updateButtons();
-
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
-
   } catch (err) {
-    stopPlayback(false);
-
-    toast(
-      err.message || "Playback failed"
-    );
-
-  } finally {
-    playbackStarting = false;
+    stopPlayback();
+    toast(err.message || "Playback failed");
   }
 }
 
 function stopPlayback(reset = false) {
-  if (playing) {
-    position = current();
-  }
-
+  if (playing) position = current();
   playing = false;
 
-  sources.forEach(s => {
-    try {
-      s.src.stop();
-    } catch {}
-
-    try {
-      s.src.disconnect();
-      s.fade.disconnect();
-      s.filter.disconnect();
-      s.gain.disconnect();
-    } catch {}
-  });
-
-  sources = [];
-
-  stopMetro();
-
-  cancelAnimationFrame(raf);
-
-  if (reset) {
-    position = 0;
+  for (const s of sources) {
+    try { s.src.stop(); } catch {}
+    for (const node of [s.src,s.fade,s.filter,s.gain]) {
+      try { node.disconnect(); } catch {}
+    }
   }
-
+  sources = [];
+  stopMetro();
+  cancelAnimationFrame(raf);
+  if (reset) position = 0;
   updateHead();
   updateButtons();
 }
 
-
-/* ==========================================
-   SMOOTH PLAYBACK
-========================================== */
-
 function tick() {
   if (!playing) return;
-
   const p = current();
 
   if (p >= MAX_SECONDS) {
-    if (recording) {
-      stopRecord();
-    } else {
-      stopPlayback(false);
-    }
-
+    if (recording) stopRecord();
+    else stopPlayback();
     position = MAX_SECONDS;
-
     updateHead();
-
     toast("15 minute limit reached");
-
     return;
   }
 
-  if (
-    p > allDuration() + 0.1 &&
-    !recording &&
-    !metro
-  ) {
+  if (!recording && !metro && p > allDuration() + 0.08) {
     stopPlayback(true);
     return;
   }
 
   updateHead();
-
   raf = requestAnimationFrame(tick);
 }
 
-async function togglePlay() {
-  if (busy()) {
-    toast("Finish recording or saving first");
-    return;
-  }
-
-  if (playing) {
-    stopPlayback(false);
-  } else {
-    await startPlayback();
-  }
-}
-
-$("playBtn").onclick = togglePlay;
+$("playBtn").onclick = async () => {
+  if (busy()) return;
+  if (playing) stopPlayback();
+  else await startPlayback();
+};
 
 $("startBtn").onclick = () => {
   if (busy()) return;
-
   stopPlayback(true);
-
-  position = 0;
-  $("timeline").scrollLeft = 0;
-
-  updateHead();
 };
 
+function updateButtons() {
+  $("playBtn").innerHTML = icon(playing ? "stop" : "play");
+  $("recordBtn").classList.toggle("recording",recording);
+  $("metroBtn").classList.toggle("on",metro);
+  $("monitorBtn").classList.toggle("on",monitoring);
+  $("snapBtn").textContent = "Snap " + (snap ? "ON":"OFF");
+  $("snapBtn").classList.toggle("on",snap);
+  updateHistoryButtons();
+}
 
-/* ==========================================
-   METRONOME
-========================================== */
+/* METRONOME */
 
 function clickSound(when,accent) {
   const c = audio();
-
-  const oscillator =
-    c.createOscillator();
-
-  const gain =
-    c.createGain();
-
-  oscillator.frequency.value =
-    accent ? 1400 : 950;
-
-  gain.gain.setValueAtTime(
-    0,
-    when
-  );
-
-  gain.gain.linearRampToValueAtTime(
-    0.12,
-    when + 0.002
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    0.001,
-    when + 0.045
-  );
-
-  oscillator.connect(gain);
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.frequency.value = accent ? 1400 : 950;
+  gain.gain.setValueAtTime(0,when);
+  gain.gain.linearRampToValueAtTime(0.1,when + 0.002);
+  gain.gain.exponentialRampToValueAtTime(0.001,when + 0.045);
+  osc.connect(gain);
   gain.connect(c.destination);
-
-  oscillator.start(when);
-  oscillator.stop(when + 0.05);
-
-  metroSources.push(oscillator);
-
-  oscillator.onended = () => {
-    oscillator.disconnect();
+  osc.start(when);
+  osc.stop(when + 0.05);
+  metroSources.push(osc);
+  osc.onended = () => {
+    osc.disconnect();
     gain.disconnect();
-
-    metroSources = metroSources.filter(
-      x => x !== oscillator
-    );
+    metroSources = metroSources.filter(x => x !== osc);
   };
 }
 
 function stopMetro() {
   clearInterval(metroTimer);
   metroTimer = null;
-
-  metroSources.forEach(o => {
-    try {
-      o.stop();
-    } catch {}
-  });
-
+  for (const o of metroSources) {
+    try { o.stop(); } catch {}
+  }
   metroSources = [];
 }
 
 function startMetro() {
   stopMetro();
-
   if (!playing || !metro) return;
-
   const c = audio();
-  const p = current();
+  let n = Math.ceil(current() / beat());
+  let next = playStart + n * beat() - startPosition;
 
-  clickCount = Math.ceil(p / beat());
-
-  nextClick =
-    Math.max(
-      playStart,
-      c.currentTime + 0.01
-    ) +
-    Math.max(
-      0,
-      clickCount * beat() - p
-    );
-
-  function schedule() {
+  const schedule = () => {
     if (!playing || !metro) return;
-
-    if (nextClick < c.currentTime) {
-      clickCount = Math.ceil(
-        current() / beat()
-      );
-
-      nextClick =
-        c.currentTime +
-        Math.max(
-          0.01,
-          clickCount * beat() - current()
-        );
+    if (next < c.currentTime) {
+      n = Math.ceil(current() / beat());
+      next = Math.max(c.currentTime + 0.01,playStart + n * beat() - startPosition);
     }
-
-    while (
-      nextClick < c.currentTime + 0.12
-    ) {
-      clickSound(
-        nextClick,
-
-        clickCount % beatsPerBar === 0
-      );
-
-      nextClick += beat();
-      clickCount++;
+    while (next < c.currentTime + 0.12) {
+      clickSound(next,n % beatsPerBar === 0);
+      next += beat();
+      n++;
     }
-  }
-
+  };
   schedule();
-
-  metroTimer = setInterval(
-    schedule,
-    25
-  );
+  metroTimer = setInterval(schedule,25);
 }
 
 $("metroBtn").onclick = async () => {
   metro = !metro;
-
   updateButtons();
-
-  if (!metro) {
-    stopMetro();
-
-  } else if (playing) {
-    startMetro();
-
-  } else {
+  if (!metro) stopMetro();
+  else if (playing) startMetro();
+  else {
     try {
       const c = await ready();
-
-      clickSound(
-        c.currentTime + 0.02,
-        true
-      );
-
+      clickSound(c.currentTime + 0.02,true);
     } catch {
       metro = false;
       updateButtons();
     }
   }
-
-  toast(
-    "Metronome " + (metro ? "ON" : "OFF")
-  );
 };
 
-
-/* ==========================================
-   AUTO BPM DETECTION
-========================================== */
-
-function detectBPM(buffer) {
-  if (!buffer || buffer.duration < 4) {
-    return null;
-  }
-
-  const data = buffer.getChannelData(0);
-  const sr = buffer.sampleRate;
-
-  const length = Math.min(
-    data.length,
-    Math.floor(sr * 60)
-  );
-
-  const hop = Math.max(
-    1,
-    Math.round(sr * 0.01)
-  );
-
-  const frameRate = sr / hop;
-
-  const frames = Math.floor(
-    length / hop
-  );
-
-  if (frames < 300) return null;
-
-  const energy =
-    new Float32Array(frames);
-
-  const onset =
-    new Float32Array(frames);
-
-  for (let f = 0; f < frames; f++) {
-    const start = f * hop;
-    const end = start + hop;
-
-    let sum = 0;
-    let count = 0;
-
-    for (
-      let i = start;
-      i < end;
-      i += 4
-    ) {
-      const x = data[i];
-
-      sum += x * x;
-      count++;
-    }
-
-    energy[f] = Math.sqrt(
-      sum / Math.max(1,count)
-    );
-  }
-
-  let mean = 0;
-  let peak = 0;
-
-  for (let i = 1; i < frames; i++) {
-    onset[i] = Math.max(
-      0,
-      energy[i] - energy[i - 1]
-    );
-
-    mean += onset[i];
-
-    peak = Math.max(
-      peak,
-      onset[i]
-    );
-  }
-
-  if (peak < 0.0001) return null;
-
-  mean /= frames;
-
-  let power = 0;
-
-  for (let i = 0; i < frames; i++) {
-    onset[i] = Math.max(
-      0,
-      onset[i] - mean
-    );
-
-    power += onset[i] * onset[i];
-  }
-
-  if (power < 1e-8) return null;
-
-  const minLag = Math.max(
-    1,
-    Math.floor(frameRate * 60 / 240)
-  );
-
-  const maxLag = Math.ceil(
-    frameRate * 60 / 40
-  );
-
-  const scores =
-    new Float32Array(maxLag + 1);
-
-  let bestScore = 0;
-  let bestLag = 0;
-
-  for (
-    let lag = minLag;
-    lag <= maxLag;
-    lag++
-  ) {
-    let correlation = 0;
-
-    for (
-      let i = lag;
-      i < frames;
-      i++
-    ) {
-      correlation +=
-        onset[i] * onset[i - lag];
-    }
-
-    scores[lag] =
-      correlation / power;
-
-    const tempo =
-      60 * frameRate / lag;
-
-    const preference = Math.exp(
-      -0.5 *
-      Math.pow(
-        Math.log2(tempo / 120) / 0.8,
-        2
-      )
-    );
-
-    const score =
-      scores[lag] *
-      (0.85 + 0.15 * preference);
-
-    if (score > bestScore) {
-      bestScore = score;
-      bestLag = lag;
-    }
-  }
-
-  if (
-    !bestLag ||
-    bestScore < 0.08
-  ) {
-    return null;
-  }
-
-  let refined = bestLag;
-
-  if (
-    bestLag > minLag &&
-    bestLag < maxLag
-  ) {
-    const a = scores[bestLag - 1];
-    const b = scores[bestLag];
-    const c = scores[bestLag + 1];
-
-    const denominator =
-      a - 2 * b + c;
-
-    if (
-      Math.abs(denominator) > 1e-9
-    ) {
-      refined += clamp(
-        0.5 * (a - c) / denominator,
-        -0.5,
-        0.5
-      );
-    }
-  }
-
-  return clamp(
-    Math.round(
-      60 * frameRate / refined
-    ),
-    40,
-    240
-  );
-}
-
-function applyAutoBPM(buffer) {
-  const detected =
-    detectBPM(buffer);
-
-  if (detected === null) {
-    toast(
-      "BPM unclear. Set tempo manually."
-    );
-
-    return false;
-  }
-
-  bpm = detected;
-
-  if (playing && metro) {
-    startMetro();
-  }
-
-  render();
-  queueDraft();
-
-  toast("Auto BPM: " + bpm);
-
-  return true;
-}
-
-function detectProjectBPM() {
-  if (busy()) {
-    toast("Finish current action first");
-    return;
-  }
-
-  if (playing) {
-    stopPlayback(false);
-  }
-
-  const clips = tracks
-    .flatMap(t => t.clips)
-    .sort(
-      (a,b) =>
-        b.buffer.duration - a.buffer.duration
-    );
-
-  if (!clips.length) {
-    toast("Import or record audio first");
-    return;
-  }
-
-  applyAutoBPM(clips[0].buffer);
-
-  if (tab === "settings") {
-    renderSettings();
-  }
-}
-
-
-/* ==========================================
-   AUDIO IMPORT
-========================================== */
-
-function chooseFiles(target) {
-  if (busy()) {
-    toast("Finish current action first");
-    return;
-  }
-
-  fileTarget = target;
-
-  $("fileInput").value = "";
-  $("fileInput").click();
-}
-
-$("fileInput").onchange = async e => {
-  const files = [...e.target.files];
-
-  if (!files.length) return;
-
-  if (playing) {
-    stopPlayback(false);
-  }
-
-  const target = fileTarget;
-  const at = clampTime(position);
-
-  fileTarget = null;
-
-  let imported = 0;
-  let rejected = 0;
-
-  try {
-    const c = await ready();
-
-    for (
-      let i = 0;
-      i < files.length;
-      i++
-    ) {
-      const file = files[i];
-
-      try {
-        const buffer =
-          await c.decodeAudioData(
-            await file.arrayBuffer()
-          );
-
-        if (
-          at + buffer.duration > MAX_SECONDS
-        ) {
-          rejected++;
-          continue;
-        }
-
-        let track =
-          target && i === 0
-            ? trackById(target)
-            : null;
-
-        if (!track) {
-          track = makeTrack(
-            "Audio",
-
-            file.name.replace(
-              /\.[^.]+$/,
-              ""
-            )
-          );
-        }
-
-        const wasFirst =
-          clipCount() === 0;
-
-        track.clips.push({
-          id:uid(),
-
-          name:file.name,
-
-          start:at,
-
-          buffer,
-          blob:file,
-
-          fadeIn:0,
-          fadeOut:0
-        });
-
-        selected = track.id;
-        selectedClip = null;
-
-        imported++;
-
-        if (
-          wasFirst &&
-          bpm === 120
-        ) {
-          applyAutoBPM(buffer);
-        }
-
-      } catch {
-        rejected++;
-      }
-    }
-
-    render();
-    queueDraft();
-
-    if (rejected) {
-      toast(
-        imported +
-        " imported, " +
-        rejected +
-        " rejected."
-      );
-
-    } else if (imported) {
-      toast(
-        imported +
-        " audio file(s) imported"
-      );
-    }
-
-  } catch {
-    toast("Audio import failed");
-  }
-};
-
-
-/* ==========================================
-   TRACK MENU
-========================================== */
-
-function trackMenu(track) {
-  if (!track) return;
-
-  openSheet(
-    track.name,
-
-    `
-      <div class="card">
-        <h3>Track Volume</h3>
-
-        <input
-          id="trackVol"
-          type="range"
-          min="0"
-          max="2"
-          step=".01"
-          value="${track.volume}"
-        >
-
-        <div class="row">
-          <button class="pill" id="tmute">
-            Mute ${track.mute ? "ON" : "OFF"}
-          </button>
-
-          <button class="pill" id="tsolo">
-            Solo ${track.solo ? "ON" : "OFF"}
-          </button>
-        </div>
-      </div>
-
-      <button class="option" id="recTrack">
-        ${icon("mic")} Record on this track
-      </button>
-
-      <button class="option" id="impTrack">
-        ${icon("file")} Import audio
-      </button>
-
-      <button class="option" id="fxTrack">
-        ${icon("mix")} Track effects
-      </button>
-
-      <button class="option" id="renameTrack">
-        Rename track
-      </button>
-
-      <button class="option danger" id="deleteTrack">
-        Delete track
-      </button>
-    `
-  );
-
-  $("trackVol").oninput = e => {
-    track.volume = +e.target.value;
-
-    updateAudio();
-    queueDraft();
-  };
-
-  $("tmute").onclick = () => {
-    track.mute = !track.mute;
-
-    updateAudio();
-    render();
-    queueDraft();
-
-    trackMenu(track);
-  };
-
-  $("tsolo").onclick = () => {
-    track.solo = !track.solo;
-
-    updateAudio();
-    render();
-    queueDraft();
-
-    trackMenu(track);
-  };
-
-  $("recTrack").onclick = () => {
-    selected = track.id;
-
-    closeSheet();
-    startRecord();
-  };
-
-  $("impTrack").onclick = () => {
-    closeSheet();
-    chooseFiles(track.id);
-  };
-
-  $("fxTrack").onclick = () => {
-    selected = track.id;
-    trackFX();
-  };
-
-  $("renameTrack").onclick = () => {
-    const name = prompt(
-      "Track name",
-      track.name
-    );
-
-    if (name?.trim()) {
-      track.name = name.trim();
-
-      render();
-      queueDraft();
-    }
-
-    closeSheet();
-  };
-
-  $("deleteTrack").onclick = () => {
-    if (busy()) {
-      toast("Finish current action first");
-      return;
-    }
-
-    if (
-      !confirm(
-        "Delete this track and its audio?"
-      )
-    ) return;
-
-    stopPlayback(false);
-
-    tracks = tracks.filter(
-      t => t.id !== track.id
-    );
-
-    selected =
-      tracks[0]?.id || null;
-
-    selectedClip = null;
-    lastUndo = null;
-
-    closeSheet();
-
-    render();
-    queueDraft();
-  };
-}
-
-
-/* ==========================================
-   MICROPHONE
-========================================== */
+/* MICROPHONE AND MONITORING */
 
 async function micStream() {
-  if (
-    !navigator.mediaDevices?.getUserMedia
-  ) {
-    throw new Error(
-      "Microphone requires HTTPS or localhost"
-    );
+  if (stream?.active && stream.getAudioTracks().some(t => t.readyState === "live")) {
+    return stream;
   }
-
-  if (stream?.active) return stream;
-
-  stream =
-    await navigator.mediaDevices.getUserMedia({
-      audio:{
-        echoCancellation:false,
-        noiseSuppression:false,
-        autoGainControl:false
-      }
-    });
-
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error("Microphone requires HTTPS or localhost");
+  }
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio:{
+      echoCancellation:false,
+      noiseSuppression:false,
+      autoGainControl:false
+    }
+  });
+  const local = stream;
+  local.getAudioTracks().forEach(t => {
+    t.onended = () => {
+      if (stream !== local) return;
+      if (recording) stopRecord();
+      stopMonitoring();
+      toast("Microphone disconnected");
+    };
+  });
   return stream;
-}
-
-function releaseMic() {
-  if (monitorNode) {
-    try {
-      monitorNode.disconnect();
-    } catch {}
-
-    monitorNode = null;
-  }
-
-  if (monitorGain) {
-    try {
-      monitorGain.disconnect();
-    } catch {}
-
-    monitorGain = null;
-  }
-
-  stream?.getTracks().forEach(
-    t => t.stop()
-  );
-
-  stream = null;
-}
-
-
-/* ==========================================
-   RECORDING
-========================================== */
-
-async function startRecord() {
-  if (busy()) return;
-
-  if (position >= MAX_SECONDS) {
-    toast("15 minute limit reached");
-    return;
-  }
-
-  if (!window.MediaRecorder) {
-    toast("Recording unavailable");
-    return;
-  }
-
-  recordingStarting = true;
-
-  try {
-    const c = await ready();
-    const input = await micStream();
-
-    if (playing) {
-      stopPlayback(false);
-    }
-
-    const targetTrack =
-      activeTrack() ||
-      makeTrack("Voice/Audio");
-
-    const targetStart =
-      clampTime(position);
-
-    const mimeTypes = [
-      "audio/webm;codecs=opus",
-      "audio/mp4",
-      "audio/webm",
-      "audio/ogg;codecs=opus"
-    ];
-
-    const mime = mimeTypes.find(
-      type => MediaRecorder.isTypeSupported(type)
-    );
-
-    recorder = mime
-      ? new MediaRecorder(
-          input,
-          {mimeType:mime}
-        )
-      : new MediaRecorder(input);
-
-    const localRecorder = recorder;
-    const chunks = [];
-
-    localRecorder.ondataavailable = e => {
-      if (e.data.size) {
-        chunks.push(e.data);
-      }
-    };
-
-    localRecorder.onstop = async () => {
-      recordingFinishing = true;
-
-      clearTimeout(recordTimer);
-
-      try {
-        const blob = new Blob(
-          chunks,
-          {
-            type:localRecorder.mimeType
-          }
-        );
-
-        if (!blob.size) {
-          toast("Recording is empty");
-          return;
-        }
-
-        let buffer =
-          await c.decodeAudioData(
-            await blob.arrayBuffer()
-          );
-
-        buffer = trimBuffer(
-          buffer,
-          MAX_SECONDS - targetStart
-        );
-
-        if (!buffer) return;
-
-        const wasFirst =
-          clipCount() === 0;
-
-        targetTrack.clips.push({
-          id:uid(),
-
-          name:
-            "Recording " +
-            new Date().toLocaleTimeString(),
-
-          start:targetStart,
-
-          buffer,
-          blob:wavBlob(buffer),
-
-          fadeIn:0,
-          fadeOut:0
-        });
-
-        selected = targetTrack.id;
-        selectedClip = null;
-
-        render();
-        queueDraft();
-
-        if (
-          wasFirst &&
-          bpm === 120
-        ) {
-          applyAutoBPM(buffer);
-        }
-
-        toast("Recording added");
-
-      } catch {
-        toast(
-          "Could not decode recording"
-        );
-
-      } finally {
-        recordingFinishing = false;
-        recorder = null;
-
-        if (!monitoring) {
-          releaseMic();
-        }
-
-        updateButtons();
-      }
-    };
-
-    localRecorder.onerror = () => {
-      toast("Recording error");
-
-      if (recording) {
-        stopRecord();
-      }
-    };
-
-    recording = true;
-
-    localRecorder.start();
-
-    recordTimer = setTimeout(
-      stopRecord,
-
-      Math.max(
-        1,
-        (MAX_SECONDS - targetStart) * 1000
-      )
-    );
-
-    await startPlayback();
-
-    updateButtons();
-
-    toast("Recording");
-
-  } catch (err) {
-    recording = false;
-
-    clearTimeout(recordTimer);
-
-    stopPlayback(false);
-
-    if (!monitoring) {
-      releaseMic();
-    }
-
-    toast(
-      err.message ||
-      "Microphone permission denied"
-    );
-
-  } finally {
-    recordingStarting = false;
-  }
-}
-
-function stopRecord() {
-  if (!recording) return;
-
-  recording = false;
-  recordingFinishing = true;
-
-  clearTimeout(recordTimer);
-
-  if (
-    recorder &&
-    recorder.state !== "inactive"
-  ) {
-    recorder.stop();
-
-  } else {
-    recordingFinishing = false;
-  }
-
-  stopPlayback(false);
-
-  updateButtons();
-}
-
-$("recordBtn").onclick = () => {
-  if (recording) {
-    stopRecord();
-  } else {
-    startRecord();
-  }
-};
-
-
-/* ==========================================
-   HEADPHONE-ONLY MONITORING
-========================================== */
-
-function headphoneDevice(device) {
-  return device.kind === "audiooutput" &&
-    !!device.deviceId &&
-    device.deviceId !== "default" &&
-    device.deviceId !== "communications" &&
-    /headphones|headset|earphones|earbuds|ear buds|airpods/i
-      .test(device.label);
 }
 
 function stopMonitoring() {
   monitoring = false;
+  try { monitorNode?.disconnect(); } catch {}
+  try { monitorGain?.disconnect(); } catch {}
+  monitorNode = null;
+  monitorGain = null;
 
-  clearInterval(monitorCheckTimer);
-  monitorCheckTimer = null;
-
-  if (monitorNode) {
-    try {
-      monitorNode.disconnect();
-    } catch {}
-
-    monitorNode = null;
+  if (!recording && !starting) {
+    stream?.getTracks().forEach(t => t.stop());
+    stream = null;
   }
-
-  if (monitorGain) {
-    try {
-      monitorGain.disconnect();
-    } catch {}
-
-    monitorGain = null;
-  }
-
-  if (monitorOutput) {
-    monitorOutput.pause();
-    monitorOutput.srcObject = null;
-    monitorOutput = null;
-  }
-
-  if (monitorDestination) {
-    monitorDestination.stream.getTracks()
-      .forEach(t => t.stop());
-
-    monitorDestination = null;
-  }
-
-  monitorDeviceId = "";
-
-  if (!recording && !recordingStarting) {
-    releaseMic();
-  }
-
   updateButtons();
-}
-
-async function checkHeadphones() {
-  if (!monitoring || !monitorDeviceId) return;
-
-  try {
-    const devices =
-      await navigator.mediaDevices.enumerateDevices();
-
-    const connected = devices.some(d =>
-      d.deviceId === monitorDeviceId &&
-      headphoneDevice(d)
-    );
-
-    if (!connected) {
-      stopMonitoring();
-
-      toast(
-        "Headphones disconnected. Monitoring OFF."
-      );
-    }
-
-  } catch {
-    stopMonitoring();
-
-    toast(
-      "Audio output unavailable. Monitoring OFF."
-    );
-  }
 }
 
 async function toggleMonitor() {
   if (monitorBusy) return;
-
   if (monitoring) {
     stopMonitoring();
-
     toast("Monitoring OFF");
     return;
   }
 
-  if (
-    !navigator.mediaDevices?.enumerateDevices ||
-    typeof HTMLMediaElement.prototype.setSinkId !== "function"
-  ) {
-    toast(
-      "Headphone-only monitoring is unavailable in this browser."
-    );
-
-    return;
-  }
-
   monitorBusy = true;
-
   try {
-    await ready();
+    const c = await ready();
+    const input = await micStream();
 
-    await micStream();
+    monitorNode = c.createMediaStreamSource(input);
+    monitorGain = c.createGain();
+    monitorGain.gain.value = 0.15;
 
-    const devices =
-      await navigator.mediaDevices.enumerateDevices();
+    monitorNode.connect(monitorGain);
+    monitorGain.connect(c.destination);
 
-    const headphones =
-      devices.filter(headphoneDevice);
-
-    if (!headphones.length) {
-      stopMonitoring();
-
-      openSheet(
-        "Headphones Required",
-
-        `
-          <p class="muted">
-            Connect wired earphones or Bluetooth headphones.
-            Monitoring stays OFF until a supported
-            headphone output is available.
-          </p>
-
-          <button class="primary" id="retryMonitor">
-            Check Again
-          </button>
-        `
-      );
-
-      $("retryMonitor").onclick = () => {
-        closeSheet();
-        toggleMonitor();
-      };
-
-      return;
-    }
-
-    openSheet(
-      "Select Headphones",
-
-      `
-        <p class="muted">
-          Choose your connected headphones.
-        </p>
-
-        <select id="headphoneSelect"></select>
-
-        <button class="primary" id="startHeadphoneMonitor">
-          Enable Monitoring
-        </button>
-      `
-    );
-
-    const select =
-      $("headphoneSelect");
-
-    headphones.forEach(d => {
-      const option =
-        document.createElement("option");
-
-      option.value = d.deviceId;
-      option.textContent =
-        d.label || "Headphones";
-
-      select.appendChild(option);
-    });
-
-    $("startHeadphoneMonitor").onclick = async () => {
-      if (monitorBusy) return;
-
-      monitorBusy = true;
-
-      $("startHeadphoneMonitor").disabled = true;
-
-      try {
-        const id = select.value;
-
-        const freshDevices =
-          await navigator.mediaDevices.enumerateDevices();
-
-        if (!freshDevices.some(d =>
-          d.deviceId === id &&
-          headphoneDevice(d)
-        )) {
-          throw new Error(
-            "Headphones disconnected"
-          );
-        }
-
-        const c = await ready();
-        const input = await micStream();
-
-        /*
-          Route only to selected output.
-          No microphone connection to
-          the default speaker destination.
-        */
-
-        monitorOutput = new Audio();
-
-        await monitorOutput.setSinkId(id);
-
-        monitorDestination =
-          c.createMediaStreamDestination();
-
-        monitorNode =
-          c.createMediaStreamSource(input);
-
-        monitorGain = c.createGain();
-        monitorGain.gain.value = 0.25;
-
-        monitorNode.connect(monitorGain);
-
-        monitorGain.connect(
-          monitorDestination
-        );
-
-        monitorOutput.srcObject =
-          monitorDestination.stream;
-
-        await monitorOutput.play();
-
-        monitorDeviceId = id;
-        monitoring = true;
-
-        closeSheet();
-        updateButtons();
-
-        clearInterval(monitorCheckTimer);
-
-        monitorCheckTimer = setInterval(
-          checkHeadphones,
-          1000
-        );
-
-        await checkHeadphones();
-
-        if (monitoring) {
-          toast(
-            "Headphone monitoring ON"
-          );
-        }
-
-      } catch (err) {
-        stopMonitoring();
-
-        toast(
-          err.message ||
-          "Headphone output unavailable"
-        );
-
-      } finally {
-        monitorBusy = false;
-      }
-    };
-
-  } catch {
+    monitoring = true;
+    updateButtons();
+    toast("Monitor ON · Keep speaker volume low to avoid feedback");
+  } catch (err) {
     stopMonitoring();
-
-    toast(
-      "Headphones or microphone unavailable"
-    );
-
+    toast(err.message || "Microphone permission denied");
   } finally {
     monitorBusy = false;
   }
@@ -4299,2409 +2133,1297 @@ async function toggleMonitor() {
 
 $("monitorBtn").onclick = toggleMonitor;
 
-navigator.mediaDevices?.addEventListener?.(
-  "devicechange",
-  checkHeadphones
-);
+function releaseMic() {
+  if (monitoring || recording || starting) return;
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null;
+}
 
+/* RECORDING */
 
-/* ==========================================
-   TRACK FX
-========================================== */
-
-function trackFX() {
-  const track = activeTrack();
-
-  if (!track) {
-    toast("Select a track first");
+async function startRecord() {
+  if (busy()) return;
+  if (position >= MAX_SECONDS) {
+    toast("15 minute limit reached");
+    return;
+  }
+  if (!window.MediaRecorder) {
+    toast("Recording unavailable");
     return;
   }
 
-  openSheet(
-    "Track FX",
+  starting = true;
+  let localRecorder = null;
 
-    `
-      <div class="card">
-        <h3>Volume</h3>
+  try {
+    await ready();
+    const input = await micStream();
+    if (playing) stopPlayback();
 
-        <input
-          id="fxVolume"
-          type="range"
-          min="0"
-          max="2"
-          step=".01"
-          value="${track.volume}"
-        >
+    const t = activeTrack() || makeTrack("Voice/Audio");
+    const at = position;
+    const types = [
+      "audio/webm;codecs=opus","audio/mp4",
+      "audio/webm","audio/ogg;codecs=opus"
+    ];
+    const mime = types.find(x => MediaRecorder.isTypeSupported(x));
+    localRecorder = mime ? new MediaRecorder(input,{mimeType:mime}) : new MediaRecorder(input);
+    recorder = localRecorder;
+    const chunks = [];
 
-        <h3>Gain</h3>
+    localRecorder.ondataavailable = e => {
+      if (e.data.size) chunks.push(e.data);
+    };
 
-        <p class="muted" id="gainVal">
-          ${track.gain} dB
-        </p>
+    localRecorder.onstop = async () => {
+      finishing = true;
+      clearTimeout(recordTimer);
+      try {
+        const blob = new Blob(chunks,{type:localRecorder.mimeType});
+        if (!blob.size) throw new Error("Recording is empty");
+        const decoded = await audio().decodeAudioData(await blob.arrayBuffer());
+        const buffer = decoded.duration > MAX_SECONDS - at
+          ? sliceBuffer(decoded,0,MAX_SECONDS-at) : decoded;
+        if (!buffer) return;
 
-        <input
-          id="fxGain"
-          type="range"
-          min="-24"
-          max="12"
-          step="1"
-          value="${track.gain}"
-        >
+        const first = allDuration() === 0;
+        t.clips.push({
+          id:uid(),
+          name:"Recording " + new Date().toLocaleTimeString(),
+          start:at,buffer,blob:wavBlob(buffer),fadeIn:0,fadeOut:0
+        });
+        selected = t.id;
+        selectedClip = null;
+        if (first) applyAutoBPM(buffer,false);
+        changed();
+        render();
+        toast("Recording added");
+      } catch (err) {
+        toast(err.message || "Recording could not be decoded");
+      } finally {
+        finishing = false;
+        recorder = null;
+        releaseMic();
+        updateButtons();
+      }
+    };
 
-        <h3>Treble EQ</h3>
+    localRecorder.onerror = () => {
+      toast("Recording error");
+      if (recording) stopRecord();
+    };
 
-        <p class="muted" id="toneVal">
-          ${track.tone} dB
-        </p>
+    localRecorder.start();
+    recording = true;
+    starting = false;
+    recordTimer = setTimeout(stopRecord,Math.max(1,(MAX_SECONDS-at)*1000));
+    await startPlayback();
+    updateButtons();
+    toast("Recording");
+  } catch (err) {
+    recording = false;
+    starting = false;
+    stopPlayback();
+    releaseMic();
+    toast(err.message || "Microphone unavailable");
+  } finally {
+    starting = false;
+  }
+}
 
-        <input
-          id="fxTone"
-          type="range"
-          min="-12"
-          max="12"
-          step="1"
-          value="${track.tone}"
-        >
-      </div>
+function stopRecord() {
+  if (!recording) return;
+  recording = false;
+  finishing = true;
+  clearTimeout(recordTimer);
+  if (recorder && recorder.state !== "inactive") {
+    recorder.stop();
+  } else {
+    finishing = false;
+    releaseMic();
+  }
+  stopPlayback();
+}
 
-      <button class="primary" id="fxDone">
-        Done
-      </button>
-    `
-  );
+$("recordBtn").onclick = () => {
+  if (recording) stopRecord();
+  else startRecord();
+};
 
+/* IMPORT */
+
+function chooseFiles(target) {
+  if (busy()) return;
+  fileTarget = target;
+  $("fileInput").value = "";
+  $("fileInput").click();
+}
+
+$("fileInput").onchange = async e => {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  if (playing) stopPlayback();
+  const target = fileTarget;
+  const at = position;
+  fileTarget = null;
+  let added = 0, rejected = 0;
+
+  try {
+    const c = await ready();
+    for (const file of files) {
+      try {
+        const buffer = await c.decodeAudioData(await file.arrayBuffer());
+        if (at + buffer.duration > MAX_SECONDS) {
+          rejected++;
+          continue;
+        }
+        const first = allDuration() === 0;
+        const t = (added === 0 && tracks.find(x => x.id === target)) ||
+          makeTrack("Audio",file.name.replace(/\.[^.]+$/,""));
+        t.clips.push({
+          id:uid(),name:file.name,start:at,
+          buffer,blob:file,fadeIn:0,fadeOut:0
+        });
+        selected = t.id;
+        selectedClip = null;
+        added++;
+        if (first) applyAutoBPM(buffer,false);
+      } catch {
+        rejected++;
+      }
+    }
+    changed();
+    render();
+    toast(`${added} imported · ${rejected} rejected`);
+  } catch {
+    toast("Audio import failed");
+  }
+};
+
+/* AUTO BPM */
+
+function detectBPM(buffer) {
+  if (!buffer || buffer.duration < 4) return null;
+
+  const data = buffer.getChannelData(0);
+  const sr = buffer.sampleRate;
+  const hop = Math.max(1,Math.round(sr * 0.01));
+  const frames = Math.floor(Math.min(data.length,sr * 60) / hop);
+  const energy = new Float32Array(frames);
+  const onset = new Float32Array(frames);
+
+  for (let f = 0; f < frames; f++) {
+    let sum = 0, n = 0;
+    for (let i = f*hop; i < (f+1)*hop; i += 4) {
+      sum += data[i]*data[i];
+      n++;
+    }
+    energy[f] = Math.sqrt(sum/Math.max(1,n));
+  }
+
+  let mean = 0;
+  for (let i = 1; i < frames; i++) {
+    onset[i] = Math.max(0,energy[i]-energy[i-1]);
+    mean += onset[i];
+  }
+  mean /= frames;
+
+  let power = 0;
+  for (let i = 0; i < frames; i++) {
+    onset[i] = Math.max(0,onset[i]-mean);
+    power += onset[i]*onset[i];
+  }
+  if (power < 1e-8) return null;
+
+  const rate = sr/hop;
+  let best = 0, lagBest = 0;
+  for (let lag = Math.floor(rate*60/240); lag <= Math.ceil(rate*60/40); lag++) {
+    let corr = 0;
+    for (let i = lag; i < frames; i++) corr += onset[i]*onset[i-lag];
+    const tempo = 60*rate/lag;
+    const preference = Math.exp(-0.5*Math.pow(Math.log2(tempo/120)/0.8,2));
+    const score = corr/power * (0.85 + 0.15*preference);
+    if (score > best) {
+      best = score;
+      lagBest = lag;
+    }
+  }
+  return best >= 0.08 && lagBest ? Math.round(60*rate/lagBest) : null;
+}
+
+function applyAutoBPM(buffer,notify = true) {
+  const found = detectBPM(buffer);
+  if (!found) {
+    if (notify) toast("BPM unclear. Set tempo manually.");
+    return false;
+  }
+  bpm = clamp(found,40,240);
+  if (playing && metro) startMetro();
+  if (notify) {
+    changed();
+    render();
+    toast("Auto BPM: " + bpm);
+  }
+  return true;
+}
+
+function detectProjectBPM() {
+  if (busy()) return;
+  if (playing) stopPlayback();
+  const clips = tracks.flatMap(t => t.clips)
+    .sort((a,b) => b.buffer.duration - a.buffer.duration);
+  if (!clips.length) {
+    toast("Import or record audio first");
+    return;
+  }
+  applyAutoBPM(clips[0].buffer);
+  if (tab === "settings") renderSettings();
+}
+
+/* TRACK FX AND MIXER */
+
+function trackFX() {
+  const t = activeTrack();
+  if (!t) {
+    toast("Select a track first");
+    return;
+  }
+  openSheet("Track FX", `
+    <div class="card">
+      <label>Volume</label>
+      <input id="fxVolume" type="range" min="0" max="2" step=".01" value="${t.volume}">
+      <label>Gain</label>
+      <p id="gainVal">${t.gain} dB</p>
+      <input id="fxGain" type="range" min="-24" max="12" step="1" value="${t.gain}">
+      <label>Treble EQ</label>
+      <p id="toneVal">${t.tone} dB</p>
+      <input id="fxTone" type="range" min="-12" max="12" step="1" value="${t.tone}">
+    </div>
+    <button class="primary" id="fxDone">Done</button>
+  `);
   $("fxVolume").oninput = e => {
-    track.volume = +e.target.value;
-
+    t.volume = +e.target.value;
     updateAudio();
-    queueDraft();
   };
-
   $("fxGain").oninput = e => {
-    track.gain = +e.target.value;
-
-    $("gainVal").textContent =
-      track.gain + " dB";
-
+    t.gain = +e.target.value;
+    $("gainVal").textContent = t.gain + " dB";
     updateAudio();
-    queueDraft();
   };
-
   $("fxTone").oninput = e => {
-    track.tone = +e.target.value;
-
-    $("toneVal").textContent =
-      track.tone + " dB";
-
+    t.tone = +e.target.value;
+    $("toneVal").textContent = t.tone + " dB";
     updateAudio();
-    queueDraft();
   };
-
-  $("fxDone").onclick = closeSheet;
+  ["fxVolume","fxGain","fxTone"].forEach(id => $(id).onchange = changed);
+  $("fxDone").onclick = () => {
+    changed();
+    closeSheet();
+  };
 }
 
 $("trackFxBtn").onclick = trackFX;
 
-
-/* ==========================================
-   MIXER
-========================================== */
-
 function mixer() {
-  const cards = tracks.map(
-    (track,i) => `
-      <div class="card">
-        <h3 id="mixName${i}"></h3>
-
-        <label>Volume</label>
-
-        <input
-          type="range"
-          data-vol="${i}"
-          min="0"
-          max="2"
-          step=".01"
-          value="${track.volume}"
-        >
-
-        <div class="row">
-          <button
-            class="small ${track.mute ? "on" : ""}"
-            data-mute="${i}"
-          >
-            Mute
-          </button>
-
-          <button
-            class="small ${track.solo ? "on" : ""}"
-            data-solo="${i}"
-          >
-            Solo
-          </button>
-        </div>
+  openSheet("Mixer", tracks.map((t,i) => `
+    <div class="card">
+      <h3 id="mixName${i}"></h3>
+      <label>Volume</label>
+      <input type="range" min="0" max="2" step=".01" data-vol="${i}" value="${t.volume}">
+      <div class="row">
+        <button class="small ${t.mute ? "on":""}" data-mute="${i}">Mute</button>
+        <button class="small ${t.solo ? "on":""}" data-solo="${i}">Solo</button>
       </div>
-    `
-  ).join("");
+    </div>
+  `).join("") || `<p class="muted">No tracks yet</p>`);
 
-  openSheet(
-    "Mixer",
+  tracks.forEach((t,i) => $("mixName" + i).textContent = t.name);
 
-    cards ||
-    `<p class="muted">No tracks yet.</p>`
-  );
-
-  tracks.forEach((track,i) => {
-    $("mixName" + i).textContent =
-      track.name;
+  $("sheetBody").querySelectorAll("[data-vol]").forEach(el => {
+    el.oninput = () => {
+      tracks[+el.dataset.vol].volume = +el.value;
+      updateAudio();
+    };
+    el.onchange = changed;
   });
 
-  $("sheetBody")
-    .querySelectorAll("[data-vol]")
-    .forEach(el => {
-      el.oninput = () => {
-        tracks[
-          +el.dataset.vol
-        ].volume = +el.value;
-
+  ["mute","solo"].forEach(type => {
+    $("sheetBody").querySelectorAll("[data-" + type + "]").forEach(el => {
+      el.onclick = () => {
+        const t = tracks[+el.dataset[type]];
+        t[type] = !t[type];
+        el.classList.toggle("on",t[type]);
         updateAudio();
-        queueDraft();
+        changed();
+        render();
       };
     });
-
-  ["mute","solo"].forEach(type => {
-    $("sheetBody")
-      .querySelectorAll(
-        "[data-" + type + "]"
-      )
-
-      .forEach(el => {
-        el.onclick = () => {
-          const track =
-            tracks[+el.dataset[type]];
-
-          track[type] =
-            !track[type];
-
-          el.classList.toggle(
-            "on",
-            track[type]
-          );
-
-          updateAudio();
-
-          render();
-          queueDraft();
-        };
-      });
   });
 }
 
 $("mixerBtn").onclick = mixer;
 
-
-/* ==========================================
-   AUTO KEY DETECTION
-========================================== */
+/* KEY DETECTION */
 
 function pitchHz(data,sr,offset) {
   const stride = 2;
-  const rate = sr / stride;
-
-  const n = Math.min(
-    1024,
-
-    Math.floor(
-      (data.length - offset) / stride
-    )
-  );
-
+  const rate = sr/stride;
+  const n = Math.min(1024,Math.floor((data.length-offset)/stride));
   if (n < 400) return 0;
 
-  const minLag = Math.max(
-    2,
-    Math.floor(rate / 1000)
-  );
-
-  const maxLag = Math.min(
-    Math.floor(rate / 65),
-    Math.floor(n / 2) - 1
-  );
-
+  const minLag = Math.max(2,Math.floor(rate/1000));
+  const maxLag = Math.min(Math.floor(rate/65),Math.floor(n/2)-1);
   if (maxLag <= minLag) return 0;
 
   let energy = 0;
-
   for (let i = 0; i < n; i++) {
-    const x = data[
-      offset + i * stride
-    ];
-
-    energy += x * x;
+    const x = data[offset+i*stride];
+    energy += x*x;
   }
+  if (energy/n < 0.0001) return 0;
 
-  if (energy / n < 0.0001) {
-    return 0;
-  }
-
-  const values =
-    new Float32Array(maxLag + 1);
-
-  for (
-    let lag = minLag;
-    lag <= maxLag;
-    lag++
-  ) {
-    let a = 0;
-    let b = 0;
-    let ab = 0;
-
-    for (
-      let i = 0;
-      i < n - maxLag;
-      i++
-    ) {
-      const x = data[
-        offset + i * stride
-      ];
-
-      const y = data[
-        offset + (i + lag) * stride
-      ];
-
-      a += x * x;
-      b += y * y;
-      ab += x * y;
+  const values = new Float32Array(maxLag+1);
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let a=0,b=0,ab=0;
+    for (let i=0;i<n-maxLag;i++) {
+      const x=data[offset+i*stride];
+      const y=data[offset+(i+lag)*stride];
+      a+=x*x;
+      b+=y*y;
+      ab+=x*y;
     }
-
-    values[lag] =
-      ab / Math.sqrt(
-        a * b + 1e-12
-      );
+    values[lag]=ab/Math.sqrt(a*b+1e-12);
   }
 
-  let best = 0;
-
-  for (
-    let lag = minLag + 1;
-    lag < maxLag;
-    lag++
-  ) {
-    if (
-      values[lag] > 0.75 &&
-      values[lag] >= values[lag - 1] &&
-      values[lag] > values[lag + 1]
-    ) {
-      if (
-        !best ||
-        values[lag] > values[best] + 0.07
-      ) {
-        best = lag;
-      }
-    }
+  let best=0;
+  for (let lag=minLag+1;lag<maxLag;lag++) {
+    if (values[lag]>0.75 &&
+        values[lag]>=values[lag-1] &&
+        values[lag]>values[lag+1] &&
+        (!best || values[lag]>values[best]+0.07)) best=lag;
   }
-
   if (!best) return 0;
-
-  const a = values[best - 1];
-  const b = values[best];
-  const c = values[best + 1];
-
-  const shift = clamp(
-    0.5 * (a - c) /
-    (a - 2 * b + c || 1),
-
-    -0.5,
-    0.5
-  );
-
-  return rate / (best + shift);
+  const a=values[best-1], b=values[best], c=values[best+1];
+  const shift=clamp(0.5*(a-c)/(a-2*b+c || 1),-0.5,0.5);
+  return rate/(best+shift);
 }
 
 function detectKey() {
-  const chroma = Array(12).fill(0);
+  const chroma=Array(12).fill(0);
+  let found=0,checked=0;
 
-  let found = 0;
-  let checked = 0;
-
-  tracks.forEach(track => {
-    track.clips.forEach(clip => {
-      const buffer = clip.buffer;
-
-      const data =
-        buffer.getChannelData(0);
-
-      const step = Math.max(
-        2048,
-
-        Math.floor(
-          buffer.sampleRate * 0.5
-        )
-      );
-
-      for (
-        let i = 0;
-        i + 4096 < data.length && checked < 300;
-        i += step
-      ) {
+  for (const t of tracks) {
+    for (const c of t.clips) {
+      const data=c.buffer.getChannelData(0);
+      const sr=c.buffer.sampleRate;
+      for (let i=0;i+4096<data.length && checked<100;i+=Math.floor(sr*0.5)) {
         checked++;
-
-        const hz = pitchHz(
-          data,
-          buffer.sampleRate,
-          i
-        );
-
+        const hz=pitchHz(data,sr,i);
         if (!hz) continue;
-
-        const midi = Math.round(
-          69 + 12 * Math.log2(hz / 440)
-        );
-
-        chroma[
-          ((midi % 12) + 12) % 12
-        ]++;
-
+        const midi=Math.round(69+12*Math.log2(hz/440));
+        chroma[((midi%12)+12)%12]++;
         found++;
       }
-    });
-  });
-
-  if (found < 2) return null;
-
-  const major = [0,2,4,5,7,9,11];
-  const minor = [0,2,3,5,7,8,10];
-
-  let best = -Infinity;
-  let result = null;
-
-  for (
-    let root = 0;
-    root < 12;
-    root++
-  ) {
-    [major,minor].forEach(
-      (intervals,index) => {
-        let score = 0;
-
-        for (let n = 0; n < 12; n++) {
-          const interval =
-            (n - root + 12) % 12;
-
-          score += intervals.includes(interval)
-            ? chroma[n]
-            : -chroma[n] * 0.5;
-        }
-
-        score += chroma[root] * 0.4;
-
-        if (score > best) {
-          best = score;
-
-          result = {
-            key:NOTES[root],
-
-            scale:index
-              ? "Minor"
-              : "Major"
-          };
-        }
-      }
-    );
+    }
   }
+  if (found<2) return null;
 
+  let best=-Infinity,result=null;
+  for (let root=0;root<12;root++) {
+    [[0,2,4,5,7,9,11],[0,2,3,5,7,8,10]].forEach((intervals,index) => {
+      let score=0;
+      for (let n=0;n<12;n++) {
+        score+=intervals.includes((n-root+12)%12) ? chroma[n] : -chroma[n]*0.5;
+      }
+      score+=chroma[root]*0.4;
+      if (score>best) {
+        best=score;
+        result={key:NOTES[root],scale:index ? "Minor":"Major"};
+      }
+    });
+  }
   return result;
 }
 
 function keySheet() {
-  const options =
-    `<option value="Auto">Auto</option>` +
+  openSheet("Project Key", `
+    <label>Root note</label>
+    <select id="rootKey">
+      <option>Auto</option>
+      ${NOTES.map(n=>`<option>${n}</option>`).join("")}
+    </select>
+    <label>Scale</label>
+    <select id="scaleKey">
+      <option>Major</option><option>Minor</option><option>Chromatic</option>
+    </select>
+    <button class="pill" id="detectKey">Auto Detect Key</button>
+    <p class="muted">Key detection is approximate.</p>
+    <button class="primary" id="keyDone">Apply Key</button>
+  `);
+  $("rootKey").value=key;
+  $("scaleKey").value=scale;
 
-    NOTES.map(note => `
-      <option value="${note}">
-        ${note}
-      </option>
-    `).join("");
-
-  openSheet(
-    "Project Key",
-
-    `
-      <label>Root note</label>
-
-      <select id="rootKey">
-        ${options}
-      </select>
-
-      <label>Scale</label>
-
-      <select id="scaleKey">
-        <option>Major</option>
-        <option>Minor</option>
-        <option>Chromatic</option>
-      </select>
-
-      <button class="primary" id="detectKey">
-        Auto Detect Key
-      </button>
-
-      <p class="muted" style="margin-top:8px">
-        Key detection is approximate.
-      </p>
-
-      <button class="primary" id="keyDone">
-        Apply Key
-      </button>
-    `
-  );
-
-  $("rootKey").value = key;
-  $("scaleKey").value = scale;
-
-  $("detectKey").onclick = () => {
-    const result = detectKey();
-
+  $("detectKey").onclick=() => {
+    const result=detectKey();
     if (!result) {
       toast("Add clear audio first");
       return;
     }
-
-    $("rootKey").value =
-      result.key;
-
-    $("scaleKey").value =
-      result.scale;
-
-    toast(
-      "Estimated " +
-      result.key + " " +
-      result.scale
-    );
+    $("rootKey").value=result.key;
+    $("scaleKey").value=result.scale;
+    toast("Estimated " + result.key + " " + result.scale);
   };
-
-  $("keyDone").onclick = () => {
-    key = $("rootKey").value;
-
-    scale = $("scaleKey").value;
-
-    $("keyBtn").textContent =
-      "Key: " + key;
-
+  $("keyDone").onclick=() => {
+    key=$("rootKey").value;
+    scale=$("scaleKey").value;
+    $("keyBtn").textContent="Key: " + key;
     closeSheet();
-
-    queueDraft();
+    changed();
   };
 }
 
-$("keyBtn").onclick = keySheet;
+$("keyBtn").onclick=keySheet;
 
+/* EXPERIMENTAL OFFLINE PITCH CORRECTION
+   Windowed resampling. Best suited to short monophonic clips.
+*/
 
-/* ==========================================
-   EXPERIMENTAL OFFLINE AUTOPITCH
-========================================== */
+async function correctClip(c,root,mode,strength) {
+  const buffer=c.buffer;
+  const sr=buffer.sampleRate;
+  const out=audio().createBuffer(buffer.numberOfChannels,buffer.length,sr);
+  const data=buffer.getChannelData(0);
+  const rootIndex=NOTES.indexOf(root);
+  const intervals=mode==="Minor" ? [0,2,3,5,7,8,10] :
+    mode==="Chromatic" ? [0,1,2,3,4,5,6,7,8,9,10,11] :
+    [0,2,4,5,7,9,11];
 
-async function correctClip(
-  clip,
-  root,
-  mode,
-  strength
-) {
-  const c = audio();
+  const size=2048,hop=512;
+  const weights=new Float32Array(buffer.length);
+  const inputs=Array.from({length:buffer.numberOfChannels},(_,ch)=>buffer.getChannelData(ch));
+  const outputs=Array.from({length:buffer.numberOfChannels},(_,ch)=>out.getChannelData(ch));
 
-  const buffer = clip.buffer;
-  const sr = buffer.sampleRate;
-
-  const data =
-    buffer.getChannelData(0);
-
-  const out = c.createBuffer(
-    buffer.numberOfChannels,
-    buffer.length,
-    sr
-  );
-
-  const intervals =
-    mode === "Minor"
-      ? [0,2,3,5,7,8,10]
-
-      : mode === "Chromatic"
-        ? [0,1,2,3,4,5,6,7,8,9,10,11]
-
-        : [0,2,4,5,7,9,11];
-
-  const rootIndex =
-    NOTES.indexOf(root);
-
-  const size = 2048;
-  const hop = 512;
-
-  const weights =
-    new Float32Array(buffer.length);
-
-  const inputs = [];
-  const outputs = [];
-
-  for (
-    let ch = 0;
-    ch < buffer.numberOfChannels;
-    ch++
-  ) {
-    inputs.push(
-      buffer.getChannelData(ch)
-    );
-
-    outputs.push(
-      out.getChannelData(ch)
-    );
-  }
-
-  for (
-    let start = 0;
-    start < buffer.length;
-    start += hop
-  ) {
-    const hz = pitchHz(
-      data,
-      sr,
-      start
-    );
-
-    let ratio = 1;
-
-    if (
-      hz > 0 &&
-      rootIndex >= 0
-    ) {
-      const midi =
-        69 + 12 * Math.log2(hz / 440);
-
-      let target = Math.round(midi);
-      let distance = Infinity;
-
-      for (
-        let n = Math.floor(midi) - 3;
-        n <= Math.ceil(midi) + 3;
-        n++
-      ) {
-        const interval =
-          ((n - rootIndex) % 12 + 12) % 12;
-
-        if (!intervals.includes(interval)) {
-          continue;
-        }
-
-        if (
-          Math.abs(n - midi) < distance
-        ) {
-          distance = Math.abs(n - midi);
-          target = n;
+  for (let start=0;start<buffer.length;start+=hop) {
+    const hz=pitchHz(data,sr,start);
+    let ratio=1;
+    if (hz && rootIndex>=0) {
+      const midi=69+12*Math.log2(hz/440);
+      let target=Math.round(midi),distance=Infinity;
+      for (let n=Math.floor(midi)-3;n<=Math.ceil(midi)+3;n++) {
+        const interval=((n-rootIndex)%12+12)%12;
+        if (intervals.includes(interval) && Math.abs(n-midi)<distance) {
+          distance=Math.abs(n-midi);
+          target=n;
         }
       }
-
-      const shift = clamp(
-        target - midi,
-        -2,
-        2
-      );
-
-      ratio = Math.pow(
-        2,
-        shift * strength / 12
-      );
+      const shift=clamp(target-midi,-2,2);
+      ratio=Math.pow(2,shift*strength/12);
     }
 
-    for (
-      let j = 0;
-      j < size &&
-      start + j < buffer.length;
-      j++
-    ) {
-      const source =
-        start + j * ratio;
-
-      const i = Math.floor(source);
-      const f = source - i;
-
-      if (i + 1 >= buffer.length) {
-        break;
-      }
-
-      const weight =
-        0.5 -
-        0.5 * Math.cos(
-          2 * Math.PI * j / size
-        );
-
-      weights[start + j] += weight;
-
-      for (
-        let ch = 0;
-        ch < buffer.numberOfChannels;
-        ch++
-      ) {
-        const input = inputs[ch];
-
-        outputs[ch][start + j] +=
-          (
-            input[i] * (1 - f) +
-            input[i + 1] * f
-          ) * weight;
+    for (let j=0;j<size && start+j<buffer.length;j++) {
+      const source=start+j*ratio;
+      const i=Math.floor(source), f=source-i;
+      if (i+1>=buffer.length) break;
+      const w=0.5-0.5*Math.cos(2*Math.PI*j/size);
+      weights[start+j]+=w;
+      for (let ch=0;ch<inputs.length;ch++) {
+        outputs[ch][start+j]+=(inputs[ch][i]*(1-f)+inputs[ch][i+1]*f)*w;
       }
     }
+    if (start%(hop*32)===0) await new Promise(r=>setTimeout(r,0));
+  }
 
-    if (
-      start % (hop * 32) === 0
-    ) {
-      await new Promise(
-        resolve => setTimeout(resolve,0)
-      );
+  for (let ch=0;ch<inputs.length;ch++) {
+    for (let i=0;i<buffer.length;i++) {
+      outputs[ch][i]=weights[i]>0.01 ? outputs[ch][i]/weights[i] : inputs[ch][i];
     }
   }
 
-  for (
-    let ch = 0;
-    ch < buffer.numberOfChannels;
-    ch++
-  ) {
-    const dst = outputs[ch];
-    const src = inputs[ch];
-
-    for (
-      let i = 0;
-      i < dst.length;
-      i++
-    ) {
-      dst[i] = weights[i] > 0.01
-        ? dst[i] / weights[i]
-        : src[i];
-    }
-  }
-
-  clip.originalBuffer =
-    clip.originalBuffer || buffer;
-
-  clip.buffer = out;
-  clip.blob = wavBlob(out);
+  c.originalBuffer=c.originalBuffer || buffer;
+  c.buffer=out;
+  c.blob=wavBlob(out);
 }
 
-$("pitchBtn").onclick = () => {
-  openSheet(
-    "AutoPitch",
+$("pitchBtn").onclick=() => {
+  openSheet("AutoPitch", `
+    <p class="muted">Experimental offline correction for short, clean vocals.</p>
+    <label>Correction strength</label>
+    <input id="pitchStrength" type="range" min="0" max="100" value="75">
+    <label>Project key</label>
+    <button class="pill" id="pitchKey"></button>
+    <button class="primary" id="applyPitch">Apply to selected clip</button>
+  `);
+  $("pitchKey").textContent=key+" · "+scale;
+  $("pitchKey").onclick=keySheet;
 
-    `
-      <p class="muted">
-        Experimental offline correction for
-        clean single-note vocals.
-      </p>
-
-      <label>Correction strength</label>
-
-      <input
-        id="pitchStrength"
-        type="range"
-        min="0"
-        max="100"
-        value="75"
-      >
-
-      <label>Project key</label>
-
-      <button class="pill" id="pitchKey"></button>
-
-      <button class="primary" id="applyPitch">
-        Apply to selected clip
-      </button>
-    `
-  );
-
-  $("pitchKey").textContent =
-    key + " · " + scale;
-
-  $("pitchKey").onclick = keySheet;
-
-  $("applyPitch").onclick = async () => {
+  $("applyPitch").onclick=async () => {
     if (playing || busy()) {
       toast("Stop transport first");
       return;
     }
+    const t=activeTrack();
+    const c=t?.clips.find(x=>x.id===selectedClip) ||
+      (t?.clips.length===1 ? t.clips[0] : null);
 
-    const track = activeTrack();
-
-    const clip =
-      track?.clips.find(
-        c => c.id === selectedClip
-      ) ||
-
-      (
-        track?.clips.length === 1
-          ? track.clips[0]
-          : null
-      );
-
-    if (!clip) {
+    if (!c) {
       toast("Select a clip first");
       return;
     }
 
-    const strength =
-      +$("pitchStrength").value / 100;
-
-    let root = key;
-    let mode = scale;
-
-    if (root === "Auto") {
-      const result = detectKey();
-
+    let root=key,mode=scale;
+    if (root==="Auto") {
+      const result=detectKey();
       if (!result) {
         toast("Could not detect key");
         return;
       }
-
-      root = result.key;
-      mode = result.scale;
+      root=result.key;
+      mode=result.scale;
     }
 
-    const button =
-      $("applyPitch");
-
-    button.disabled = true;
-    button.textContent = "Processing…";
-
-    processing = true;
-
+    processing=true;
+    $("applyPitch").disabled=true;
+    $("applyPitch").textContent="Processing…";
     try {
-      await correctClip(
-        clip,
-        root,
-        mode,
-        strength
-      );
-
+      await correctClip(c,root,mode,+$("pitchStrength").value/100);
       closeSheet();
-
+      changed();
       render();
-
       toast("Pitch correction applied");
-
     } catch {
-      button.disabled = false;
-
-      button.textContent =
-        "Apply to selected clip";
-
       toast("Pitch processing failed");
-
+      $("applyPitch").disabled=false;
+      $("applyPitch").textContent="Apply to selected clip";
     } finally {
-      processing = false;
-      queueDraft();
+      processing=false;
+      updateButtons();
     }
   };
 };
 
-
-/* ==========================================
-   TAB SWITCHING
-========================================== */
+/* TABS AND SETTINGS */
 
 function switchTab(name) {
-  tab = name;
+  tab=name;
+  document.querySelectorAll(".tab").forEach(b => {
+    b.classList.toggle("active",b.dataset.tab===name);
+  });
+  const isTracks=name==="tracks";
+  $("timeline").hidden=!isTracks;
+  $("addFloat").hidden=!isTracks;
+  $("fxbar").hidden=!isTracks;
+  $("studioZoomBar").hidden=!isTracks;
+  $("centerHead").hidden=!isTracks;
+  $("subview").hidden=isTracks;
 
-  document
-    .querySelectorAll(".tab")
-    .forEach(button => {
-      button.classList.toggle(
-        "active",
-        button.dataset.tab === name
-      );
-    });
-
-  const isTracks =
-    name === "tracks";
-
-  $("timeline").hidden = !isTracks;
-  $("addFloat").hidden = !isTracks;
-  $("fxbar").hidden = !isTracks;
-  $("centerHead").hidden = !isTracks;
-
-  $("zoomControls").hidden = !isTracks;
-
-  $("subview").hidden = isTracks;
-
-  if (name === "lyrics") {
-    renderLyrics();
-  }
-
-  if (name === "settings") {
-    renderSettings();
-  }
-
-  if (isTracks) {
-    render();
-  }
+  if (name==="lyrics") renderLyrics();
+  if (name==="settings") renderSettings();
+  if (isTracks) render();
 }
 
-document
-  .querySelectorAll(".tab")
-  .forEach(button => {
-    button.onclick = () => {
-      switchTab(
-        button.dataset.tab
-      );
-    };
-  });
-
-
-/* ==========================================
-   LYRICS
-========================================== */
+document.querySelectorAll(".tab").forEach(b => {
+  b.onclick=()=>switchTab(b.dataset.tab);
+});
 
 function renderLyrics() {
-  $("subview").innerHTML = `
-    <div class="row">
-      <h2>Lyrics / Notes</h2>
-    </div>
-
-    <textarea
-      id="lyricsText"
-      class="lyrics"
+  $("subview").innerHTML=`
+    <h2>Lyrics / Notes</h2>
+    <textarea id="lyricsText" class="lyrics"
       placeholder="Add lyrics or notes here..."
-      style="margin-top:16px;min-height:60%"
-    ></textarea>
+      style="margin-top:16px;min-height:60%"></textarea>
   `;
-
-  $("lyricsText").value = lyrics;
-
-  $("lyricsText").oninput = e => {
-    lyrics = e.target.value;
-
-    queueDraft();
+  $("lyricsText").value=lyrics;
+  $("lyricsText").oninput=e => {
+    lyrics=e.target.value;
+    changed();
   };
 }
 
-
-/* ==========================================
-   STUDIO SETTINGS
-========================================== */
-
 function renderSettings() {
-  $("subview").innerHTML = `
+  $("subview").innerHTML=`
     <div class="card">
-
       <h3>Project Settings</h3>
-
       <label>Tempo (BPM)</label>
-
       <div class="row">
-
-        <button class="pill" id="bpmMinus">
-          −
-        </button>
-
-        <input
-          id="bpmInput"
-          type="number"
-          min="40"
-          max="240"
-          value="${bpm}"
-        >
-
-        <button class="pill" id="bpmPlus">
-          +
-        </button>
-
+        <button class="pill" id="bpmMinus">−</button>
+        <input id="bpmInput" type="number" min="40" max="240" value="${bpm}">
+        <button class="pill" id="bpmPlus">+</button>
       </div>
-
-      <button
-        class="pill"
-        id="autoBpmBtn"
-        style="margin-top:12px"
-      >
-        Auto Detect BPM
-      </button>
-
-      <p class="muted" style="margin-top:8px">
-        Detect tempo from recorded or imported audio.
-      </p>
-
+      <button class="pill" id="autoBpmBtn">Auto Detect BPM</button>
       <label>Time signature</label>
-
       <select id="signature">
         <option value="3">3/4</option>
         <option value="4">4/4</option>
         <option value="6">6/4</option>
       </select>
-
       <label>Project key</label>
-
-      <button class="pill" id="settingsKey">
-      </button>
-
+      <button class="pill" id="settingsKey"></button>
     </div>
-
     <div class="card">
-
       <h3>Studio Settings</h3>
-
-      <label class="row">
-        Metronome
-
-        <input
-          id="settingsMetro"
-          type="checkbox"
-          ${metro ? "checked" : ""}
-        >
+      <label class="row">Metronome
+        <input id="settingsMetro" type="checkbox" ${metro ? "checked":""}>
       </label>
-
-      <label class="row">
-        Snap to beat
-
-        <input
-          id="settingsSnap"
-          type="checkbox"
-          ${snap ? "checked" : ""}
-        >
+      <label class="row">Snap to beat
+        <input id="settingsSnap" type="checkbox" ${snap ? "checked":""}>
       </label>
-
-      <label class="row">
-        Input monitoring
-
-        <input
-          id="settingsMonitor"
-          type="checkbox"
-          ${monitoring ? "checked" : ""}
-        >
+      <label class="row">Input monitoring
+        <input id="settingsMonitor" type="checkbox" ${monitoring ? "checked":""}>
       </label>
-
     </div>
-
     <div class="card">
-
       <h3>Display</h3>
-
-      <button
-        class="pill"
-        id="fullscreenBtn"
-        style="margin-top:10px"
-      >
-        Enter Fullscreen
-      </button>
-
-      <p class="muted" style="margin-top:8px">
-        Studio uses the full available screen.
-      </p>
-
+      <p class="muted">Studio fits the available screen. Native fullscreen is browser-controlled.</p>
     </div>
-
     <div class="card">
-
       <h3>Project Limits</h3>
-
-      <p class="muted">
-        Maximum timeline duration: 15 minutes
-      </p>
-
+      <p class="muted">Maximum timeline duration: 15 minutes</p>
     </div>
-
     <div class="card">
-
       <h3>Project Details</h3>
-
-      <p
-        class="muted"
-        id="projectLabel"
-        style="margin-top:6px"
-      ></p>
-
-      <button
-        class="pill"
-        id="detailsBtn"
-        style="margin-top:9px"
-      >
-        Save project details
-      </button>
-
+      <p id="projectLabel"></p>
+      <button class="pill" id="detailsBtn">Save project details</button>
     </div>
   `;
 
-  $("signature").value =
-    beatsPerBar;
+  $("signature").value=beatsPerBar;
+  $("settingsKey").textContent=key+" · "+scale;
+  $("projectLabel").textContent=meta.name || "Untitled project";
 
-  $("settingsKey").textContent =
-    key + " · " + scale;
-
-  $("projectLabel").textContent =
-    meta.name || "Untitled project";
-
-  function setBpm(value) {
-    bpm = clamp(
-      Math.round(value || 120),
-      40,
-      240
-    );
-
-    $("bpmInput").value = bpm;
-
-    render();
-
-    if (playing && metro) {
-      startMetro();
-    }
-
-    queueDraft();
-  }
-
-  $("bpmInput").onchange = e => {
-    setBpm(+e.target.value);
+  const setBpm=value => {
+    bpm=Math.round(clamp(value || 120,40,240));
+    $("bpmInput").value=bpm;
+    if (playing && metro) startMetro();
+    changed();
   };
 
-  $("bpmMinus").onclick = () => {
-    setBpm(bpm - 1);
+  $("bpmInput").onchange=e=>setBpm(+e.target.value);
+  $("bpmMinus").onclick=()=>setBpm(bpm-1);
+  $("bpmPlus").onclick=()=>setBpm(bpm+1);
+  $("autoBpmBtn").onclick=detectProjectBPM;
+
+  $("signature").onchange=e=> {
+    beatsPerBar=+e.target.value;
+    if (playing && metro) startMetro();
+    changed();
   };
-
-  $("bpmPlus").onclick = () => {
-    setBpm(bpm + 1);
-  };
-
-  $("autoBpmBtn").onclick =
-    detectProjectBPM;
-
-  $("signature").onchange = e => {
-    beatsPerBar =
-      +e.target.value;
-
-    render();
-
-    if (playing && metro) {
-      startMetro();
-    }
-
-    queueDraft();
-  };
-
-  $("settingsKey").onclick =
-    keySheet;
-
-  $("settingsMetro").onchange = async () => {
+  $("settingsKey").onclick=keySheet;
+  $("settingsMetro").onchange=async () => {
     await $("metroBtn").onclick();
-
-    renderSettings();
+    $("settingsMetro").checked=metro;
   };
-
-  $("settingsSnap").onchange = e => {
-    snap = e.target.checked;
-
+  $("settingsSnap").onchange=e=> {
+    snap=e.target.checked;
     updateButtons();
-    queueDraft();
+    changed();
   };
-
-  $("settingsMonitor").onchange = async () => {
+  $("settingsMonitor").onchange=async () => {
     await toggleMonitor();
-
-    if ($("settingsMonitor")) {
-      $("settingsMonitor").checked =
-        monitoring;
-    }
+    if ($("settingsMonitor")) $("settingsMonitor").checked=monitoring;
   };
-
-  $("fullscreenBtn").onclick = async () => {
-    const ok = await enterFullscreen();
-
-    if (!ok) {
-      toast(
-        "Fullscreen is controlled by your browser"
-      );
-    }
-  };
-
-  $("detailsBtn").onclick =
-    saveDetails;
+  $("detailsBtn").onclick=saveDetails;
 }
 
-
-/* ==========================================
-   LOCAL DATABASE
-========================================== */
-
-function database() {
-  if (dbPromise) return dbPromise;
-
-  dbPromise = new Promise(
-    (resolve,reject) => {
-      const req = indexedDB.open(
-        "XCUZE_Studio",
-        1
-      );
-
-      req.onupgradeneeded = () => {
-        if (
-          !req.result.objectStoreNames.contains(
-            "projects"
-          )
-        ) {
-          req.result.createObjectStore(
-            "projects",
-            {keyPath:"id"}
-          );
-        }
-      };
-
-      req.onsuccess = () => {
-        resolve(req.result);
-      };
-
-      req.onerror = () => {
-        dbPromise = null;
-
-        reject(req.error);
-      };
-
-      req.onblocked = () => {
-        dbPromise = null;
-
-        reject(
-          new Error("Database is busy")
-        );
-      };
-    }
-  );
-
-  return dbPromise;
-}
-
-async function dbGet(id) {
-  const db = await database();
-
-  return new Promise(
-    (resolve,reject) => {
-      const tx = db.transaction(
-        "projects",
-        "readonly"
-      );
-
-      const req = tx
-        .objectStore("projects")
-        .get(id);
-
-      req.onsuccess = () => {
-        resolve(req.result);
-      };
-
-      req.onerror = () => {
-        reject(req.error);
-      };
-    }
-  );
-}
-
-async function dbPut(project) {
-  const db = await database();
-
-  return new Promise(
-    (resolve,reject) => {
-      const tx = db.transaction(
-        "projects",
-        "readwrite"
-      );
-
-      tx.objectStore("projects")
-        .put(project);
-
-      tx.oncomplete = () => {
-        resolve();
-      };
-
-      tx.onerror = () => {
-        reject(tx.error);
-      };
-
-      tx.onabort = () => {
-        reject(
-          tx.error ||
-          new Error("Save aborted")
-        );
-      };
-    }
-  );
-}
-
-function serializeWrite(task) {
-  const next = writeChain
-    .catch(() => {})
-    .then(task);
-
-  writeChain =
-    next.catch(() => {});
-
-  return next;
-}
-
-
-/* ==========================================
-   WAV ENCODER
-========================================== */
+/* WAV ENCODER */
 
 function wavBlob(buffer) {
-  const channels =
-    buffer.numberOfChannels;
+  const channels=buffer.numberOfChannels;
+  const length=buffer.length;
+  const bytes=length*channels*2;
+  const raw=new ArrayBuffer(44+bytes);
+  const view=new DataView(raw);
 
-  const length =
-    buffer.length;
-
-  const bytes =
-    length * channels * 2;
-
-  const arrayBuffer =
-    new ArrayBuffer(44 + bytes);
-
-  const view =
-    new DataView(arrayBuffer);
-
-  function writeText(offset,text) {
-    for (
-      let i = 0;
-      i < text.length;
-      i++
-    ) {
-      view.setUint8(
-        offset + i,
-        text.charCodeAt(i)
-      );
-    }
+  function textAt(offset,text) {
+    for (let i=0;i<text.length;i++) view.setUint8(offset+i,text.charCodeAt(i));
   }
 
-  writeText(0,"RIFF");
-
-  view.setUint32(
-    4,
-    36 + bytes,
-    true
-  );
-
-  writeText(8,"WAVE");
-  writeText(12,"fmt ");
-
+  textAt(0,"RIFF");
+  view.setUint32(4,36+bytes,true);
+  textAt(8,"WAVE");
+  textAt(12,"fmt ");
   view.setUint32(16,16,true);
   view.setUint16(20,1,true);
-
-  view.setUint16(
-    22,
-    channels,
-    true
-  );
-
-  view.setUint32(
-    24,
-    buffer.sampleRate,
-    true
-  );
-
-  view.setUint32(
-    28,
-    buffer.sampleRate * channels * 2,
-    true
-  );
-
-  view.setUint16(
-    32,
-    channels * 2,
-    true
-  );
-
+  view.setUint16(22,channels,true);
+  view.setUint32(24,buffer.sampleRate,true);
+  view.setUint32(28,buffer.sampleRate*channels*2,true);
+  view.setUint16(32,channels*2,true);
   view.setUint16(34,16,true);
+  textAt(36,"data");
+  view.setUint32(40,bytes,true);
 
-  writeText(36,"data");
-
-  view.setUint32(
-    40,
-    bytes,
-    true
-  );
-
-  const arrays = [];
-
-  for (
-    let ch = 0;
-    ch < channels;
-    ch++
-  ) {
-    arrays.push(
-      buffer.getChannelData(ch)
-    );
-  }
-
-  let offset = 44;
-
-  for (
-    let i = 0;
-    i < length;
-    i++
-  ) {
-    for (
-      let ch = 0;
-      ch < channels;
-      ch++
-    ) {
-      const value = clamp(
-        arrays[ch][i],
-        -1,
-        1
-      );
-
-      view.setInt16(
-        offset,
-
-        value < 0
-          ? value * 32768
-          : value * 32767,
-
-        true
-      );
-
-      offset += 2;
+  const arrays=Array.from({length:channels},(_,ch)=>buffer.getChannelData(ch));
+  let offset=44;
+  for (let i=0;i<length;i++) {
+    for (let ch=0;ch<channels;ch++) {
+      const x=Math.max(-1,Math.min(1,arrays[ch][i]));
+      view.setInt16(offset,x<0 ? x*32768 : x*32767,true);
+      offset+=2;
     }
   }
-
-  return new Blob(
-    [arrayBuffer],
-    {type:"audio/wav"}
-  );
+  return new Blob([raw],{type:"audio/wav"});
 }
 
-
-/* ==========================================
-   MULTITRACK MIXDOWN
-   Includes fade in and fade out
-========================================== */
+/* MIXDOWN */
 
 async function renderMix() {
-  const duration = Math.min(
-    MAX_SECONDS,
-    allDuration()
-  );
-
+  const duration=allDuration();
   if (!duration) return null;
 
-  const sampleRate = 44100;
+  const Offline=window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!Offline) throw new Error("Offline audio unavailable");
 
-  const frames = Math.min(
-    MAX_SECONDS * sampleRate,
+  const sr=44100;
+  const frames=Math.min(MAX_SECONDS*sr,Math.ceil((duration+0.05)*sr));
+  const offline=new Offline(2,frames,sr);
 
-    Math.ceil(
-      (duration + 0.05) * sampleRate
-    )
-  );
+  for (const t of tracks) {
+    for (const c of t.clips) {
+      const dur=Math.min(c.buffer.duration,MAX_SECONDS-c.start);
+      if (dur<=0) continue;
 
-  const OfflineClass =
-    window.OfflineAudioContext ||
-    window.webkitOfflineAudioContext;
+      const src=offline.createBufferSource();
+      const fade=offline.createGain();
+      const filter=offline.createBiquadFilter();
+      const gain=offline.createGain();
 
-  if (!OfflineClass) {
-    throw new Error(
-      "Offline rendering unavailable"
-    );
-  }
-
-  const offline = new OfflineClass(
-    2,
-    frames,
-    sampleRate
-  );
-
-  tracks.forEach(track => {
-    track.clips.forEach(clip => {
-      if (
-        clip.start >= MAX_SECONDS
-      ) return;
-
-      const available = Math.min(
-        clip.buffer.duration,
-        MAX_SECONDS - clip.start
-      );
-
-      if (available <= 0) return;
-
-      const src =
-        offline.createBufferSource();
-
-      const gain =
-        offline.createGain();
-
-      const fade =
-        offline.createGain();
-
-      const filter =
-        offline.createBiquadFilter();
-
-      src.buffer = clip.buffer;
-
-      gain.gain.value =
-        trackGain(track);
-
-      filter.type = "highshelf";
-      filter.frequency.value = 3000;
-
-      filter.gain.value =
-        track.tone;
+      src.buffer=c.buffer;
+      filter.type="highshelf";
+      filter.frequency.value=3000;
+      filter.gain.value=t.tone;
+      gain.gain.value=trackGain(t);
 
       src.connect(fade);
       fade.connect(filter);
       filter.connect(gain);
-
-      gain.connect(
-        offline.destination
-      );
-
-      applyEnvelope(
-        fade.gain,
-        clip,
-        0,
-        clip.start,
-        available
-      );
-
-      src.start(
-        Math.max(0,clip.start),
-        0,
-        available
-      );
-    });
-  });
-
-  const mixed =
-    await offline.startRendering();
-
-  let peak = 0;
-
-  for (
-    let ch = 0;
-    ch < mixed.numberOfChannels;
-    ch++
-  ) {
-    const data =
-      mixed.getChannelData(ch);
-
-    for (
-      let i = 0;
-      i < data.length;
-      i++
-    ) {
-      peak = Math.max(
-        peak,
-        Math.abs(data[i])
-      );
+      gain.connect(offline.destination);
+      scheduleFade(fade.gain,c,c.start,0,dur);
+      src.start(c.start,0,dur);
     }
   }
 
-  if (peak > 1) {
-    for (
-      let ch = 0;
-      ch < mixed.numberOfChannels;
-      ch++
-    ) {
-      const data =
-        mixed.getChannelData(ch);
-
-      for (
-        let i = 0;
-        i < data.length;
-        i++
-      ) {
-        data[i] /= peak;
-      }
+  const mixed=await offline.startRendering();
+  let peak=0;
+  for (let ch=0;ch<mixed.numberOfChannels;ch++) {
+    const data=mixed.getChannelData(ch);
+    for (let i=0;i<data.length;i++) peak=Math.max(peak,Math.abs(data[i]));
+  }
+  if (peak>1) {
+    for (let ch=0;ch<mixed.numberOfChannels;ch++) {
+      const data=mixed.getChannelData(ch);
+      for (let i=0;i<data.length;i++) data[i]/=peak;
     }
   }
-
   return wavBlob(mixed);
 }
 
+function download(blob,name) {
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
 
-/* ==========================================
-   SESSION DATA
-========================================== */
+/* LOCAL PROJECT DATABASE */
+
+function database() {
+  if (dbPromise) return dbPromise;
+  dbPromise=new Promise((resolve,reject)=> {
+    const req=indexedDB.open("XCUZE_Studio",1);
+    req.onupgradeneeded=()=> {
+      if (!req.result.objectStoreNames.contains("projects")) {
+        req.result.createObjectStore("projects",{keyPath:"id"});
+      }
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=> {
+      dbPromise=null;
+      reject(req.error);
+    };
+    req.onblocked=()=> {
+      dbPromise=null;
+      reject(new Error("Database busy"));
+    };
+  });
+  return dbPromise;
+}
+
+async function dbGet(id) {
+  const db=await database();
+  return new Promise((resolve,reject)=> {
+    const req=db.transaction("projects","readonly").objectStore("projects").get(id);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+async function dbPut(project) {
+  const db=await database();
+  return new Promise((resolve,reject)=> {
+    const tx=db.transaction("projects","readwrite");
+    tx.objectStore("projects").put(project);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error || new Error("Save aborted"));
+  });
+}
+
+function serializeWrite(task) {
+  const next=writeChain.catch(()=>{}).then(task);
+  writeChain=next.catch(()=>{});
+  return next;
+}
 
 function sessionData() {
   return {
-    bpm,
-    beatsPerBar,
-    key,
-    scale,
-    lyrics,
-    snap,
-
-    tracks:tracks.map(track => ({
-      id:track.id,
-
-      name:track.name,
-      type:track.type,
-      color:track.color,
-
-      volume:track.volume,
-
-      mute:track.mute,
-      solo:track.solo,
-
-      gain:track.gain,
-      tone:track.tone,
-
-      clips:track.clips.map(clip => ({
-        id:clip.id,
-
-        name:clip.name,
-
-        start:clip.start,
-
-        fadeIn:clip.fadeIn || 0,
-        fadeOut:clip.fadeOut || 0,
-
-        blob:
-          clip.blob ||
-          wavBlob(clip.buffer)
+    bpm,beatsPerBar,key,scale,lyrics,snap,
+    tracks:tracks.map(t=>({
+      id:t.id,name:t.name,type:t.type,color:t.color,
+      volume:t.volume,mute:t.mute,solo:t.solo,
+      gain:t.gain,tone:t.tone,
+      clips:t.clips.map(c=>({
+        id:c.id,name:c.name,start:c.start,
+        fadeIn:c.fadeIn || 0,
+        fadeOut:c.fadeOut || 0,
+        blob:c.blob || wavBlob(c.buffer)
       }))
     }))
   };
 }
 
-
-/* ==========================================
-   AUTOSAVE
-========================================== */
-
 function queueDraft() {
-  if (
-    !initialized ||
-    !projectId ||
-    saving ||
-    processing
-  ) return;
-
+  rememberState();
+  if (!initialized || !projectId || saving) return;
   clearTimeout(draftTimer);
-
-  draftTimer = setTimeout(() => {
-    flushDraft().catch(() => {
-      toast("Draft autosave failed");
-    });
+  draftTimer=setTimeout(()=> {
+    flushDraft().catch(()=>toast("Draft autosave failed"));
   },500);
 }
 
 async function flushDraft() {
   clearTimeout(draftTimer);
-
   if (!projectId) return;
-
-  const id = projectId;
-  const session = sessionData();
-
-  await serializeWrite(async () => {
-    const project =
-      await dbGet(id);
-
+  const id=projectId;
+  const session=sessionData();
+  await serializeWrite(async ()=> {
+    const project=await dbGet(id);
     if (!project) return;
-
-    project.autosave =
-      session;
-
-    project.lastActivity =
-      new Date().toISOString();
-
+    project.autosave=session;
+    project.lastActivity=new Date().toISOString();
     await dbPut(project);
   });
 }
 
-
-/* ==========================================
-   UNTITLED PROJECT NUMBER
-========================================== */
-
 async function nextUntitled() {
-  const db = await database();
-
-  return new Promise(
-    (resolve,reject) => {
-      const req = db
-        .transaction(
-          "projects",
-          "readonly"
-        )
-
-        .objectStore("projects")
-        .getAll();
-
-      req.onsuccess = () => {
-        const names = new Set(
-          req.result.map(
-            p => p.name
-          )
-        );
-
-        let n = 1;
-
-        while (
-          names.has("Untitled " + n)
-        ) {
-          n++;
-        }
-
-        resolve(n);
-      };
-
-      req.onerror = () => {
-        reject(req.error);
-      };
-    }
-  );
+  const db=await database();
+  return new Promise((resolve,reject)=> {
+    const req=db.transaction("projects","readonly").objectStore("projects").getAll();
+    req.onsuccess=()=> {
+      const names=new Set(req.result.map(p=>p.name));
+      let n=1;
+      while (names.has("Untitled "+n)) n++;
+      resolve(n);
+    };
+    req.onerror=()=>reject(req.error);
+  });
 }
 
-
-/* ==========================================
-   SAVE VERSION
-========================================== */
+/* SAVE PROJECT */
 
 function saveDetails() {
-  openSheet(
-    "Save Project",
+  openSheet("Save Project", `
+    <p class="muted">Your audio stays on this device.</p>
+    <label>Project name</label>
+    <input id="saveName" placeholder="Untitled project">
+    <label>Genre</label>
+    <input id="saveGenre" placeholder="Hip Hop, Pop...">
+    <label>Category</label>
+    <input id="saveCategory" placeholder="Song, Beat...">
+    <label>Bio</label>
+    <textarea id="saveBio" rows="3" placeholder="Project notes"></textarea>
+    <button class="primary" id="confirmSave">Save Version</button>
+  `);
+  $("saveName").value=meta.name;
+  $("saveGenre").value=meta.genre;
+  $("saveCategory").value=meta.category;
+  $("saveBio").value=meta.bio;
 
-    `
-      <p class="muted">
-        All details are optional.
-        Your audio stays on this device.
-      </p>
-
-      <label>Project name</label>
-
-      <input
-        id="saveName"
-        placeholder="Untitled project"
-      >
-
-      <label>Genre</label>
-
-      <input
-        id="saveGenre"
-        placeholder="Hip Hop, Pop..."
-      >
-
-      <label>Category</label>
-
-      <input
-        id="saveCategory"
-        placeholder="Song, Beat"
-      >
-
-      <label>Bio</label>
-
-      <textarea
-        id="saveBio"
-        rows="3"
-        placeholder="Project notes"
-      ></textarea>
-
-      <button
-        class="primary"
-        id="confirmSave"
-      >
-        Save Version
-      </button>
-    `
-  );
-
-  $("saveName").value =
-    meta.name;
-
-  $("saveGenre").value =
-    meta.genre;
-
-  $("saveCategory").value =
-    meta.category;
-
-  $("saveBio").value =
-    meta.bio;
-
-  $("confirmSave").onclick = async () => {
-    if (busy()) {
-      toast("Finish current action first");
-      return;
-    }
-
+  $("confirmSave").onclick=async () => {
+    if (busy()) return;
     if (!allDuration()) {
       toast("Add or record audio first");
       return;
     }
+    if (playing) stopPlayback();
 
-    if (playing) {
-      stopPlayback(false);
-    }
-
-    const button =
-      $("confirmSave");
-
-    button.disabled = true;
-    button.textContent = "Saving…";
-
-    saving = true;
-
+    const button=$("confirmSave");
+    button.disabled=true;
+    button.textContent="Saving…";
+    saving=true;
     clearTimeout(draftTimer);
 
-    const nextMeta = {
+    const details={
       name:$("saveName").value.trim(),
-
       genre:$("saveGenre").value.trim(),
-
       category:$("saveCategory").value.trim(),
-
       bio:$("saveBio").value.trim()
     };
 
     try {
-      const id =
-        projectId || uid();
-
-      const now =
-        new Date().toISOString();
-
-      const session =
-        sessionData();
-
+      const id=projectId || uid();
+      const now=new Date().toISOString();
+      const session=sessionData();
       toast("Rendering project audio");
+      const mix=await renderMix();
 
-      const audioWav =
-        await renderMix();
+      await serializeWrite(async ()=> {
+        const existing=await dbGet(id);
+        const versions=existing?.versions || [];
+        const name=details.name || existing?.name || "Untitled "+await nextUntitled();
+        const vid=uid();
+        const number=Math.max(versions.length,...versions.map(v=> {
+          const m=String(v.name || "").match(/^Version (\d+)$/);
+          return m ? +m[1] : 0;
+        }))+1;
 
-      await serializeWrite(async () => {
-        const existing =
-          await dbGet(id);
-
-        const versions =
-          existing?.versions || [];
-
-        const name =
-          nextMeta.name ||
-
-          existing?.name ||
-
-          "Untitled " +
-          await nextUntitled();
-
-        const highestVersion = Math.max(
-          versions.length,
-
-          ...versions.map(v => {
-            const match = String(
-              v.name || ""
-            ).match(
-              /^Version (\d+)$/
-            );
-
-            return match
-              ? +match[1]
-              : 0;
-          })
-        );
-
-        const vid = uid();
-
-        const version = {
-          id:vid,
-
-          name:
-            "Version " +
-            (highestVersion + 1),
-
-          createdAt:now,
-
-          audio:audioWav,
-          audioWav,
-
-          session
+        const version={
+          id:vid,name:"Version "+number,createdAt:now,
+          audio:mix,audioWav:mix,session
         };
 
-        const project = {
-          ...existing,
-
-          id,
-          name,
-
-          genre:nextMeta.genre,
-          category:nextMeta.category,
-          bio:nextMeta.bio,
-
-          type:"personal",
-
-          image:
-            existing?.image || null,
-
-          createdAt:
-            existing?.createdAt || now,
-
+        await dbPut({
+          ...existing,id,name,
+          genre:details.genre,category:details.category,bio:details.bio,
+          type:"personal",image:existing?.image || null,
+          createdAt:existing?.createdAt || now,
           lastActivity:now,
-
-          versions:[
-            version,
-            ...versions
-          ],
-
+          versions:[version,...versions],
           autosave:session
-        };
+        });
 
-        await dbPut(project);
-
-        projectId = id;
-        versionId = vid;
-
-        meta = {
-          ...nextMeta,
-          name
-        };
+        projectId=id;
+        versionId=vid;
+        meta={...details,name};
       });
 
-      closeSheet();
-
       try {
-        history.replaceState(
-          null,
-          "",
-
-          "studio.html?project=" +
-          encodeURIComponent(projectId) +
-
-          "&version=" +
-          encodeURIComponent(versionId)
-        );
-
+        history.replaceState(null,"","studio.html?project="+encodeURIComponent(projectId));
       } catch {}
 
+      closeSheet();
       toast("Version saved locally");
-
     } catch (err) {
-      toast(
-        err.message ||
-        "Save failed. Check storage."
-      );
-
-      button.disabled = false;
-      button.textContent =
-        "Save Version";
-
+      toast(err.message || "Save failed. Check storage.");
+      button.disabled=false;
+      button.textContent="Save Version";
     } finally {
-      saving = false;
+      saving=false;
+      updateButtons();
     }
   };
 }
 
+/* PROJECT ACTIONS */
 
-/* ==========================================
-   DOWNLOAD WAV
-========================================== */
-
-function download(blob,name) {
-  const url =
-    URL.createObjectURL(blob);
-
-  const a =
-    document.createElement("a");
-
-  a.href = url;
-  a.download = name;
-
-  document.body.appendChild(a);
-
-  a.click();
-  a.remove();
-
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  },30000);
-}
-
-
-/* ==========================================
-   PROJECT ACTIONS
-========================================== */
-
-$("saveMenuBtn").onclick = () => {
-  openSheet(
-    "Project Actions",
-
-    `
-      <button class="option" id="actionSave">
-        ${icon("cloud")} Save Version
-      </button>
-
-      <button class="option" id="actionExport">
-        ${icon("file")} Download WAV
-      </button>
-
-      <button class="option" id="actionClose">
-        ${icon("back")} Close Project
-      </button>
-    `
-  );
-
-  $("actionSave").onclick =
-    saveDetails;
-
-  $("actionExport").onclick = async () => {
-    if (busy()) {
-      toast("Finish current action first");
-      return;
-    }
-
+$("saveMenuBtn").onclick=()=> {
+  openSheet("Project Actions", `
+    <button class="option" id="actionSave">${icon("cloud")} Save Version</button>
+    <button class="option" id="actionExport">${icon("file")} Download WAV</button>
+    <button class="option" id="actionClose">${icon("back")} Close Project</button>
+  `);
+  $("actionSave").onclick=saveDetails;
+  $("actionExport").onclick=async () => {
+    if (busy()) return;
     if (!allDuration()) {
       toast("No audio to export");
       return;
     }
-
-    if (playing) {
-      stopPlayback(false);
-    }
-
-    saving = true;
-
+    if (playing) stopPlayback();
+    saving=true;
     try {
       toast("Rendering WAV");
-
-      const blob =
-        await renderMix();
-
-      if (!blob) return;
-
-      download(
-        blob,
-
-        (meta.name || "XCUZE Project") +
-        ".wav"
-      );
-
+      const blob=await renderMix();
+      if (blob) download(blob,(meta.name || "XCUZE Project")+".wav");
       closeSheet();
-
-    } catch {
-      toast("Export failed");
-
+    } catch (err) {
+      toast(err.message || "Export failed");
     } finally {
-      saving = false;
+      saving=false;
     }
   };
-
-  $("actionClose").onclick = () => {
-    closeProject();
-  };
+  $("actionClose").onclick=()=>closeProject();
 };
 
-
-/* ==========================================
-   LOAD PROJECT AND VERSION
-========================================== */
+/* LOAD SAVED SESSION */
 
 async function loadSession(session) {
-  bpm = clamp(
-    session.bpm || 120,
-    40,
-    240
-  );
+  bpm=clamp(session.bpm || 120,40,240);
+  beatsPerBar=session.beatsPerBar || 4;
+  key=session.key || "Auto";
+  scale=session.scale || "Major";
+  lyrics=session.lyrics || "";
+  snap=session.snap!==false;
+  tracks=[];
 
-  beatsPerBar =
-    session.beatsPerBar || 4;
+  const c=audio();
+  let failed=0;
 
-  key =
-    session.key || "Auto";
-
-  scale =
-    session.scale || "Major";
-
-  lyrics =
-    session.lyrics || "";
-
-  snap =
-    session.snap !== false;
-
-  tracks = [];
-
-  const c = audio();
-
-  for (
-    const saved of session.tracks || []
-  ) {
-    const track = {
+  for (const saved of session.tracks || []) {
+    const t={
       id:saved.id || uid(),
-
       name:saved.name || "Audio",
       type:saved.type || "Audio",
-
-      color:
-        saved.color ||
-        COLORS[tracks.length % COLORS.length],
-
-      volume:
-        saved.volume ?? 1,
-
-      mute:
-        !!saved.mute,
-
-      solo:
-        !!saved.solo,
-
-      gain:
-        saved.gain ?? 0,
-
-      tone:
-        saved.tone ?? 0,
-
+      color:saved.color || COLORS[tracks.length%COLORS.length],
+      volume:saved.volume ?? 1,
+      mute:!!saved.mute,
+      solo:!!saved.solo,
+      gain:saved.gain ?? 0,
+      tone:saved.tone ?? 0,
       clips:[]
     };
 
-    for (
-      const savedClip of saved.clips || []
-    ) {
-      if (!savedClip.blob) continue;
-
+    for (const sc of saved.clips || []) {
+      if (!sc.blob) continue;
       try {
-        const original =
-          await c.decodeAudioData(
-            await savedClip.blob.arrayBuffer()
-          );
-
-        const start =
-          clampTime(savedClip.start);
-
-        const buffer = trimBuffer(
-          original,
-          MAX_SECONDS - start
-        );
-
+        const decoded=await c.decodeAudioData(await sc.blob.arrayBuffer());
+        const start=clampTime(sc.start);
+        const buffer=decoded.duration>MAX_SECONDS-start ?
+          sliceBuffer(decoded,0,MAX_SECONDS-start) : decoded;
         if (!buffer) continue;
 
-        track.clips.push({
-          id:
-            savedClip.id || uid(),
-
-          name:
-            savedClip.name || "Audio",
-
-          start,
-          buffer,
-
-          fadeIn:clamp(
-            savedClip.fadeIn || 0,
-            0,
-            buffer.duration
-          ),
-
-          fadeOut:clamp(
-            savedClip.fadeOut || 0,
-            0,
-            buffer.duration
-          ),
-
-          blob:
-            buffer === original
-              ? savedClip.blob
-              : wavBlob(buffer)
+        t.clips.push({
+          id:sc.id || uid(),
+          name:sc.name || "Audio",
+          start,buffer,
+          fadeIn:clamp(sc.fadeIn || 0,0,buffer.duration),
+          fadeOut:clamp(sc.fadeOut || 0,0,buffer.duration),
+          blob:buffer===decoded ? sc.blob : wavBlob(buffer)
         });
-
       } catch {
-        toast(
-          "An audio clip could not be loaded"
-        );
+        failed++;
       }
     }
-
-    tracks.push(track);
+    tracks.push(t);
   }
 
-  selected =
-    tracks[0]?.id || null;
-
-  selectedClip = null;
-  position = 0;
-
-  $("keyBtn").textContent =
-    "Key: " + key;
-
+  selected=tracks[0]?.id || null;
+  selectedClip=null;
+  position=0;
+  $("keyBtn").textContent="Key: "+key;
   render();
+
+  if (failed) toast(failed+" audio clip(s) could not be loaded");
 }
 
-
-/* ==========================================
-   CLOSE PROJECT
-========================================== */
-
-async function closeProject(
-  destination = "myproject.html"
-) {
+async function closeProject(destination="myproject.html") {
   if (busy()) {
-    toast(
-      "Finish recording or saving first"
-    );
-
+    toast("Finish recording or saving first");
     return;
   }
 
-  stopPlayback(false);
+  stopPlayback();
 
   if (projectId) {
     try {
       await flushDraft();
-
     } catch {
-      toast(
-        "Could not save draft"
-      );
-
+      toast("Could not save draft");
       return;
     }
-
-  } else if (allDuration() > 0) {
-    if (
-      confirm(
-        "Save this project before closing?"
-      )
-    ) {
+  } else if (allDuration()>0) {
+    if (confirm("Save this project before closing?")) {
       saveDetails();
       return;
     }
-
-    if (
-      !confirm(
-        "Close without saving this new project?"
-      )
-    ) {
-      return;
-    }
+    if (!confirm("Close without saving this new project?")) return;
   }
 
   stopMonitoring();
-
-  monitoring = false;
   releaseMic();
-
-  location.href = destination;
+  location.href=destination;
 }
 
-$("backBtn").onclick = () => {
-  closeProject();
-};
+$("backBtn").onclick=()=>closeProject();
 
+/* KEYBOARD */
 
-/* ==========================================
-   INITIALIZE STUDIO
-========================================== */
+document.addEventListener("keydown",e=> {
+  if (e.key==="Escape") closeSheet();
+
+  const editing=["INPUT","TEXTAREA","SELECT","BUTTON"]
+    .includes(document.activeElement?.tagName);
+
+  if (e.code==="Space" && !editing && $("sheetback").hidden) {
+    e.preventDefault();
+    if (!busy()) {
+      if (playing) stopPlayback();
+      else startPlayback();
+    }
+  }
+
+  if ((e.ctrlKey || e.metaKey) && !editing && e.key.toLowerCase()==="z") {
+    e.preventDefault();
+    if (e.shiftKey) restoreHistory(redoHistory,undoHistory);
+    else restoreHistory(undoHistory,redoHistory);
+  }
+
+  if ((e.ctrlKey || e.metaKey) && !editing && e.key.toLowerCase()==="y") {
+    e.preventDefault();
+    restoreHistory(redoHistory,undoHistory);
+  }
+});
+
+/* RESIZE */
+
+let resizeTimer=null;
+window.addEventListener("resize",()=> {
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=> {
+    if (tab==="tracks") render();
+  },100);
+});
+
+/* CLEANUP */
+
+window.addEventListener("pagehide",()=> {
+  clearTimeout(recordTimer);
+  clearTimeout(draftTimer);
+
+  if (recorder && recorder.state!=="inactive") {
+    try { recorder.stop(); } catch {}
+  }
+
+  recording=false;
+  stopPlayback();
+  stopMonitoring();
+  stream?.getTracks().forEach(t=>t.stop());
+  stream=null;
+});
+
+/* INITIALIZE */
 
 async function init() {
-  installFullscreenStyles();
-  installZoomStyle();
+  installScreenStyle();
+  installZoom();
 
-  const params =
-    new URLSearchParams(
-      location.search
-    );
-
-  projectId =
-    params.get("project") ||
-    params.get("id");
-
-  versionId =
-    params.get("version");
+  const params=new URLSearchParams(location.search);
+  projectId=params.get("project") || params.get("id");
+  versionId=params.get("version");
 
   try {
     if (projectId) {
-      const project =
-        await dbGet(projectId);
+      const project=await dbGet(projectId);
 
       if (!project) {
-        projectId = null;
-        versionId = null;
-
-        toast(
-          "Project not found on this device"
-        );
-
+        projectId=null;
+        versionId=null;
+        toast("Project not found on this device");
       } else {
-        meta = {
-          name:
-            project.name || "",
-
-          genre:
-            project.genre || "",
-
-          category:
-            project.category || "",
-
-          bio:
-            project.bio || ""
+        meta={
+          name:project.name || "",
+          genre:project.genre || "",
+          category:project.category || "",
+          bio:project.bio || ""
         };
 
-        const version = versionId
-          ? project.versions?.find(
-              v => v.id === versionId
-            )
+        const version=versionId
+          ? project.versions?.find(v=>v.id===versionId)
           : null;
 
         if (versionId && !version) {
           toast("Version not found");
-
-          projectId = null;
-          versionId = null;
-
-        } else {
-          const session =
-            version?.session ||
-
-            project.autosave ||
-
-            project.versions?.[0]?.session;
-
-          if (session) {
-            await loadSession(session);
-          }
         }
+
+        const session=version?.session ||
+          project.autosave ||
+          project.versions?.[0]?.session;
+
+        if (session) await loadSession(session);
       }
     }
-
   } catch {
-    toast(
-      "Local storage unavailable"
-    );
+    toast("Local storage unavailable");
   }
 
-  if (!tracks.length) {
-    makeTrack("Voice/Audio");
-  }
+  if (!tracks.length) makeTrack("Voice/Audio");
 
-  initialized = true;
-
+  initialized=true;
+  installHistory();
   render();
-
   updateHead();
   updateButtons();
 
-  /*
-    Original fullscreen behavior unchanged.
-  */
-
-  enterFullscreen();
-
-  if (
-    params.get("mode") === "record"
-  ) {
-    toast(
-      "Tap the red button to record"
-    );
+  if (params.get("mode")==="record") {
+    toast("Tap the red button to record");
   }
 
-  if (
-    params.get("mode") === "import"
-  ) {
-    openSheet(
-      "Import Audio",
-
-      `
-        <p class="muted">
-          Choose audio from your device.
-        </p>
-
-        <button
-          class="primary"
-          id="pickImport"
-        >
-          Choose Audio
-        </button>
-      `
-    );
-
-    $("pickImport").onclick = () => {
+  if (params.get("mode")==="import") {
+    openSheet("Import Audio", `
+      <p class="muted">Choose audio from your device.</p>
+      <button class="primary" id="pickImport">Choose Audio</button>
+    `);
+    $("pickImport").onclick=()=> {
       closeSheet();
       chooseFiles(null);
     };
   }
 }
 
-
-/* ==========================================
-   RESPONSIVE RESIZE
-========================================== */
-
-let resizeTimer = null;
-
-window.addEventListener(
-  "resize",
-
-  () => {
-    clearTimeout(resizeTimer);
-
-    resizeTimer = setTimeout(() => {
-      if (tab === "tracks") {
-        render();
-      }
-    },100);
-  }
-);
-
-
-/* ==========================================
-   AUDIO DEVICE DISCONNECTION
-========================================== */
-
-navigator.mediaDevices?.addEventListener?.(
-  "devicechange",
-
-  () => {
-    if (
-      stream &&
-      !stream.getAudioTracks().some(
-        t => t.readyState === "live"
-      )
-    ) {
-      if (recording) {
-        stopRecord();
-      }
-
-      stopMonitoring();
-
-      releaseMic();
-
-      updateButtons();
-
-      toast("Audio device disconnected");
-    }
-  }
-);
-
-
-/* ==========================================
-   PAGE CLEANUP
-========================================== */
-
-window.addEventListener(
-  "pagehide",
-
-  () => {
-    clearTimeout(recordTimer);
-    clearTimeout(draftTimer);
-
-    if (
-      recorder &&
-      recorder.state !== "inactive"
-    ) {
-      try {
-        recorder.stop();
-      } catch {}
-    }
-
-    recording = false;
-
-    stopPlayback(false);
-
-    stopMonitoring();
-    releaseMic();
-  }
-);
-
-
-/* ==========================================
-   START
-========================================== */
-
 init();
 
+
+// Hide Redo button
+const hideRedoStyle = document.createElement("style");
+hideRedoStyle.textContent = `
+  #redoBtn {
+    display: none !important;
+  }
+`;
+document.head.appendChild(hideRedoStyle);
+
+
 </script>
+
+<!-- kisi bhi page ko full screen banane ke liye  -->
+<script>
+(() => {
+  const style = document.createElement("style");
+  style.textContent = `
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      margin: 0;
+      overscroll-behavior: none;
+    }
+  `;
+  document.head.appendChild(style);
+
+  async function goFullscreen() {
+    if (document.fullscreenElement ||
+        document.webkitFullscreenElement) return;
+
+    const root = document.documentElement;
+    const request = root.requestFullscreen ||
+                    root.webkitRequestFullscreen;
+
+    if (!request) return;
+
+    try {
+      await request.call(root);
+    } catch (error) {
+      console.log("Fullscreen unavailable:", error.message);
+    }
+  }
+
+  document.addEventListener("click", goFullscreen);
+  document.addEventListener("keydown", goFullscreen);
+})();
+</script>
+
 
 </body>
 </html>
