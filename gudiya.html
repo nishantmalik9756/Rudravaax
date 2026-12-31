@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>Gudiya — The Experience</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --black: #000;
+    --white: #fff;
+    --grey: #999;
+    --muted: #656565;
+    --line: rgba(255,255,255,.18);
+    --heading: 'Anton', sans-serif;
+    --body: 'Space Grotesk', sans-serif;
+    --classic: 'Playfair Display', serif;
+    --tech: 'Orbitron', sans-serif;
+    --ease: cubic-bezier(.22,1,.36,1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font-family: var(--body);
+}
+
+body {
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+#backgroundVideo {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) brightness(.4);
+    pointer-events: none;
+}
+
+.background-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgba(0,0,0,.35);
+    pointer-events: none;
+}
+
+.film-grain {
+    position: fixed;
+    inset: -50%;
+    z-index: 30;
+    opacity: .035;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain .2s steps(2) infinite;
+}
+
+@keyframes grain {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(-1%,1%); }
+    50% { transform: translate(1%,-1%); }
+    75% { transform: translate(-1%,-1%); }
+    100% { transform: translate(1%,1%); }
+}
+
+#app {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+}
+
+.scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(24px) scale(.985);
+    filter: blur(5px);
+    transition:
+        opacity .42s ease,
+        transform .65s var(--ease),
+        filter .4s ease,
+        visibility .42s;
+}
+
+.scene.active {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+}
+
+.scene.leaving {
+    opacity: 0;
+    transform: translateY(-20px) scale(1.02);
+    filter: blur(8px);
+}
+
+.micro-label {
+    display: block;
+    font-family: var(--tech);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .3em;
+    line-height: 1.8;
+    color: #aaa;
+    text-align: center;
+}
+
+.main-heading,
+.gallery-heading h2,
+.birthday-wrap h1 {
+    font-family: var(--heading);
+    font-weight: 400;
+    letter-spacing: .025em;
+    line-height: .95;
+}
+
+.main-heading {
+    margin-top: 25px;
+    font-size: clamp(75px,10vw,145px);
+}
+
+.main-heading span,
+.message-title span,
+.gallery-heading h2 span,
+.birthday-wrap h1 span,
+.wish-card h2 span {
+    color: #999;
+}
+
+.login-wrap {
+    width: min(480px,100%);
+    text-align: center;
+    animation: entrance .9s var(--ease) both;
+}
+
+@keyframes entrance {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+        filter: blur(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+.login-card {
+    margin-top: 35px;
+    padding: 30px;
+    text-align: left;
+    background: rgba(0,0,0,.45);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(20px);
+}
+
+.login-card label {
+    display: block;
+    margin: 20px 0 9px;
+    color: #aaa;
+    font-family: var(--tech);
+    font-size: 9px;
+    letter-spacing: .2em;
+}
+
+.login-card input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid var(--line);
+    color: white;
+    outline: none;
+}
+
+.login-card input:focus {
+    border-color: #fff;
+}
+
+.hint {
+    margin-top: 16px;
+    color: #999;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.main-button {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    min-height: 53px;
+    margin-top: 22px;
+    padding: 12px 20px;
+    overflow: hidden;
+    background: #fff;
+    color: #000;
+    border: 1px solid #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .17em;
+    transition: .3s var(--ease);
+}
+
+.main-button:hover {
+    background: #000;
+    color: #fff;
+    transform: translateY(-3px);
+}
+
+.main-button:active {
+    transform: scale(.97);
+}
+
+.error {
+    min-height: 18px;
+    margin-top: 10px;
+    color: #ccc;
+    font-size: 11px;
+}
+
+/* FULLSCREEN GATE */
+
+#fullscreenGate {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #000;
+    text-align: center;
+}
+
+.gate-content {
+    width: min(450px,90%);
+}
+
+.gate-content h1 {
+    margin-top: 20px;
+    font-family: var(--heading);
+    font-size: clamp(75px,12vw,140px);
+}
+
+.gate-content h1 span {
+    color: #888;
+}
+
+.gate-content p {
+    margin-top: 15px;
+    color: #999;
+    font-family: var(--classic);
+    font-style: italic;
+}
+
+/* ROTATION GATE */
+
+#rotateScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: #000;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+.rotate-icon {
+    font-size: 70px;
+    animation: rotateIcon 2s infinite ease-in-out;
+}
+
+@keyframes rotateIcon {
+    50% { transform: rotate(90deg); }
+}
+
+#rotateScreen h2 {
+    margin-top: 20px;
+    font-family: var(--heading);
+    letter-spacing: .1em;
+}
+
+#rotateScreen p {
+    margin-top: 12px;
+    color: #888;
+    font-size: 12px;
+}
+
+/* BIRTHDAY MESSAGE */
+
+.message-wrap {
+    width: min(900px,100%);
+    text-align: center;
+}
+
+.message-title {
+    margin-top: 28px;
+    font-family: var(--heading);
+    font-size: clamp(65px,10vw,135px);
+    line-height: .98;
+    letter-spacing: .015em;
+    animation: titleReveal .8s var(--ease) both;
+}
+
+@keyframes titleReveal {
+    from {
+        opacity: 0;
+        transform: translateY(50px) scale(.95);
+        filter: blur(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+.message-copy {
+    max-width: 650px;
+    margin: 28px auto 0;
+    font-family: var(--classic);
+    font-size: clamp(16px,2vw,23px);
+    font-style: italic;
+    line-height: 1.9;
+    letter-spacing: .005em;
+    color: #dedede;
+}
+
+.message-copy p {
+    margin: 7px 0;
+    opacity: 0;
+    animation: copyReveal .7s var(--ease) forwards;
+}
+
+.message-copy p:nth-child(1) { animation-delay: .4s; }
+.message-copy p:nth-child(2) { animation-delay: .7s; }
+.message-copy p:nth-child(3) { animation-delay: 1s; }
+.message-copy p:nth-child(4) { animation-delay: 1.3s; }
+
+@keyframes copyReveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.infinity-love {
+    margin-top: 25px;
+    font-size: clamp(30px,5vw,55px);
+    letter-spacing: .2em;
+    animation: infinityGlow 2s ease-in-out infinite alternate;
+}
+
+.infinity-love span {
+    display: block;
+    margin-top: 8px;
+    font-family: var(--heading);
+    font-size: 24px;
+    letter-spacing: .35em;
+}
+
+@keyframes infinityGlow {
+    from {
+        opacity: .65;
+        text-shadow: 0 0 5px white;
+        transform: scale(.98);
+    }
+    to {
+        opacity: 1;
+        text-shadow: 0 0 28px white;
+        transform: scale(1.03);
+    }
+}
+
+/* GALLERY */
+
+.gallery-heading {
+    position: absolute;
+    top: 7%;
+    text-align: center;
+}
+
+.gallery-heading h2 {
+    margin-top: 12px;
+    font-size: clamp(35px,5vw,70px);
+}
+
+.photo-stage {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    gap: 65px;
+    width: min(1100px,90%);
+    margin-top: 45px;
+}
+
+/* UPDATED PHOTO BORDER SIZE */
+
+.photo-container {
+    position: relative;
+    display: inline-block;
+    width: fit-content;
+    height: fit-content;
+    max-width: 100%;
+    max-height: min(58vh,520px);
+    justify-self: center;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.5);
+    background: #080808;
+    box-shadow: 0 20px 80px rgba(0,0,0,.55);
+    touch-action: pan-y;
+    isolation: isolate;
+    line-height: 0;
+}
+
+.photo-container img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(58vh,520px);
+    object-fit: contain;
+    filter: grayscale(1) contrast(1.08);
+    transition:
+        filter .5s ease,
+        transform .8s var(--ease),
+        opacity .35s ease;
+}
+
+.photo-container:hover img {
+    transform: scale(1.035);
+}
+
+.photo-details {
+    text-align: left;
+}
+
+#photoNumber {
+    font-family: var(--tech);
+    font-size: 10px;
+    letter-spacing: .2em;
+    color: #aaa;
+}
+
+#shayariText {
+    margin-top: 30px;
+    font-family: var(--classic);
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(15px,3vw,30px);
+    line-height: 1.5;
+    white-space: pre-line;
+}
+
+#photoCaption {
+    margin-top: 20px;
+    color: #999;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.audio-label {
+    display: block;
+    margin-top: 25px;
+    font-family: var(--tech);
+    font-size: 8px;
+    letter-spacing: .18em;
+    color: #aaa;
+}
+
+.gallery-controls {
+    position: absolute;
+    right: 6%;
+    bottom: 5%;
+    display: flex;
+    gap: 12px;
+}
+
+.circle-button {
+    width: 47px;
+    height: 47px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: #fff;
+    font-size: 19px;
+    transition: .3s ease;
+}
+
+.circle-button:hover {
+    background: #fff;
+    color: #000;
+}
+
+.swipe-hint {
+    display: none;
+    position: absolute;
+    bottom: 16px;
+    font-family: var(--tech);
+    font-size: 8px;
+    letter-spacing: .2em;
+    color: #888;
+}
+
+/* WATER RIPPLE EFFECT */
+
+.ripple {
+    position: absolute;
+    z-index: 5;
+    left: var(--x);
+    top: var(--y);
+    width: 20px;
+    height: 20px;
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%,-50%) scale(.1);
+    opacity: .9;
+    animation: waterWave 1.35s ease-out forwards;
+}
+
+@keyframes waterWave {
+    0% {
+        transform: translate(-50%,-50%) scale(.1);
+        opacity: .8;
+        border-width: 2px;
+    }
+    45% { opacity: .45; }
+    100% {
+        transform: translate(-50%,-50%) scale(12);
+        opacity: 0;
+        border-width: .4px;
+    }
+}
+
+/* VIDEO */
+
+.video-scene {
+    padding: 0;
+    background: #000;
+}
+
+#mainVideo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+/* BIRTHDAY REVEAL */
+
+.birthday-wrap {
+    text-align: center;
+    animation: titleReveal .9s var(--ease) both;
+}
+
+.birthday-wrap h1 {
+    margin-top: 25px;
+    font-size: clamp(95px,15vw,200px);
+}
+
+.birthday-name {
+    margin-top: 25px;
+    font-family: var(--classic);
+    font-size: clamp(35px,5vw,60px);
+    font-style: italic;
+}
+
+/* WISH CARD */
+
+.wish-card {
+    width: min(560px,100%);
+    padding: 40px;
+    background: rgba(0,0,0,.55);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(20px);
+    text-align: center;
+}
+
+.wish-card h2 {
+    margin-top: 20px;
+    font-family: var(--heading);
+    font-size: clamp(40px,5vw,65px);
+    line-height: 1.1;
+}
+
+.wish-card > p {
+    margin-top: 15px;
+    color: #aaa;
+    font-family: var(--classic);
+    font-style: italic;
+}
+
+#wishMessage {
+    width: 100%;
+    height: 135px;
+    resize: none;
+    margin-top: 25px;
+    padding: 15px;
+    background: rgba(255,255,255,.04);
+    color: #fff;
+    border: 1px solid var(--line);
+    outline: none;
+    line-height: 1.8;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+#wishMessage:focus {
+    border-color: #fff;
+}
+
+.skip-button {
+    margin-top: 18px;
+    padding: 10px 25px;
+    background: transparent;
+    border: 0;
+    color: #999;
+    font-size: 10px;
+    letter-spacing: .2em;
+}
+
+.skip-button:hover {
+    color: #fff;
+}
+
+/* RESPONSIVE */
+
+@media (orientation: portrait) {
+    #rotateScreen {
+        display: flex;
+    }
+
+    #app,
+    #fullscreenGate {
+        display: none !important;
+    }
+}
+
+@media (max-width: 750px) {
+    .scene {
+        padding: 20px;
+    }
+
+    .photo-stage {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        width: 95%;
+        margin-top: 30px;
+    }
+
+    .photo-container {
+        max-width: 100%;
+        max-height: 35vh;
+    }
+
+    .photo-container img {
+        max-width: 100%;
+        max-height: 35vh;
+    }
+
+    .photo-details {
+        text-align: center;
+    }
+
+    #shayariText {
+        margin-top: 10px;
+        font-size: 27px;
+    }
+
+    .gallery-heading {
+        top: 4%;
+    }
+
+    .gallery-heading h2 {
+        font-size: 34px;
+    }
+
+    .gallery-controls {
+        display: none;
+    }
+
+    .swipe-hint {
+        display: block;
+    }
+
+    .message-title {
+        font-size: 60px;
+    }
+
+    .message-copy {
+        font-size: 15px;
+    }
+
+    .wish-card {
+        padding: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVE DESIGN
+========================================= */
+
+@media screen and (max-width: 750px) {
+
+    html,
+    body,
+    #app {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    .scene {
+        padding: 14px;
+    }
+
+    /* LOGIN */
+
+    .login-wrap {
+        width: min(420px, 94%);
+    }
+
+    .main-heading {
+        font-size: clamp(55px, 12vw, 90px);
+        margin-top: 15px;
+    }
+
+    .login-card {
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    .login-card input {
+        height: 44px;
+        font-size: 14px;
+    }
+
+    .main-button {
+        min-height: 48px;
+        font-size: 9px;
+    }
+
+    /* FULLSCREEN GATE */
+
+    .gate-content {
+        width: 90%;
+    }
+
+    .gate-content h1 {
+        font-size: clamp(65px, 13vw, 100px);
+    }
+
+    .gate-content p {
+        font-size: 13px;
+    }
+
+    /* BIRTHDAY MESSAGE */
+
+    .message-wrap {
+        width: 100%;
+        padding: 10px;
+    }
+
+    .message-title {
+        font-size: clamp(42px, 9vw, 68px);
+        margin-top: 18px;
+    }
+
+    .message-copy {
+        width: 95%;
+        margin-top: 18px;
+        font-size: clamp(13px, 2.5vw, 17px);
+        line-height: 1.65;
+    }
+
+    .message-copy p {
+        margin: 5px 0;
+    }
+
+    .infinity-love {
+        margin-top: 15px;
+        font-size: 32px;
+    }
+
+    .infinity-love span {
+        font-size: 17px;
+    }
+
+    /* GALLERY */
+
+    .gallery-heading {
+        top: 3%;
+        width: 100%;
+        padding: 0 10px;
+    }
+
+    .gallery-heading h2 {
+        font-size: clamp(25px, 5vw, 38px);
+        margin-top: 7px;
+    }
+
+    .photo-stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+        align-items: center;
+        gap: 16px;
+        width: 96%;
+        margin-top: 25px;
+    }
+
+    .photo-container {
+        display: inline-block;
+        width: fit-content;
+        max-width: 100%;
+        height: auto;
+        max-height: 48vh;
+        overflow: hidden;
+        justify-self: center;
+        line-height: 0;
+    }
+
+    .photo-container img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 48vh;
+        object-fit: contain;
+    }
+
+    .photo-details {
+        min-width: 0;
+        text-align: left;
+    }
+
+    #photoNumber {
+        font-size: 8px;
+    }
+
+    #shayariText {
+        margin-top: 12px;
+        font-size: clamp(18px, 3.5vw, 28px);
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    #photoCaption {
+        margin-top: 10px;
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .audio-label {
+        margin-top: 12px;
+        font-size: 7px;
+    }
+
+    .gallery-controls {
+        display: flex;
+        right: 4%;
+        bottom: 3%;
+        gap: 8px;
+    }
+
+    .circle-button {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+
+    .swipe-hint {
+        display: block;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 7px;
+    }
+
+    /* VIDEO */
+
+    .video-scene {
+        padding: 0;
+    }
+
+    #mainVideo {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* BIRTHDAY REVEAL */
+
+    .birthday-wrap {
+        width: 100%;
+        padding: 10px;
+    }
+
+    .birthday-wrap h1 {
+        font-size: clamp(65px, 13vw, 120px);
+    }
+
+    .birthday-name {
+        font-size: clamp(25px, 5vw, 42px);
+        margin-top: 15px;
+    }
+
+    /* WISH CARD */
+
+    .wish-card {
+        width: min(460px, 95%);
+        padding: 22px;
+    }
+
+    .wish-card h2 {
+        font-size: clamp(34px, 7vw, 50px);
+    }
+
+    .wish-card > p {
+        font-size: 12px;
+    }
+
+    #wishMessage {
+        height: 110px;
+        font-size: 13px;
+    }
+
+}
+
+
+/* =========================================
+   VERY SMALL MOBILE SCREENS
+========================================= */
+
+@media screen and (max-width: 480px) {
+
+    .scene {
+        padding: 10px;
+    }
+
+    .photo-stage {
+        gap: 10px;
+        width: 98%;
+    }
+
+    .photo-container {
+        max-height: 42vh;
+    }
+
+    .photo-container img {
+        max-height: 42vh;
+    }
+
+    #shayariText {
+        font-size: clamp(16px, 4vw, 23px);
+    }
+
+    #photoCaption {
+        font-size: 9px;
+    }
+
+    .gallery-heading h2 {
+        font-size: 25px;
+    }
+
+    .micro-label {
+        font-size: 7px;
+        letter-spacing: .2em;
+    }
+
+}
+
+
+/* =========================================
+   SHORT MOBILE LANDSCAPE SCREENS
+========================================= */
+
+@media screen and (max-height: 450px) and (orientation: landscape) {
+
+    .scene {
+        padding: 8px;
+    }
+
+    .photo-stage {
+        margin-top: 20px;
+        gap: 12px;
+    }
+
+    .photo-container {
+        max-height: 65vh;
+    }
+
+    .photo-container img {
+        max-height: 65vh;
+    }
+
+    .gallery-heading {
+        top: 2%;
+    }
+
+    .gallery-heading h2 {
+        font-size: 25px;
+    }
+
+    .message-title {
+        font-size: 48px;
+        margin-top: 10px;
+    }
+
+    .message-copy {
+        margin-top: 10px;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .infinity-love {
+        margin-top: 8px;
+        font-size: 22px;
+    }
+
+    .wish-card {
+        padding: 12px 20px;
+    }
+
+    #wishMessage {
+        height: 70px;
+        margin-top: 12px;
+    }
+
+    .main-button {
+        min-height: 38px;
+        margin-top: 10px;
+    }
+
+}
+
+
+/* =========================================
+   TOUCH DEVICE OPTIMIZATION
+========================================= */
+
+@media (hover: none) and (pointer: coarse) {
+
+    .main-button:hover {
+        background: #fff;
+        color: #000;
+        transform: none;
+    }
+
+    .circle-button:hover {
+        background: transparent;
+        color: #fff;
+    }
+
+    .photo-container:hover img {
+        transform: none;
+    }
+
+    button {
+        touch-action: manipulation;
+    }
+
+}
+
+/* MOBILE: FIT EVERYTHING IN ONE SCREEN */
+@media screen and (max-width: 750px) {
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden !important;
+    }
+
+    #app,
+    .app,
+    main {
+        width: 100%;
+        height: 100dvh;
+        min-height: 0;
+        max-height: 100dvh;
+        overflow: hidden !important;
+        box-sizing: border-box;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    section,
+    .screen,
+    .scene {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        max-height: 100dvh;
+        overflow: hidden !important;
+    }
+
+    
+
+    h1 {
+        font-size: clamp(20px, 5vw, 32px);
+    }
+
+    p {
+        font-size: clamp(11px, 3vw, 15px);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND VIDEO URL -->
+<video id="backgroundVideo" autoplay muted loop playsinline>
+    <source src="https://share.deepstorage.dev/c2_bef1bea726c6e56713930c98fd019675/gdbg.mp4" type="video/mp4">
+</video>
+ 
+<div class="background-shade"></div>
+<div class="film-grain"></div>
+
+<!-- ROTATION GATE -->
+<div id="rotateScreen">
+    <div class="rotate-icon">↻</div>
+    <h2>ROTATE YOUR DEVICE</h2>
+    <p>This experience requires landscape mode.</p>
+</div>
+
+<!-- FULLSCREEN GATE -->
+<div id="fullscreenGate">
+    <div class="gate-content">
+        <span class="micro-label">A PRIVATE EXPERIENCE</span>
+        <h1>GU<span>DIYA</span></h1>
+        <p>Enter fullscreen to begin.</p>
+        <button id="startFullscreen" class="main-button">
+            ENTER EXPERIENCE ↗
+        </button>
+    </div>
+</div>
+
+<main id="app">
+
+    <!-- LOGIN -->
+    <section id="login" class="scene active">
+        <div class="login-wrap">
+            <span class="micro-label">IDENTITY VERIFICATION</span>
+
+            <h1 class="main-heading">
+                HELLO<br><span>GUDIYA</span>
+            </h1>
+
+            <div class="login-card">
+                <label>USERNAME</label>
+                <input value="@garima" readonly>
+
+                <label>PASSWORD</label>
+                <input id="password" type="password" placeholder="Enter password">
+
+                <p class="hint">
+                    Hint: What Nishant often says to you?
+                    Triple A at the end.
+                </p>
+
+                <p id="loginError" class="error"></p>
+
+                <button id="loginButton" class="main-button">
+                    UNLOCK EXPERIENCE ↗
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- BIRTHDAY MESSAGE -->
+    <section id="messageScene" class="scene">
+        <div class="message-wrap">
+            <span class="micro-label">A MESSAGE FOR YOU</span>
+
+            <h1 class="message-title">
+                AB TOH<br>
+                <span>18 KI HO GAYI.</span>
+            </h1>
+
+            <div class="message-copy">
+                <p>It's okay...</p>
+<p>You'll always be like my little girl.</p>
+<p>Stay happy.</p>
+<p>
+    So much love... more than anyone has ever given,
+    or could ever give.
+</p>
+            </div>
+
+            <div class="infinity-love">
+                ∞ ∞ ∞
+                <span>LOVE</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- PHOTO GALLERY -->
+    <section id="gallery" class="scene">
+
+        <div class="gallery-heading">
+            <span class="micro-label">A COLLECTION FOR YOU</span>
+            <h2>SOME <span>SHAYARIES</span> FOR YOU</h2>
+        </div>
+
+        <div id="photoStage" class="photo-stage">
+
+            <div class="photo-container" id="rippleArea">
+                <img id="photoImage" alt="Photograph">
+                <div id="rippleLayer"></div>
+            </div>
+
+            <div class="photo-details">
+                <span id="photoNumber">01 / 01</span>
+                <p id="shayariText"></p>
+                <p id="photoCaption"></p>
+                <span class="audio-label">●</span>
+            </div>
+
+        </div>
+
+        <div class="gallery-controls">
+            <button id="previousPhoto" class="circle-button">←</button>
+            <button id="nextPhoto" class="circle-button">→</button>
+        </div>
+
+        <p class="swipe-hint">SWIPE TO EXPLORE</p>
+
+    </section>
+
+    <!-- VIDEO PLAYER -->
+    <section id="videoScene" class="scene video-scene">
+        <video id="mainVideo" playsinline preload="auto"></video>
+    </section>
+
+    <!-- BIRTHDAY REVEAL -->
+    <section id="birthdayScene" class="scene">
+        <div class="birthday-wrap">
+            <span class="micro-label">TODAY IS YOUR DAY</span>
+
+            <h1>
+                HAPPY<br>
+                <span>BIRTHDAY</span>
+            </h1>
+
+            <p class="birthday-name">Meri Gudiyaaa!</p>
+        </div>
+    </section>
+
+    <!-- WISH CARD -->
+    <section id="wishScene" class="scene">
+        <div class="wish-card">
+
+            <span class="micro-label">ONE LAST THING</span>
+
+            <h2>
+                A MESSAGE TO<br>
+                <span>NISHANT.</span>
+            </h2>
+
+            <p>Write whatever you want.</p>
+
+            <textarea
+                id="wishMessage"
+                placeholder="Your message..."
+            ></textarea>
+
+            <button id="shareButton" class="main-button">
+                SHARE WITH NISHANT ↗
+            </button>
+
+            <button id="skipButton" class="skip-button">
+                SKIP
+            </button>
+
+            <p id="wishError" class="error"></p>
+        </div>
+    </section>
+
+</main>
+
+<audio id="photoAudio" preload="none"></audio>
+
+<script>
+
+"use strict";
+
+/* =====================================================
+   01. YOUR CONTENT — PASTE LINKS HERE
+===================================================== */
+
+const SETTINGS = {
+
+    password: "gudiyaaa",
+
+    // BACKGROUND VIDEO
+    backgroundVideo: "",
+
+    // MAIN SONG — STARTS WHEN FULLSCREEN BEGINS
+    mainAudio: "https://share.deepstorage.dev/c2_b93f485d49ee028f747da821ec29fa41/birthdayaudio.mp4",
+
+    // EMAIL ADDRESS
+    nishantEmail: "nishantmalik9756@gmail.com"
+
+};
+
+
+/* =====================================================
+   02. PHOTOS — ADD UNLIMITED PHOTOS
+===================================================== */
+
+const PHOTOS = [
+
+    {
+        image: "images/1.jpeg",
+        audio: "",
+        shayari:  "🤍🌙 Chaand har raat mein ho, vishwas nahi hota..!!\n Phool har baag mein khaas nahi hota,\n Mil jaate hain log bahut is duniya mein,\n Par har koi dil ke itne paas nahi hota..!! ❤️",
+         caption: "Not Written by me[BUT THIS IS FOR U]"
+    },
+
+    {
+        image: "images/2.jpeg",
+        audio: "",
+        shayari: "Tum aadat Bn jaaoge.. ye dar lagta h..,\nAisi Aafat Ko Dekh,, Sir Dard Badtha Hai..,\nJaanta Hu Tum Saare Marz Ki Dava ho...,\nPr jayada dwaa lene se bhi to karz badhta h..\n",
+        caption: "Written by me"
+    },
+
+    {
+        image: "images/3.jpeg",
+        audio: "",
+        shayari: "Par Ek Baat ko..Tum Sun Lena Meri Khudse..,\nKhuda Or Tum me .. ek na chunn paaunga mai,\nChand Na Banna oh Meri Jaana Tum.,\nVarna Kabhi Na Tujhse Mil paaunga mai..,\nTaara Tu Ban Gyi Agar .. to aake Tere Pass me hi Jal Jaaunga mai,\n```\n```",
+        caption: "Written by me"
+    },
+
+    {
+        image: "images/4.jpeg",
+        audio: "",
+        shayari: "Chaand-taare chahte ho tum, Kya koi kabhi laakar deta hai bhala?\nAur mai nhi laata isliye, kyunki denge woh tumko jalaa..!! 🌙❤️,\n```",
+        caption: "Written by me"
+    },
+
+    {
+        image: "images/5.jpeg",
+        audio: "PASTE_AUDIO_3_URL_HERE",
+        shayari: "Haan, pata hai, nahi likhta hoon main shayari aksar, Kyunki shayaron ki kabhi itni kadar nahi hogi,\nAgar main shayari likh bhi doon tum par, Tum doob jaaoge Aur tumhari kisi ko khabhar ni hogi..!! ❤️,\n```",
+        caption: "Written by me"
+    },
+
+    {
+        image: "images/6.jpeg",
+        audio: "PASTE_AUDIO_3_URL_HERE",
+        shayari: "🤍🌙,\nTere pyaar ka kya hisaab du, Teri mohabbat ko kya khitaab du,\nKoi achha sa phool hota toh zaroor pesh karta, Magar jo khud hi nasha ho, use kya sharaab du..!! ❤️,\n",
+        caption: "Not Written by me[BUT THIS IS FOR U]"
+    },
+
+    {
+        image: "images/7.jpeg",
+        audio: "PASTE_AUDIO_3_URL_HERE",
+        shayari: "Meri nigaahon mein ek khwaab awaara hai,\nChaand bhi dekhun toh chehra tumhara hai,\nItni jo likhi hain shayariyan tum par,\nKalam bhi ab poochhti hai, kya woh shakhs tumhara hai..!! ❤️,\n```",
+        caption: "Not Written by me[BUT THIS IS FOR U]"
+    }
+
+];
+
+
+/* =====================================================
+   03. VIDEOS — PLAY IN THIS ORDER
+===================================================== */
+
+const VIDEOS = [
+
+    "https://share.deepstorage.dev/c2_af57d02950fdb5c28bb99b9e16d1dd8a/countdown.mp4",
+
+    "https://share.deepstorage.dev/c2_5d30feb478714f4f0d0ac838c8c2fcac/vg.mp4",
+
+    
+
+    "https://share.deepstorage.dev/c2_ecebb051932f1ca83a270c115fabc0ec/1.mp4",
+
+    "https://share.deepstorage.dev/c2_fedb269bb44ba58b085a0cade17d4ea8/3.mp4",
+
+    "https://share.deepstorage.dev/c2_2e829bf0eb0de4340deb39755641094c/4.mp4"
+
+];
+
+
+/* =====================================================
+   04. AUDIO SETTINGS
+===================================================== */
+
+const AUDIO_SETTINGS = {
+
+    mainVolume: 1.0,
+
+    // Main song volume during photo audio
+    mainDuckedVolume: 0.2,
+
+    // Main song volume during ALL videos
+    videoDuckedVolume: 0.1,
+
+    photoVolume: 1.0,
+
+    fadeDuration: 2500
+
+};
+
+
+/* =====================================================
+   05. ELEMENTS
+===================================================== */
+
+const $ = id => document.getElementById(id);
+
+const backgroundVideo = $("backgroundVideo");
+const fullscreenGate = $("fullscreenGate");
+const rotateScreen = $("rotateScreen");
+const passwordInput = $("password");
+const loginError = $("loginError");
+const photoImage = $("photoImage");
+const photoAudio = $("photoAudio");
+const mainVideo = $("mainVideo");
+const rippleArea = $("rippleArea");
+const rippleLayer = $("rippleLayer");
+
+
+/* =====================================================
+   06. AUDIO OBJECTS
+===================================================== */
+
+// Main song stays alive throughout the experience.
+
+const mainAudio = new Audio();
+
+mainAudio.loop = true;
+mainAudio.volume = AUDIO_SETTINGS.mainVolume;
+
+
+// Photo audio never loops.
+
+photoAudio.loop = false;
+photoAudio.volume = 0;
+
+
+// Independent fade controllers.
+
+const fadeControllers = new WeakMap();
+
+
+/* =====================================================
+   07. STATE
+===================================================== */
+
+let currentScene = "login";
+let currentPhoto = 0;
+let currentVideo = 0;
+let experienceStarted = false;
+let videoSequenceStarted = false;
+let touchStartX = 0;
+let transitionTimer = null;
+
+
+// Each photo audio can play only once.
+
+const playedPhotos = new Set();
+
+
+// Prevent repeated login.
+
+let loginInProgress = false;
+
+
+/* =====================================================
+   08. AUDIO FADE ENGINE
+===================================================== */
+
+function fadeAudio(audio, targetVolume, duration = 2500) {
+
+    // Cancel only this audio's previous fade.
+
+    const existing = fadeControllers.get(audio);
+
+    if (existing) {
+        cancelAnimationFrame(existing.frame);
+    }
+
+    const startVolume = audio.volume;
+    const startTime = performance.now();
+
+    const controller = {
+        frame: null
+    };
+
+    fadeControllers.set(audio, controller);
+
+    function animate(now) {
+
+        const progress = Math.min(
+            (now - startTime) / duration,
+            1
+        );
+
+        // Smooth fade using ease-in-out.
+
+        const easedProgress =
+            progress * progress * (3 - 2 * progress);
+
+        audio.volume =
+            startVolume +
+            (targetVolume - startVolume) * easedProgress;
+
+        if (progress < 1) {
+
+            controller.frame =
+                requestAnimationFrame(animate);
+
+        } else {
+
+            audio.volume = targetVolume;
+            fadeControllers.delete(audio);
+
+        }
+
+    }
+
+    controller.frame = requestAnimationFrame(animate);
+
+}
+
+
+/* =====================================================
+   09. STOP PHOTO AUDIO
+===================================================== */
+
+function stopPhotoAudio() {
+
+    const controller = fadeControllers.get(photoAudio);
+
+    if (controller) {
+        cancelAnimationFrame(controller.frame);
+        fadeControllers.delete(photoAudio);
+    }
+
+    photoAudio.pause();
+    photoAudio.currentTime = 0;
+    photoAudio.volume = 0;
+
+}
+
+
+/* =====================================================
+   10. SCENE TRANSITIONS
+===================================================== */
+
+function showScene(id) {
+
+    const oldScene = $(currentScene);
+    const newScene = $(id);
+
+    if (!newScene || currentScene === id) return;
+
+    if (oldScene) {
+        oldScene.classList.add("leaving");
+        oldScene.classList.remove("active");
+    }
+
+    newScene.classList.remove("leaving");
+    newScene.classList.add("active");
+
+    currentScene = id;
+
+    clearTimeout(transitionTimer);
+
+    transitionTimer = setTimeout(() => {
+
+        if (oldScene) {
+            oldScene.classList.remove("leaving");
+        }
+
+    }, 700);
+
+}
+
+
+/* =====================================================
+   11. LANDSCAPE CHECK
+===================================================== */
+
+function isLandscape() {
+    return window.innerWidth > window.innerHeight;
+}
+
+function updateOrientation() {
+
+    if (!isLandscape()) {
+        rotateScreen.style.display = "flex";
+    } else {
+        rotateScreen.style.display = "none";
+    }
+
+}
+
+window.addEventListener("resize", updateOrientation);
+window.addEventListener("orientationchange", updateOrientation);
+
+updateOrientation();
+
+
+/* =====================================================
+   12. FULLSCREEN START — MAIN SONG STARTS HERE
+===================================================== */
+
+$("startFullscreen").addEventListener("click", async () => {
+
+    if (!isLandscape()) {
+        updateOrientation();
+        return;
+    }
+
+    // Main song starts immediately on fullscreen button click.
+
+    startMainSong();
+
+    try {
+
+        await document.documentElement.requestFullscreen();
+
+        if (screen.orientation?.lock) {
+            await screen.orientation.lock("landscape");
+        }
+
+    } catch (error) {
+
+        console.warn("Fullscreen could not be enabled.", error);
+
+    }
+
+    fullscreenGate.style.display = "none";
+
+    backgroundVideo.play().catch(() => {});
+
+});
+
+
+/* =====================================================
+   13. FULLSCREEN EXIT PROTECTION
+===================================================== */
+
+document.addEventListener("fullscreenchange", () => {
+
+    if (!experienceStarted) return;
+
+    if (!document.fullscreenElement) {
+        fullscreenGate.style.display = "flex";
+    } else {
+        fullscreenGate.style.display = "none";
+    }
+
+});
+
+
+/* =====================================================
+   14. BACKGROUND VIDEO
+===================================================== */
+
+if (
+    SETTINGS.backgroundVideo &&
+    !SETTINGS.backgroundVideo.includes("PASTE_")
+) {
+
+    backgroundVideo.querySelector("source").src =
+        SETTINGS.backgroundVideo;
+
+    backgroundVideo.load();
+
+    backgroundVideo.play().catch(() => {});
+
+}
+
+
+/* =====================================================
+   15. START MAIN SONG
+===================================================== */
+
+function startMainSong() {
+
+    if (
+        !SETTINGS.mainAudio ||
+        SETTINGS.mainAudio.includes("PASTE_")
+    ) {
+
+        console.warn("Please add your main song URL.");
+        return;
+
+    }
+
+    mainAudio.src = SETTINGS.mainAudio;
+    mainAudio.loop = true;
+    mainAudio.volume = AUDIO_SETTINGS.mainVolume;
+    mainAudio.currentTime = 0;
+
+    mainAudio.play().catch(error => {
+
+        console.warn("Main song playback failed:", error);
+
+    });
+
+}
+
+
+/* =====================================================
+   16. LOGIN
+===================================================== */
+
+function login() {
+
+    if (loginInProgress) return;
+
+    if (passwordInput.value !== SETTINGS.password) {
+
+        loginError.textContent = "Incorrect password.";
+        passwordInput.value = "";
+
+        return;
+
+    }
+
+    loginInProgress = true;
+    loginError.textContent = "";
+    experienceStarted = true;
+
+    // Main song is already running from fullscreen start.
+
+    showScene("messageScene");
+
+    startBirthdayMessage();
+
+}
+
+$("loginButton").addEventListener("click", login);
+
+passwordInput.addEventListener("keydown", event => {
+
+    if (event.key === "Enter") login();
+
+});
+
+
+/* =====================================================
+   17. BIRTHDAY MESSAGE
+===================================================== */
+
+function startBirthdayMessage() {
+
+    setTimeout(() => {
+
+        showScene("gallery");
+        loadPhoto(0);
+
+    }, 8500);
+
+}
+
+
+/* =====================================================
+   18. PHOTO LOADER
+===================================================== */
+
+function loadPhoto(index) {
+
+    if (index < 0 || index >= PHOTOS.length) return;
+
+    // Stop previous photo audio.
+
+    stopPhotoAudio();
+
+    // Restore main song volume before next photo.
+
+    fadeAudio(
+        mainAudio,
+        AUDIO_SETTINGS.mainVolume,
+        500
+    );
+
+    currentPhoto = index;
+
+    const photo = PHOTOS[index];
+
+    photoImage.style.opacity = "0";
+
+    const image = new Image();
+
+    image.onload = () => {
+
+        photoImage.src = photo.image;
+
+        requestAnimationFrame(() => {
+            photoImage.style.opacity = "1";
+        });
+
+    };
+
+    image.onerror = () => {
+        console.error("Photo could not load:", photo.image);
+    };
+
+    image.src = photo.image;
+
+    $("photoNumber").textContent =
+        `${String(index + 1).padStart(2, "0")} / ${String(PHOTOS.length).padStart(2, "0")}`;
+
+    $("shayariText").textContent = photo.shayari || "";
+    $("photoCaption").textContent = photo.caption || "";
+
+    playPhotoAudio(index, photo.audio);
+
+}
+
+
+/* =====================================================
+   19. PHOTO AUDIO — SMART CROSSFADE
+===================================================== */
+
+function playPhotoAudio(index, source) {
+
+    // Missing audio means main song continues normally.
+
+    if (!source || source.includes("PASTE_")) {
+        fadeAudio(mainAudio, AUDIO_SETTINGS.mainVolume, 500);
+        return;
+    }
+
+    // Never replay an already played photo audio.
+
+    if (playedPhotos.has(index)) {
+        fadeAudio(mainAudio, AUDIO_SETTINGS.mainVolume, 500);
+        return;
+    }
+
+    // Mark immediately to prevent duplicate playback.
+
+    playedPhotos.add(index);
+
+    photoAudio.pause();
+    photoAudio.currentTime = 0;
+    photoAudio.src = source;
+    photoAudio.volume = 0;
+    photoAudio.loop = false;
+
+    // Wait until photo audio successfully starts.
+
+    photoAudio.play().then(() => {
+
+        // Main song: 100% → 20%.
+
+        fadeAudio(
+            mainAudio,
+            AUDIO_SETTINGS.mainDuckedVolume,
+            AUDIO_SETTINGS.fadeDuration
+        );
+
+        // Photo audio: 0% → 100%.
+
+        fadeAudio(
+            photoAudio,
+            AUDIO_SETTINGS.photoVolume,
+            AUDIO_SETTINGS.fadeDuration
+        );
+
+    }).catch(error => {
+
+        console.warn("Photo audio playback failed:", error);
+
+        // Restore main song if photo audio fails.
+
+        fadeAudio(
+            mainAudio,
+            AUDIO_SETTINGS.mainVolume,
+            1000
+        );
+
+    });
+
+}
+
+
+/* =====================================================
+   20. PHOTO AUDIO END
+===================================================== */
+
+photoAudio.addEventListener("ended", () => {
+
+    // Restore main song to full volume.
+
+    fadeAudio(
+        mainAudio,
+        AUDIO_SETTINGS.mainVolume,
+        AUDIO_SETTINGS.fadeDuration
+    );
+
+    photoAudio.volume = 0;
+
+});
+
+
+/* =====================================================
+   21. NEXT PHOTO
+===================================================== */
+
+function nextPhoto() {
+
+    if (currentPhoto < PHOTOS.length - 1) {
+        loadPhoto(currentPhoto + 1);
+    } else {
+        startVideoSequence();
+    }
+
+}
+
+$("nextPhoto").addEventListener("click", nextPhoto);
+
+
+/* =====================================================
+   22. PREVIOUS PHOTO
+===================================================== */
+
+function previousPhoto() {
+
+    if (currentPhoto > 0) {
+        loadPhoto(currentPhoto - 1);
+    }
+
+}
+
+$("previousPhoto").addEventListener("click", previousPhoto);
+
+
+/* =====================================================
+   23. TOUCH NAVIGATION
+===================================================== */
+
+$("gallery").addEventListener("touchstart", event => {
+
+    touchStartX = event.changedTouches[0].screenX;
+
+}, { passive: true });
+
+
+$("gallery").addEventListener("touchend", event => {
+
+    const difference =
+        event.changedTouches[0].screenX - touchStartX;
+
+    if (Math.abs(difference) < 55) return;
+
+    if (difference < 0) {
+        nextPhoto();
+    } else {
+        previousPhoto();
+    }
+
+}, { passive: true });
+
+
+/* =====================================================
+   24. WATER RIPPLE ENGINE
+===================================================== */
+
+function createRipple(x, y) {
+
+    const rect = rippleArea.getBoundingClientRect();
+
+    const localX = x - rect.left;
+    const localY = y - rect.top;
+
+    for (let i = 0; i < 5; i++) {
+
+        const ripple = document.createElement("span");
+
+        ripple.className = "ripple";
+
+        ripple.style.setProperty("--x", `${localX}px`);
+        ripple.style.setProperty("--y", `${localY}px`);
+        ripple.style.animationDelay = `${i * 0.11}s`;
+
+        rippleLayer.appendChild(ripple);
+
+        ripple.addEventListener("animationend", () => {
+            ripple.remove();
+        }, { once: true });
+
+    }
+
+}
+
+
+/* =====================================================
+   25. CURSOR RIPPLE
+===================================================== */
+
+rippleArea.addEventListener("pointerdown", event => {
+
+    createRipple(event.clientX, event.clientY);
+
+});
+
+
+/* =====================================================
+   26. KEYBOARD PHOTO NAVIGATION
+===================================================== */
+
+document.addEventListener("keydown", event => {
+
+    if (currentScene !== "gallery") return;
+
+    if (event.key === "ArrowRight") nextPhoto();
+    if (event.key === "ArrowLeft") previousPhoto();
+
+});
+
+
+/* =====================================================
+   27. VIDEO SEQUENCE
+===================================================== */
+
+function startVideoSequence() {
+
+    if (videoSequenceStarted) return;
+
+    videoSequenceStarted = true;
+
+    // Stop photo audio.
+
+    stopPhotoAudio();
+
+    // Main song fades from 100% to 10%.
+    // This applies to countdown and every following video.
+
+    fadeAudio(
+        mainAudio,
+        AUDIO_SETTINGS.videoDuckedVolume,
+        AUDIO_SETTINGS.fadeDuration
+    );
+
+    currentVideo = 0;
+
+    showScene("videoScene");
+
+    playVideo();
+
+}
+
+
+/* =====================================================
+   28. VIDEO PLAYER
+===================================================== */
+
+function playVideo() {
+
+    if (currentVideo >= VIDEOS.length) {
+        finishVideos();
+        return;
+    }
+
+    const source = VIDEOS[currentVideo];
+
+    if (!source || source.includes("PASTE_")) {
+
+        currentVideo++;
+        playVideo();
+
+        return;
+
+    }
+
+    // Keep main audio at 10% throughout the video sequence.
+
+    fadeAudio(
+        mainAudio,
+        AUDIO_SETTINGS.videoDuckedVolume,
+        300
+    );
+
+    mainVideo.pause();
+    mainVideo.removeAttribute("src");
+    mainVideo.controls = false;
+    mainVideo.loop = false;
+    mainVideo.src = source;
+
+    mainVideo.load();
+
+    mainVideo.play().catch(error => {
+
+        console.error("Video could not play:", error);
+
+        currentVideo++;
+        playVideo();
+
+    });
+
+}
+
+
+/* =====================================================
+   29. VIDEO END
+===================================================== */
+
+mainVideo.addEventListener("ended", () => {
+
+    currentVideo++;
+    playVideo();
+
+});
+
+
+/* =====================================================
+   30. VIDEO ERROR
+===================================================== */
+
+mainVideo.addEventListener("error", () => {
+
+    console.error("Video error:", VIDEOS[currentVideo]);
+
+    currentVideo++;
+    playVideo();
+
+});
+
+
+/* =====================================================
+   31. FINISH VIDEO SEQUENCE
+===================================================== */
+
+function finishVideos() {
+
+    mainVideo.pause();
+    mainVideo.removeAttribute("src");
+    mainVideo.load();
+
+    // Videos have ended — restore main song to 100%.
+
+    fadeAudio(
+        mainAudio,
+        AUDIO_SETTINGS.mainVolume,
+        1200
+    );
+
+    showScene("birthdayScene");
+
+    setTimeout(() => {
+        showScene("wishScene");
+    }, 4500);
+
+}
+
+
+/* =====================================================
+   32. WISH MESSAGE
+===================================================== */
+
+function shareMessage() {
+
+    const message = $("wishMessage").value.trim();
+    const error = $("wishError");
+
+    if (!message) {
+
+        error.textContent = "Please write your message.";
+        return;
+
+    }
+
+    if (
+        !SETTINGS.nishantEmail ||
+        SETTINGS.nishantEmail.includes("PASTE_")
+    ) {
+
+        error.textContent =
+            "Please add the email address in SETTINGS first.";
+
+        return;
+
+    }
+
+    const subject = "A Birthday Message";
+
+    const body = `Hey Nishant,\n\n${message}\n\nFrom Gudiya.`;
+
+    const mailto =
+        `mailto:${SETTINGS.nishantEmail}` +
+        `?subject=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
+
+    window.location.href = mailto;
+
+}
+
+$("shareButton").addEventListener("click", shareMessage);
+
+
+/* =====================================================
+   33. SKIP
+===================================================== */
+
+$("skipButton").addEventListener("click", redirectToGoogle);
+
+
+/* =====================================================
+   34. COMPLETE EXPERIENCE
+===================================================== */
+
+function redirectToGoogle() {
+
+    document.body.style.transition = "opacity 1s ease";
+    document.body.style.opacity = "0";
+
+    setTimeout(() => {
+
+        mainAudio.pause();
+        stopPhotoAudio();
+        mainVideo.pause();
+
+        window.location.replace("https://www.rudravaax.in");
+
+    }, 1000);
+
+}
+
+
+/* =====================================================
+   35. INITIALIZATION
+===================================================== */
+
+function initialize() {
+
+    passwordInput.value = "";
+    loginError.textContent = "";
+
+    photoAudio.loop = false;
+    photoAudio.volume = 0;
+
+    mainAudio.loop = true;
+    mainAudio.volume = AUDIO_SETTINGS.mainVolume;
+
+    mainVideo.loop = false;
+    mainVideo.controls = false;
+
+    updateOrientation();
+
+}
+
+initialize();
+
+</script>
+</body>
+</html>
