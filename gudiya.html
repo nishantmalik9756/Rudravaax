@@ -10,6 +10,63 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+<script>
+(function () {
+    const isMobile =
+        window.matchMedia("(max-width: 768px)").matches ||
+        window.matchMedia("(pointer: coarse)").matches;
+
+    if (isMobile) {
+        document.documentElement.innerHTML = `
+        <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Open on a Larger Device</title>
+            <style>
+                * {
+                    box-sizing: border-box;
+                }
+                body {
+                    margin: 0;
+                    background: #080808;
+                    color: white;
+                    font-family: Arial, sans-serif;
+                    min-height: 100vh;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    text-align: center;
+                    padding: 25px;
+                }
+                .message {
+                    max-width: 400px;
+                }
+                h2 {
+                    font-size: 26px;
+                    margin-bottom: 15px;
+                }
+                p {
+                    color: #aaa;
+                    line-height: 1.8;
+                    font-size: 15px;
+                }
+            </style>
+        </head>
+        <body>
+            <div class="message">
+                <h2>🤍 A Little Request...</h2>
+                <p>
+                    This experience is designed for a larger screen.
+                    <br><br>
+                    Please open this website on a laptop,
+                    desktop or another larger device.
+                </p>
+                <p>Thank you for understanding. 🌙</p>
+            </div>
+        </body>`;
+    }
+})();
+</script>
+
 <style>
 :root {
     --black: #000;
